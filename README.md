@@ -1,2 +1,16 @@
 # atlas-ai
+
 An enterprise knowledge assistant featuring retrieval-augmented generation, hybrid search, source-grounded answers, agentic workflows and automated AI evaluation.
+
+## Local PostgreSQL
+
+With Docker Engine running and Docker Compose available, copy `.env.example` to `.env` on first setup. Set `POSTGRES_PASSWORD` in `.env` to a generated value, for example from `openssl rand -hex 24`. Git ignores `.env`.
+
+```sh
+docker compose up -d --wait postgres
+docker compose ps postgres
+```
+
+Connect to `127.0.0.1:5432` with database `atlas_ai`, user `atlas_ai`, and the password from `.env`. The image initializes the password when it creates the database in an empty volume. Keep the same password when reusing that volume.
+
+Run `docker compose down` to stop and remove the container while keeping its named data volume for the next start.

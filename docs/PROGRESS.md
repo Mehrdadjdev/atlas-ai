@@ -37,6 +37,19 @@ Installed Colima, the Docker CLI, and Docker Compose with Homebrew. Started the 
 | `docker version` | Client 29.10.1 (`darwin/arm64`) reached Docker Engine 29.5.2 (`linux/arm64`). Both negotiated API version 1.54. |
 | `docker compose version` | 5.8.1. |
 
+### Local PostgreSQL
+
+- `compose.yaml` defines one PostgreSQL 18 service with pgvector 0.8.7 available. The port is published only on `127.0.0.1:5432` and the `postgres_data` named volume holds the cluster. See the [local setup instructions](../README.md#local-postgresql).
+- Compose requires `POSTGRES_PASSWORD`. The developer password lives in the ignored `.env` file and is applied when PostgreSQL initializes an empty volume.
+
+| Check | Result |
+| --- | --- |
+| `docker compose config --quiet` | Valid with a configured password. An empty password is rejected. |
+| `docker compose up -d --wait postgres` | The service passed its `pg_isready` health check. |
+| `nc -vz -G 3 127.0.0.1 5432` | The Mac reached the published PostgreSQL port. |
+| Authenticated `psql` query over TCP inside the container | Connected to `atlas_ai` as `atlas_ai`. PostgreSQL reported 18.7 and the `vector` extension was available at 0.8.7 for a later migration. |
+| Container replacement | `docker compose up -d --force-recreate --wait postgres` created a new container. PostgreSQL reopened the same cluster from the volume. |
+
 ### Next step
 
-Define and start a local PostgreSQL service with Docker Compose, then verify that PostgreSQL accepts connections.
+Configure the Python backend to connect to PostgreSQL through SQLAlchemy and verify the connection with `SELECT 1`.
