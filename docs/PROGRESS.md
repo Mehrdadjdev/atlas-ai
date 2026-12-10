@@ -11,7 +11,7 @@
 ### Architecture and tooling
 
 - `pyproject.toml` and `uv.lock` describe the runtime and development dependencies. The ASGI entry point is `app.main:app`. The `atlas-ai` console script still points to a generated hello-world function in `src/atlas_ai/__init__.py`.
-- The health endpoint currently reports application liveness. Database readiness checks belong with the database integration.
+- The health endpoint reports application liveness independently of PostgreSQL.
 - Pytest explicitly uses `fixture-scope` for async fixture event loops, preserving the existing behavior and resolving the `pytest-asyncio` deprecation warning.
 - Colima hosts Docker Engine in a Linux VM on the development Mac. The Docker CLI uses the `colima` context, and Docker Compose is available as a CLI plugin.
 
@@ -50,6 +50,18 @@ Installed Colima, the Docker CLI, and Docker Compose with Homebrew. Started the 
 | Authenticated `psql` query over TCP inside the container | Connected to `atlas_ai` as `atlas_ai`. PostgreSQL reported 18.7 and the `vector` extension was available at 0.8.7 for a later migration. |
 | Container replacement | `docker compose up -d --force-recreate --wait postgres` created a new container. PostgreSQL reopened the same cluster from the volume. |
 
+### Python database connection
+
+- `app/db.py` uses Pydantic Settings to load `POSTGRES_` values from the environment or the root `.env`. The defaults match the local Compose service and a nonempty password is required.
+- SQLAlchemy constructs the connection URL from its individual fields and uses Psycopg 3 as the driver. This preserves literal characters in passwords and leaves the connection unopened until a caller requests it.
+
+| Check | Result |
+| --- | --- |
+| `uv run python -m app.db` | `SELECT 1` returned `1` over the host connection to PostgreSQL. |
+| `uv run pytest -q -W error` | 4 passed, covering liveness, settings, and missing or empty passwords. |
+| `uv run ruff check .` and `uv run ruff format --check .` | Both passed. |
+| `uv lock --check --offline` | Lockfile is current. |
+
 ### Next step
 
-Configure the Python backend to connect to PostgreSQL through SQLAlchemy and verify the connection with `SELECT 1`.
+Create the initial Alembic migration to enable the `vector` extension and verify that the migration applies to the local database.

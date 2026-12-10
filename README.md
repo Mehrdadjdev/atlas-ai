@@ -13,4 +13,10 @@ docker compose ps postgres
 
 Connect to `127.0.0.1:5432` with database `atlas_ai`, user `atlas_ai`, and the password from `.env`. The image initializes the password when it creates the database in an empty volume. Keep the same password when reusing that volume.
 
+Run the backend connection check from the repository root while PostgreSQL is running.
+
+```sh
+uv run python -m app.db
+```
+
 Run `docker compose down` to stop and remove the container while keeping its named data volume for the next start.
