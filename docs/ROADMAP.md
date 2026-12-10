@@ -1,0 +1,14 @@
+# Atlas AI roadmap
+
+Build an enterprise knowledge and technical support assistant that ingests technical documents, retrieves relevant evidence, and generates grounded answers with accurate citations. Build and verify each phase in small steps using local tooling and free services during initial development.
+
+| Phase | Objective | Planned work |
+| --- | --- | --- |
+| 1. Backend foundation | Establish a reproducible backend with automated checks | Python 3.12, uv, FastAPI, Pydantic, PostgreSQL, pgvector, SQLAlchemy, Alembic, Docker and Docker Compose, Pytest, Ruff, and GitHub Actions |
+| 2. Document ingestion | Turn source files into searchable, traceable chunks | Ingest PDF, Markdown, and plain text. Extract and chunk text, preserve source locations, generate embeddings with Sentence Transformers and Hugging Face, and store vectors in pgvector. |
+| 3. Retrieval and grounded answers | Retrieve evidence and answer questions with citations | Implement semantic and keyword search, combine them in hybrid retrieval, rerank results, and integrate configurable LLM providers starting with local Ollama. Cite the source evidence and support abstention when evidence is insufficient. |
+| 4. Automated evaluation | Measure retrieval, answer quality, and latency reproducibly | Track Recall@K, Precision@K, MRR, faithfulness, citation accuracy, abstention accuracy, and latency on a versioned evaluation dataset. Record baseline results and track experiments with MLflow later. |
+| 5. Frontend | Make the assistant and its evidence accessible through a web app | Build a React and TypeScript interface for document management, conversation history, cited answers, and an evaluation dashboard. |
+| 6. Agents and deployment | Extend the assistant with controlled tool use and deploy it | Implement LangGraph workflows, MCP integration, tool calling, security controls, and AWS deployment. |
+
+See [the progress log](PROGRESS.md) for verified milestones and the current next step.
