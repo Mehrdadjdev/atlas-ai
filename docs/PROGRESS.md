@@ -113,6 +113,18 @@ Installed Colima, the Docker CLI, and Docker Compose with Homebrew. Started the 
 | `uv run pytest -q -W error` | 19 passed. |
 | `uv run ruff check .`, `uv run ruff format --check .`, and `uv lock --check --offline` | All passed. |
 
+### Markdown ingestion
+
+- `extract_markdown` uses `markdown-it-py` CommonMark source maps to return a chunk per top-level block. Each chunk stores the document ID, its inclusive original line range, and the original Markdown text with normalized line endings.
+- Code fences and nested lists stay together. The synthetic runbook's fenced example produced `runbooks/maintenance.md:9-13`, including the blank line inside the fence.
+- `markdown-it-py` is now a direct dependency at the version already recorded in `uv.lock`.
+
+| Check | Result |
+| --- | --- |
+| `uv run pytest -q -W error tests/test_ingestion.py` | 16 passed, including three new Markdown checks for block ranges, an unclosed fence with a final blank line, and a blank document. |
+| `uv run pytest -q -W error` | 22 passed. |
+| `uv run ruff check .`, `uv run ruff format --check .`, and `uv lock --check --offline` | All passed. |
+
 ### Next step
 
-Add Markdown ingestion that preserves original line locations for citations.
+Add PDF text extraction and preserve original page numbers for citations.

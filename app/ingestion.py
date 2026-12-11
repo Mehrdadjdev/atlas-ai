@@ -2,6 +2,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
+from markdown_it import MarkdownIt
+
 
 @dataclass(frozen=True)
 class TextLine:
@@ -55,6 +57,20 @@ def chunk_plain_text(
 
     if current:
         chunks.append(_make_text_chunk(current))
+    return chunks
+
+
+def extract_markdown(path: Path, *, source_id: str) -> list[TextChunk]:
+    """Return top-level CommonMark blocks with their original line ranges."""
+    lines = extract_plain_text(path, source_id=source_id)
+    markdown = "".join(f"{line.text}\n" for line in lines)
+    chunks: list[TextChunk] = []
+
+    for token in MarkdownIt("commonmark").parse(markdown):
+        if token.level == 0 and token.map is not None:
+            start, end = token.map
+            chunks.append(_make_text_chunk(lines[start:end]))
+
     return chunks
 
 

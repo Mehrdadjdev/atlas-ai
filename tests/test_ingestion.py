@@ -2,7 +2,13 @@ from codecs import BOM_UTF8
 
 import pytest
 
-from app.ingestion import TextChunk, TextLine, chunk_plain_text, extract_plain_text
+from app.ingestion import (
+    TextChunk,
+    TextLine,
+    chunk_plain_text,
+    extract_markdown,
+    extract_plain_text,
+)
 
 
 @pytest.mark.parametrize(
@@ -97,3 +103,50 @@ def test_chunk_returns_no_chunks_for_empty_or_whitespace_only_input():
 def test_chunk_rejects_nonpositive_line_limit():
     with pytest.raises(ValueError, match="max_lines"):
         chunk_plain_text([], max_lines=0)
+
+
+def test_extract_markdown_preserves_block_ranges_and_source_text(tmp_path):
+    path = tmp_path / "download.md"
+    source_id = "runbooks/maintenance.md"
+    source_lines = [
+        "# Maintenance",
+        "",
+        "Vérify the **service**.",
+        "Check its status.",
+        "",
+        "- First step",
+        "  - Nested step",
+        "",
+        "```text",
+        "# This is code",
+        "",
+        "  still code",
+        "```",
+        "",
+        "Done.",
+    ]
+    path.write_bytes(BOM_UTF8 + "\r\n".join(source_lines).encode("utf-8"))
+
+    assert extract_markdown(path, source_id=source_id) == [
+        TextChunk(source_id, 1, 1, "# Maintenance"),
+        TextChunk(source_id, 3, 4, "Vérify the **service**.\nCheck its status."),
+        TextChunk(source_id, 6, 8, "- First step\n  - Nested step\n"),
+        TextChunk(source_id, 9, 13, "```text\n# This is code\n\n  still code\n```"),
+        TextChunk(source_id, 15, 15, "Done."),
+    ]
+
+
+def test_extract_markdown_preserves_blank_final_line_in_unclosed_fence(tmp_path):
+    path = tmp_path / "runbook.md"
+    path.write_text("```text\noutput\n\n", encoding="utf-8")
+
+    assert extract_markdown(path, source_id="runbook") == [
+        TextChunk("runbook", 1, 3, "```text\noutput\n"),
+    ]
+
+
+def test_extract_markdown_returns_no_chunks_for_blank_document(tmp_path):
+    path = tmp_path / "runbook.md"
+    path.write_text("\n \t\n", encoding="utf-8")
+
+    assert extract_markdown(path, source_id="runbook") == []

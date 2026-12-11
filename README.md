@@ -18,6 +18,19 @@ for chunk in chunk_plain_text(lines):
     print(f"{chunk.source_id}:{chunk.start_line}-{chunk.end_line} {chunk.text}")
 ```
 
+## Markdown ingestion
+
+Call `extract_markdown` with a UTF-8 Markdown file and a stable document ID. It returns one chunk per top-level CommonMark block, such as a heading, paragraph, list, or fenced code block. It uses the original Markdown as the chunk text and keeps its inclusive source line range. An entire fenced block stays together, including any blank lines inside it.
+
+```python
+from pathlib import Path
+
+from app.ingestion import extract_markdown
+
+for chunk in extract_markdown(Path("runbook.md"), source_id="runbooks/maintenance.md"):
+    print(f"{chunk.source_id}:{chunk.start_line}-{chunk.end_line} {chunk.text}")
+```
+
 ## Local PostgreSQL
 
 With Docker Engine running and Docker Compose available, copy `.env.example` to `.env` on first setup. Set `POSTGRES_PASSWORD` in `.env` to a generated value, for example from `openssl rand -hex 24`. Git ignores `.env`.
