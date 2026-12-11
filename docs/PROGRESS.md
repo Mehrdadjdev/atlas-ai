@@ -89,6 +89,19 @@ Installed Colima, the Docker CLI, and Docker Compose with Homebrew. Started the 
 | `uv run --no-sync ruff check .` and `uv run --no-sync ruff format --check .` | Both passed in the clean Linux container. |
 | [First GitHub Actions run](https://github.com/Mehrdadjdev/atlas-ai/actions/runs/48886314942) | Passed dependency installation, tests, lint, and formatting on the hosted Ubuntu runner. |
 
+## 2026-12-11 · Phase 2 in progress
+
+### Plain-text extraction
+
+- `extract_plain_text` accepts a UTF-8 file and a logical document ID. Each returned line keeps the ID, its original one-based line number, and the text without the line ending. Blank lines and indentation are preserved for later chunking and citations.
+- A synthetic runbook produced `runbooks/maintenance.txt:3 Restart the service.` after a blank second line.
+
+| Check | Result |
+| --- | --- |
+| `uv run pytest -q -W error tests/test_ingestion.py` | 8 passed, covering LF, CRLF, and CR endings, UTF-8 BOM, whitespace, empty files, final line handling, invalid UTF-8, and a blank document ID. |
+| `uv run pytest -q -W error` | 14 passed. |
+| `uv run ruff check .`, `uv run ruff format --check .`, and `uv lock --check --offline` | All passed. |
+
 ### Next step
 
-Start Phase 2 with plain-text document extraction and capture the source location for later citations.
+Group extracted lines into plain-text chunks and keep each chunk's original start and end line for citations.
