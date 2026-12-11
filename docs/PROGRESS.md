@@ -76,6 +76,18 @@ Installed Colima, the Docker CLI, and Docker Compose with Homebrew. Started the 
 | `uv run pytest -q -W error` | 6 passed. The two migration tests verify upgrade and downgrade SQL generation with an empty password and no database connection. |
 | `uv run ruff check .`, `uv run ruff format --check .`, and `uv lock --check --offline` | All passed. |
 
+### Continuous integration
+
+- [The CI workflow](../.github/workflows/ci.yml) runs on pushes to `main` and pull requests targeting `main`. It uses Ubuntu, Python 3.12 from `.python-version`, and uv 0.12.10.
+- `uv sync --locked` checks that the lockfile matches the project and installs the pinned dependencies. The test job runs without a PostgreSQL service because the current migration tests generate SQL offline.
+
+| Check | Result |
+| --- | --- |
+| `actionlint .github/workflows/ci.yml` | Passed. |
+| `uv sync --locked` in a clean Linux container | Installed successfully from `uv.lock` with Python 3.12. |
+| `uv run --no-sync pytest -q -W error` | 6 passed in the clean Linux container. |
+| `uv run --no-sync ruff check .` and `uv run --no-sync ruff format --check .` | Both passed in the clean Linux container. |
+
 ### Next step
 
-Add a GitHub Actions workflow for locked dependency installation, pytest, and Ruff.
+Start Phase 2 with plain-text document extraction and capture the source location for later citations.

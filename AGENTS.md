@@ -14,5 +14,5 @@ Atlas AI is a public, open-source portfolio project for an enterprise knowledge 
 - Use Python 3.12 and uv for the backend. Favor simple, maintainable designs with clear boundaries and add abstractions when an actual use case calls for them.
 - Write automated tests for important behavior. Run the relevant tests and Ruff checks before marking a change complete. Record exact commands and results, including the dataset and configuration for retrieval or answer-quality benchmarks.
 - Prefer local tools and free services during initial development. Use public or synthetic test documents with suitable licenses.
-- Keep commits small and use meaningful messages. For maintainer commits, verify the repository-local personal Git identity associated with `mehrdadjdev`. Use that account for GitHub operations on this repository. Push only with explicit approval.
+- Keep commits small and use meaningful messages. Verify the repository-local personal Git identity associated with `mehrdadjdev` and use that account for GitHub operations on this repository. Push each verified level to `mehrdadjdev/atlas-ai` after committing. Get approval for pushes outside that workflow.
 - Keep credentials, secrets, and proprietary employer material out of Git, fixtures, and docs.
