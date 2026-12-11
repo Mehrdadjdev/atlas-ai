@@ -19,4 +19,11 @@ Run the backend connection check from the repository root while PostgreSQL is ru
 uv run python -m app.db
 ```
 
+Apply the versioned database migrations and check the recorded revision.
+
+```sh
+uv run alembic upgrade head
+uv run alembic current
+```
+
 Run `docker compose down` to stop and remove the container while keeping its named data volume for the next start.

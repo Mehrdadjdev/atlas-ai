@@ -62,6 +62,20 @@ Installed Colima, the Docker CLI, and Docker Compose with Homebrew. Started the 
 | `uv run ruff check .` and `uv run ruff format --check .` | Both passed. |
 | `uv lock --check --offline` | Lockfile is current. |
 
+## 2026-12-11 · Phase 1 in progress
+
+### First database revision
+
+- Alembic reads its project configuration from `pyproject.toml` and reuses the backend's database settings and SQLAlchemy engine for live migrations.
+- Revision `97b54cfccc34` enables pgvector in the target database. Its downgrade uses `DROP EXTENSION vector RESTRICT` so PostgreSQL blocks removal while dependent objects exist.
+
+| Check | Result |
+| --- | --- |
+| `uv run alembic upgrade head` and `uv run alembic current --check-heads` | Applied `97b54cfccc34` in local `atlas_ai`. PostgreSQL reported pgvector 0.8.7 and the distance between vectors `[0,0]` and `[3,4]` was `5`. |
+| Disposable PostgreSQL database | Upgrade, repeated upgrade, downgrade, and re-upgrade passed. A dependent vector column blocked downgrade. The round trip preserved an unrelated table and its row. |
+| `uv run pytest -q -W error` | 6 passed. The two migration tests verify upgrade and downgrade SQL generation with an empty password and no database connection. |
+| `uv run ruff check .`, `uv run ruff format --check .`, and `uv lock --check --offline` | All passed. |
+
 ### Next step
 
-Create the initial Alembic migration to enable the `vector` extension and verify that the migration applies to the local database.
+Add a GitHub Actions workflow for locked dependency installation, pytest, and Ruff.
