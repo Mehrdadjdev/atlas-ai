@@ -62,7 +62,7 @@ Installed Colima, the Docker CLI, and Docker Compose with Homebrew. Started the 
 | `uv run ruff check .` and `uv run ruff format --check .` | Both passed. |
 | `uv lock --check --offline` | Lockfile is current. |
 
-## 2026-12-11 · Phase 1 in progress
+## 2026-12-11 · Phase 1 complete
 
 ### First database revision
 
@@ -87,6 +87,7 @@ Installed Colima, the Docker CLI, and Docker Compose with Homebrew. Started the 
 | `uv sync --locked` in a clean Linux container | Installed successfully from `uv.lock` with Python 3.12. |
 | `uv run --no-sync pytest -q -W error` | 6 passed in the clean Linux container. |
 | `uv run --no-sync ruff check .` and `uv run --no-sync ruff format --check .` | Both passed in the clean Linux container. |
+| [First GitHub Actions run](https://github.com/Mehrdadjdev/atlas-ai/actions/runs/48886314942) | Passed dependency installation, tests, lint, and formatting on the hosted Ubuntu runner. |
 
 ### Next step
 
