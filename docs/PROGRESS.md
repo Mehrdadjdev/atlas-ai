@@ -102,6 +102,17 @@ Installed Colima, the Docker CLI, and Docker Compose with Homebrew. Started the 
 | `uv run pytest -q -W error` | 14 passed. |
 | `uv run ruff check .`, `uv run ruff format --check .`, and `uv lock --check --offline` | All passed. |
 
+### Plain-text chunking
+
+- `chunk_plain_text` groups consecutive nonblank lines into passages and splits long passages at 20 lines by default. Each chunk stores the document ID, its inclusive source range, and its text. A document boundary or a gap in line numbers starts a new chunk.
+- A synthetic runbook with a blank third line produced `runbooks/maintenance.txt:1-2` and `runbooks/maintenance.txt:4-4`.
+
+| Check | Result |
+| --- | --- |
+| `uv run pytest -q -W error tests/test_ingestion.py` | 13 passed, including 5 new checks for paragraph breaks, long passages, source changes, line gaps, blank input, and invalid limits. |
+| `uv run pytest -q -W error` | 19 passed. |
+| `uv run ruff check .`, `uv run ruff format --check .`, and `uv lock --check --offline` | All passed. |
+
 ### Next step
 
-Group extracted lines into plain-text chunks and keep each chunk's original start and end line for citations.
+Add Markdown ingestion that preserves original line locations for citations.

@@ -2,18 +2,20 @@
 
 An enterprise knowledge assistant featuring retrieval-augmented generation, hybrid search, source-grounded answers, agentic workflows and automated AI evaluation.
 
-## Plain-text extraction
+## Plain-text ingestion
 
 Call `extract_plain_text` with a UTF-8 file and a stable document ID. It returns the original text of each line, including blank lines, with its one-based line number. The document ID is the label used for citations and can be independent of the file's location on disk.
+
+Pass those lines to `chunk_plain_text` to group consecutive lines into passages. Blank lines separate passages, and longer passages are split after 20 lines by default. `max_lines` sets the limit. Each chunk keeps the document ID and the inclusive original line range.
 
 ```python
 from pathlib import Path
 
-from app.ingestion import extract_plain_text
+from app.ingestion import chunk_plain_text, extract_plain_text
 
 lines = extract_plain_text(Path("runbook.txt"), source_id="runbooks/maintenance.txt")
-for line in lines:
-    print(f"{line.source_id}:{line.line_number} {line.text}")
+for chunk in chunk_plain_text(lines):
+    print(f"{chunk.source_id}:{chunk.start_line}-{chunk.end_line} {chunk.text}")
 ```
 
 ## Local PostgreSQL

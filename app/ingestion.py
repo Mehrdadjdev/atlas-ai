@@ -1,3 +1,4 @@
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -6,6 +7,14 @@ from pathlib import Path
 class TextLine:
     source_id: str
     line_number: int
+    text: str
+
+
+@dataclass(frozen=True)
+class TextChunk:
+    source_id: str
+    start_line: int
+    end_line: int
     text: str
 
 
@@ -19,3 +28,40 @@ def extract_plain_text(path: Path, *, source_id: str) -> list[TextLine]:
             TextLine(source_id, line_number, line.removesuffix("\n"))
             for line_number, line in enumerate(document, start=1)
         ]
+
+
+def chunk_plain_text(
+    lines: Iterable[TextLine], *, max_lines: int = 20
+) -> list[TextChunk]:
+    """Group contiguous nonblank lines into chunks with inclusive source ranges."""
+    if max_lines < 1:
+        raise ValueError("max_lines must be positive")
+
+    chunks: list[TextChunk] = []
+    current: list[TextLine] = []
+    for line in lines:
+        is_blank = not line.text.strip()
+        if current and (
+            is_blank
+            or len(current) == max_lines
+            or line.source_id != current[-1].source_id
+            or line.line_number != current[-1].line_number + 1
+        ):
+            chunks.append(_make_text_chunk(current))
+            current.clear()
+
+        if not is_blank:
+            current.append(line)
+
+    if current:
+        chunks.append(_make_text_chunk(current))
+    return chunks
+
+
+def _make_text_chunk(lines: list[TextLine]) -> TextChunk:
+    return TextChunk(
+        source_id=lines[0].source_id,
+        start_line=lines[0].line_number,
+        end_line=lines[-1].line_number,
+        text="\n".join(line.text for line in lines),
+    )
