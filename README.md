@@ -35,13 +35,16 @@ for chunk in extract_markdown(Path("runbook.md"), source_id="runbooks/maintenanc
 
 Call `extract_pdf` with a PDF file and a stable document ID. It returns one record per page with extractable text. Citations use the physical page position, starting at 1. Blank pages are skipped, so text following a blank page 2 still cites page 3. Scanned pages need an existing text layer or OCR before extraction.
 
+Use `chunk_pdf_pages` to split page text into passages. It uses the plain-text chunking rules within each page and keeps the original page number on every passage.
+
 ```python
 from pathlib import Path
 
-from app.ingestion import extract_pdf
+from app.ingestion import chunk_pdf_pages, extract_pdf
 
-for page in extract_pdf(Path("runbook.pdf"), source_id="runbooks/maintenance.pdf"):
-    print(f"{page.source_id} p. {page.page_number} {page.text}")
+pages = extract_pdf(Path("runbook.pdf"), source_id="runbooks/maintenance.pdf")
+for chunk in chunk_pdf_pages(pages):
+    print(f"{chunk.source_id} p. {chunk.page_number} {chunk.text}")
 ```
 
 ## Local PostgreSQL

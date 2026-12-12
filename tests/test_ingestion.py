@@ -6,8 +6,11 @@ from pypdf import PdfWriter
 from pypdf.errors import PdfReadError
 
 from app.ingestion import (
+    PdfChunk,
+    PdfPage,
     TextChunk,
     TextLine,
+    chunk_pdf_pages,
     chunk_plain_text,
     extract_markdown,
     extract_pdf,
@@ -186,3 +189,23 @@ def test_extract_pdf_rejects_malformed_file(tmp_path):
 
     with pytest.raises(PdfReadError):
         extract_pdf(path, source_id="broken")
+
+
+def test_chunk_pdf_preserves_pages_across_splits():
+    source_id = "runbooks/maintenance.pdf"
+    pages = [
+        PdfPage(source_id, 1, "Recovery\nRestart the service.\nCheck the log.\n"),
+        PdfPage(source_id, 3, "Verify status.\n\nRecord the result.\n"),
+    ]
+
+    assert chunk_pdf_pages(pages, max_lines=2) == [
+        PdfChunk(source_id, 1, "Recovery\nRestart the service."),
+        PdfChunk(source_id, 1, "Check the log."),
+        PdfChunk(source_id, 3, "Verify status."),
+        PdfChunk(source_id, 3, "Record the result."),
+    ]
+
+
+def test_chunk_pdf_rejects_nonpositive_line_limit_without_pages():
+    with pytest.raises(ValueError, match="max_lines"):
+        chunk_pdf_pages([], max_lines=0)

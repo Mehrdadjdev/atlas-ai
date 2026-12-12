@@ -138,6 +138,11 @@ Installed Colima, the Docker CLI, and Docker Compose with Homebrew. Started the 
 | `uv run pytest -q -W error` | 25 passed. |
 | `uv run ruff check .`, `uv run ruff format --check .`, and `uv lock --check --offline` | All passed. |
 
+### PDF chunking
+
+- `chunk_pdf_pages` reuses the plain-text chunker within each extracted page. Every passage keeps the source ID and physical page number, and passages stay within a single page.
+- `uv run pytest -q -W error` passed 27 tests, including two new PDF chunking checks. Ruff lint and formatting passed.
+
 ### Next step
 
-Split extracted PDF page text into passages that retain each source page for citations.
+Add an interactive upload preview in `/docs` so users can try the extractors and inspect citations.

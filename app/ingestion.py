@@ -28,6 +28,13 @@ class PdfPage:
     text: str
 
 
+@dataclass(frozen=True)
+class PdfChunk:
+    source_id: str
+    page_number: int
+    text: str
+
+
 def extract_plain_text(path: Path, *, source_id: str) -> list[TextLine]:
     """Read UTF-8 text with its original one-based line locations."""
     _validate_source_id(source_id)
@@ -43,8 +50,7 @@ def chunk_plain_text(
     lines: Iterable[TextLine], *, max_lines: int = 20
 ) -> list[TextChunk]:
     """Group contiguous nonblank lines into chunks with inclusive source ranges."""
-    if max_lines < 1:
-        raise ValueError("max_lines must be positive")
+    _validate_max_lines(max_lines)
 
     chunks: list[TextChunk] = []
     current: list[TextLine] = []
@@ -95,9 +101,32 @@ def extract_pdf(path: Path, *, source_id: str) -> list[PdfPage]:
     return pages
 
 
+def chunk_pdf_pages(pages: Iterable[PdfPage], *, max_lines: int = 20) -> list[PdfChunk]:
+    """Chunk each PDF page independently and keep its physical page number."""
+    _validate_max_lines(max_lines)
+    chunks: list[PdfChunk] = []
+
+    for page in pages:
+        lines = (
+            TextLine(page.source_id, number, text)
+            for number, text in enumerate(page.text.splitlines(), start=1)
+        )
+        chunks.extend(
+            PdfChunk(page.source_id, page.page_number, chunk.text)
+            for chunk in chunk_plain_text(lines, max_lines=max_lines)
+        )
+
+    return chunks
+
+
 def _validate_source_id(source_id: str) -> None:
     if not source_id.strip():
         raise ValueError("source_id must contain a document identifier")
+
+
+def _validate_max_lines(max_lines: int) -> None:
+    if max_lines < 1:
+        raise ValueError("max_lines must be positive")
 
 
 def _make_text_chunk(lines: list[TextLine]) -> TextChunk:
