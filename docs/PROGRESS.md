@@ -267,6 +267,27 @@ Installed Colima, the Docker CLI, and Docker Compose with Homebrew. Started the 
 | `ATLAS_TEST_POSTGRES=1 uv run --no-sync pytest -q -W error` | 89 passed, including PostgreSQL integration tests. |
 | `uv run --no-sync ruff check .`, `uv run --no-sync ruff format --check .`, and `uv lock --check --offline` | All passed. |
 
+### Retrieval benchmark v1
+
+- `python -m evaluation.retrieval` creates a disposable PostgreSQL database, runs the migrations, and loads only the manifest documents through the ingestion endpoint. It compares all four search endpoints and writes a JSON report with aggregate metrics and per-question evidence ranks.
+- The [v1 corpus](../evaluation/v1.json) has nine answerable questions. This baseline used `K=3`, three timed requests per question, and one warm-up per mode on an Apple Silicon Mac with Python 3.12.13, PostgreSQL 18.7 and pgvector 0.8.7. It used the pinned MiniLM embedding and cross-encoder revisions recorded above, with 40 hybrid candidates per method, RRF constant 60, and 20 reranking candidates.
+- Run with cached weights using `HF_HUB_OFFLINE=1 uv run --extra embeddings python -m evaluation.retrieval --k 3 --repeats 3`. The timing covers the in-process API response and excludes corpus setup.
+
+| Search mode | Recall@3 | Precision@3 | MRR@3 | Median latency (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| Keyword | 0.111 | 0.037 | 0.111 | 2.36 |
+| Semantic | 1.000 | 0.407 | 0.944 | 8.88 |
+| Hybrid | 1.000 | 0.407 | 0.944 | 10.29 |
+| Reranked | 1.000 | 0.407 | 1.000 | 25.47 |
+
+The nine natural-language questions are a small regression set. The current keyword parser found the short ATLAS402 question. Longer questions often require terms that do not co-occur in one passage. Reranking moved the export-queue answer from rank 2 to rank 1 and the second import-recovery citation from rank 3 to rank 2.
+
+| Check | Result |
+| --- | --- |
+| Two runs with `--k 3 --repeats 3` | All four modes reproduced the quality scores and per-question evidence ranks. Both runs removed their temporary databases. |
+| `ATLAS_TEST_POSTGRES=1 uv run --no-sync pytest -q -W error` | 92 passed, including checks for duplicate hits, ranking cutoffs, short results, and per-question aggregation. |
+| `uv run --no-sync ruff check .`, `uv run --no-sync ruff format --check .`, and `uv lock --check --offline` | All passed. |
+
 ### Next step
 
-Build a retrieval evaluation runner that loads only the versioned corpus and reports Recall@K, Precision@K, MRR, and latency for keyword, semantic, hybrid, and reranked search.
+Evaluate the final answers against the same dataset. Measure whether Atlas cites the required evidence, uses faithful excerpts, and abstains when the corpus lacks an answer.
