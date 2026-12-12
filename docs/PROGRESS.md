@@ -233,6 +233,21 @@ Installed Colima, the Docker CLI, and Docker Compose with Homebrew. Started the 
 | `uv run pytest -q -W error` | 56 passed, including reordering and behavior when the reranker is unavailable. |
 | `uv run ruff check .`, `uv run ruff format --check .`, and `uv lock --check --offline` | All passed. |
 
+### Cited answers with local Ollama
+
+- `POST /answer` gives Ollama up to four reranked passages. The model returns an ordered list of excerpts using a JSON schema. Atlas validates their text against the specified passage and generates the page or line citations from the stored metadata.
+- A response without verifiable excerpts has status `abstained`. A missing model, timeout, or malformed provider response returns a distinct HTTP error. The answer provider defaults to loopback with `qwen3:4b` and can be configured through the environment.
+- Live checks used Ollama 0.40.19 with `qwen3:4b` (digest prefix `359d7dd4bcda`), temperature 0, and the pinned MiniLM embedding and cross-encoder models. The corpus was the sample PDF and the [synthetic worker recovery runbook](../tests/fixtures/worker-recovery.md).
+
+| Check | Result |
+| --- | --- |
+| “What action should I take on the service?” | Returned “Restart the service.” with `demo/pdf-pagination.pdf`, page 1. |
+| “What should I verify?” | Returned “Verify the status.” with `demo/pdf-pagination.pdf`, page 3. |
+| “What should I do before restarting the import worker for ATLAS402 and after it is healthy?” | Returned both steps in order, citing `demo/worker-recovery.md`, lines 3 and 5. |
+| “What is the support team's phone number?” | Abstained with no citations. |
+| `uv run pytest -q -W error` | 72 passed, covering exact excerpts, both citation types, missing evidence, malformed output, and provider failures. |
+| `uv run ruff check .`, `uv run ruff format --check .`, and `uv lock --check --offline` | All passed. |
+
 ### Next step
 
-Use local Ollama to select the evidence for a cited answer and return an abstention when the passages lack an answer.
+Run retrieval integration tests against real PostgreSQL in CI so database query and migration regressions can be caught automatically.

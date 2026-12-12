@@ -1,6 +1,7 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
+from app.answer_api import router as answer_router
 from app.embeddings import EmbeddingInputTooLong, EmbeddingModelUnavailable
 from app.ingestion_api import router as ingestion_router
 from app.reranker import RerankerUnavailable
@@ -13,6 +14,7 @@ app = FastAPI(
 )
 app.include_router(ingestion_router)
 app.include_router(search_router)
+app.include_router(answer_router)
 
 
 @app.exception_handler(EmbeddingInputTooLong)

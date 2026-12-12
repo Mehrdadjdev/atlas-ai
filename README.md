@@ -54,6 +54,27 @@ For specific terms, use [Search keywords](http://127.0.0.1:8000/docs#/search/sea
 
 Cache the pinned cross-encoder once with `uv run --extra embeddings python -m app.reranker`, then use [Search reranked](http://127.0.0.1:8000/docs#/search/search_reranked). The cross-encoder reads the query and each passage together and scores the top 20 hybrid candidates. The response still shows the hybrid ranks so you can compare them with the new order. The unbounded `rerank_score` is a relevance score. [MiniLM cross-encoder model card](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2)
 
+### Ask a question with citations
+
+With the embedding and reranking models cached, start [Ollama](https://ollama.com/download) locally. Start the server in one terminal and pull the model once from another terminal.
+
+```sh
+OLLAMA_NO_CLOUD=1 ollama serve
+ollama pull qwen3:4b
+```
+
+By default Atlas uses `http://127.0.0.1:11434` and `qwen3:4b`. Set `OLLAMA_BASE_URL`, `OLLAMA_MODEL`, or `OLLAMA_TIMEOUT_SECONDS` in `.env` to configure the connection. The default timeout is 60 seconds.
+
+Open [Answer question](http://127.0.0.1:8000/docs#/answers/answer_question) and try this request against the saved sample PDF.
+
+```json
+{"question": "What action should I take on the service?"}
+```
+
+Ollama selects exact excerpts from up to four reranked passages. Atlas checks each excerpt against the stored text and adds its page or line citation. If there is no suitable excerpt, the response has `status: "abstained"` and an empty citation list. Try “What is the support team's phone number?” with the sample documents.
+
+For a two-citation example, [store](http://127.0.0.1:8000/docs#/ingestion/store_document) `tests/fixtures/worker-recovery.md` and ask “What should I do before restarting the import worker for ATLAS402 and after it is healthy?” The two recovery steps are on lines 3 and 5.
+
 ## Plain-text ingestion
 
 Call `extract_plain_text` with a UTF-8 file and a stable document ID. It returns the original text of each line, including blank lines, with its one-based line number. The document ID is the label used for citations and can be independent of the file's location on disk.
