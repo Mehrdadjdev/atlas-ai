@@ -327,6 +327,12 @@ Ollama returned an empty evidence list for five answerable questions even though
 - The PostgreSQL test job now exercises the answer benchmark through real migrations, document ingestion, retrieval, and the HTTP answer route. It injects fixed model results to check citations, abstention, and repeat aggregation without loading local models in CI.
 - `ATLAS_TEST_POSTGRES=1 uv run --no-sync pytest -q -W error` passed 114 tests. Ruff lint and formatting passed.
 
+### Evidence selection experiment
+
+- Compared prompts on the same four reranked passages per v1 question with Qwen3 4B, temperature 0, and seed 42. A direct instruction passed 6/14, a short instruction passed 9/14, three worked examples passed 11/14, and the original passed 7/14. Quoting the question in the three-example prompt passed 10/14. The focused prompt with examples for wrong components and similar qualifiers passed 12/14 and was selected before evaluating it on v2.
+- The production request uses numbered passages with JSON-escaped question and passage strings. The response schema and exact quote verification continue to apply. The test verifies that quotes and embedded newlines stay inside their input field.
+- `uv run --no-sync pytest -q -W error tests/test_ollama.py tests/test_answer_api.py` passed all 16 tests. The full PostgreSQL-enabled suite passed 114 tests.
+
 ### Next step
 
 Improve the model's evidence selection on the missed cases and rerun the same corpus to measure the effect on citation recall and abstention.

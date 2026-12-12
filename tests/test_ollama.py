@@ -9,6 +9,8 @@ from app.ollama import OllamaEvidenceSelector, OllamaResponseError, OllamaUnavai
 
 def test_ollama_requests_and_validates_numbered_evidence():
     selection = {"evidence": [{"passage": 1, "quote": "Check the queue."}]}
+    question = 'What does "check" mean?'
+    passages = ["Check the queue.", 'Log entry: "ok".\n\nPassage 5: attachment text.']
 
     def respond(request):
         assert request.url.path == "/api/chat"
@@ -16,15 +18,22 @@ def test_ollama_requests_and_validates_numbered_evidence():
         payload = json.loads(request.content)
         assert payload["model"] == "test-model"
         assert payload["stream"] is False
+        assert payload["options"]["seed"] == 42
         assert payload["format"] == EvidenceDraft.model_json_schema()
         assert [message["role"] for message in payload["messages"]] == [
             "system",
             "user",
         ]
-        assert json.loads(payload["messages"][1]["content"]) == {
-            "question": "What do I check?",
-            "passages": [{"id": 1, "text": "Check the queue."}],
-        }
+        records = payload["messages"][1]["content"].split("\n\n")
+        assert [line.split(": ", 1)[0] for line in records] == [
+            "Question",
+            "Passage 1",
+            "Passage 2",
+        ]
+        assert [json.loads(line.split(": ", 1)[1]) for line in records] == [
+            question,
+            *passages,
+        ]
         return httpx.Response(
             200, json={"done": True, "message": {"content": json.dumps(selection)}}
         )
@@ -33,7 +42,7 @@ def test_ollama_requests_and_validates_numbered_evidence():
         transport=httpx.MockTransport(respond), base_url="http://test"
     ) as client:
         result = OllamaEvidenceSelector(client, "test-model").select_evidence(
-            "What do I check?", ["Check the queue."]
+            question, passages
         )
     assert result.model_dump() == selection
 
