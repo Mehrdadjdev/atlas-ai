@@ -46,6 +46,8 @@ Open [Search passages](http://127.0.0.1:8000/docs#/search/search_passages), sele
 
 PostgreSQL ranks passages by cosine similarity to the question's local embedding. Higher scores indicate closer vectors. Each result includes the stored text and its page or line citation. `limit` defaults to 5 and accepts values from 1 to 20.
 
+For specific terms, use [Search keywords](http://127.0.0.1:8000/docs#/search/search_keywords). Try `{"query": "\"verify the status\"", "limit": 2}` against the sample PDF. PostgreSQL stems English words, supports quoted phrases, and ranks matching passages by how closely the terms occur together. Keyword search runs without an embedding model.
+
 ## Plain-text ingestion
 
 Call `extract_plain_text` with a UTF-8 file and a stable document ID. It returns the original text of each line, including blank lines, with its one-based line number. The document ID is the label used for citations and can be independent of the file's location on disk.

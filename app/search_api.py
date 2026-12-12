@@ -5,7 +5,12 @@ from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy import Engine
 
 from app.db import get_database_engine
-from app.document_store import SearchHit, find_similar_chunks
+from app.document_store import (
+    KeywordHit,
+    SearchHit,
+    find_keyword_chunks,
+    find_similar_chunks,
+)
 from app.embeddings import MODEL_ID, MODEL_REVISION, embed_passages
 
 router = APIRouter(tags=["search"])
@@ -29,3 +34,11 @@ def search_passages(
         revision=MODEL_REVISION,
         limit=request.limit,
     )
+
+
+@router.post("/search/keyword", operation_id="search_keywords")
+def search_keywords(
+    request: SearchRequest, engine: Annotated[Engine, Depends(get_database_engine)]
+) -> list[KeywordHit]:
+    """Find saved passages by keywords or quoted phrases."""
+    return find_keyword_chunks(engine, query=request.query, limit=request.limit)

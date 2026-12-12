@@ -5,8 +5,10 @@ from pgvector.sqlalchemy import VECTOR
 from sqlalchemy import (
     CheckConstraint,
     Column,
+    Computed,
     Engine,
     ForeignKey,
+    Index,
     Integer,
     MetaData,
     Row,
@@ -14,8 +16,9 @@ from sqlalchemy import (
     Text,
     func,
     select,
+    text,
 )
-from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.dialects.postgresql import TSVECTOR, insert
 
 from app.embeddings import MODEL_DIMENSIONS
 from app.ingestion import PdfChunk, TextChunk
@@ -41,6 +44,12 @@ document_chunks = Table(
     ),
     Column("position", Integer, primary_key=True),
     Column("text", Text, nullable=False),
+    Column(
+        "search_terms",
+        TSVECTOR,
+        Computed("to_tsvector('pg_catalog.english', text)", persisted=True),
+        nullable=False,
+    ),
     Column("start_line", Integer),
     Column("end_line", Integer),
     Column("page_number", Integer),
@@ -53,6 +62,11 @@ document_chunks = Table(
         "AND start_line >= 1 AND end_line >= start_line)",
         name="ck_document_chunks_citation",
     ),
+)
+Index(
+    "ix_document_chunks_search_terms",
+    document_chunks.c.search_terms,
+    postgresql_using="gin",
 )
 
 
@@ -69,6 +83,12 @@ class StoredDocument:
 class SearchHit:
     chunk: TextChunk | PdfChunk
     similarity: float
+
+
+@dataclass(frozen=True)
+class KeywordHit:
+    chunk: TextChunk | PdfChunk
+    keyword_score: float
 
 
 class DocumentAlreadyExists(Exception):
@@ -173,6 +193,31 @@ def find_similar_chunks(
     with engine.connect() as connection:
         return [
             SearchHit(_read_chunk(row.source_id, row), similarity=1.0 - row.distance)
+            for row in connection.execute(statement)
+        ]
+
+
+def find_keyword_chunks(engine: Engine, *, query: str, limit: int) -> list[KeywordHit]:
+    """Find passages that match the normalized PostgreSQL text query."""
+    terms = document_chunks.c.search_terms
+    parsed_query = func.websearch_to_tsquery(text("'pg_catalog.english'"), query)
+    score = func.ts_rank_cd(terms, parsed_query).label("keyword_score")
+    statement = (
+        select(
+            document_chunks.c.source_id,
+            document_chunks.c.text,
+            document_chunks.c.start_line,
+            document_chunks.c.end_line,
+            document_chunks.c.page_number,
+            score,
+        )
+        .where(terms.bool_op("@@")(parsed_query), score > 0)
+        .order_by(score.desc(), document_chunks.c.source_id, document_chunks.c.position)
+        .limit(limit)
+    )
+    with engine.connect() as connection:
+        return [
+            KeywordHit(_read_chunk(row.source_id, row), keyword_score=row.keyword_score)
             for row in connection.execute(statement)
         ]
 

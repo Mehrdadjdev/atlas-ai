@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 
 from app import search_api
 from app.db import get_database_engine
-from app.document_store import SearchHit
+from app.document_store import KeywordHit, SearchHit
 from app.embeddings import MODEL_DIMENSIONS, MODEL_ID, MODEL_REVISION
 from app.ingestion import PdfChunk, TextChunk
 from app.main import app
@@ -85,3 +85,32 @@ def test_search_returns_empty_list_when_no_passages_match(database_engine, monke
 
     assert response.status_code == 200
     assert response.json() == []
+
+
+def test_keyword_search_returns_cited_match_without_an_embedding(
+    database_engine, monkeypatch
+):
+    def find(engine, *, query, limit):
+        assert engine is database_engine
+        assert (query, limit) == ('"verify the status"', 5)
+        return [KeywordHit(PdfChunk("guide.pdf", 3, "Verify the status."), 0.1)]
+
+    def unexpected_embedding(_texts):
+        pytest.fail("Keyword search must run without an embedding model")
+
+    monkeypatch.setattr(search_api, "find_keyword_chunks", find)
+    monkeypatch.setattr(search_api, "embed_passages", unexpected_embedding)
+
+    response = client.post("/search/keyword", json={"query": ' "verify the status" '})
+
+    assert response.status_code == 200
+    assert response.json() == [
+        {
+            "chunk": {
+                "source_id": "guide.pdf",
+                "page_number": 3,
+                "text": "Verify the status.",
+            },
+            "keyword_score": 0.1,
+        }
+    ]

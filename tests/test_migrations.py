@@ -42,3 +42,17 @@ def test_document_storage_revision_creates_fixed_size_vector_column():
     assert "CREATE TABLE document_chunks" in sql
     assert "embedding VECTOR(384) NOT NULL" in sql
     assert "ck_document_chunks_citation" in sql
+
+
+def test_keyword_revision_generates_index_and_passage_search_terms():
+    output = StringIO()
+    config = Config(
+        toml_file=Path(__file__).resolve().parents[1] / "pyproject.toml",
+        output_buffer=output,
+    )
+
+    command.upgrade(config, "00230cb919cd:1a6ae0b0b87f", sql=True)
+
+    sql = output.getvalue()
+    assert "GENERATED ALWAYS AS (to_tsvector('pg_catalog.english', text)) STORED" in sql
+    assert "USING gin (search_terms)" in sql

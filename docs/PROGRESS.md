@@ -196,6 +196,19 @@ Installed Colima, the Docker CLI, and Docker Compose with Homebrew. Started the 
 | `uv run pytest -q -W error` | 49 passed. |
 | `uv run ruff check .`, `uv run ruff format --check .`, and `uv lock --check --offline` | All passed. |
 
+### Keyword search
+
+- Alembic revision `1a6ae0b0b87f` adds a generated English `tsvector` and a GIN index. PostgreSQL computes terms for existing passages during the migration and on subsequent writes.
+- `POST /search/keyword` uses PostgreSQL's web-style query parser and cover-density ranking. It preserves page and line citations and works without loading the embedding model.
+
+| Check | Result |
+| --- | --- |
+| `uv run alembic upgrade head`, `uv run alembic current --check-heads`, and `uv run alembic check` | Applied `1a6ae0b0b87f` and verified that the schema matches the SQLAlchemy metadata. |
+| Disposable PostgreSQL database | Verified backfill, phrase matching, error-code matching, stemming, empty results, stable ties, both citation types, and result limits. Confirmed the GIN query plan with sequential scans disabled and verified a downgrade and re-upgrade preserved existing passages. |
+| Live `POST /search/keyword` with `demo/pdf-pagination.pdf` | Quoted “verify the status” found page 3, “restarted” found page 1, and an absent error code returned an empty list. Semantic search still ranked the restart passage first. |
+| `uv run pytest -q -W error` | 51 passed. |
+| `uv run ruff check .`, `uv run ruff format --check .`, and `uv lock --check --offline` | All passed. |
+
 ### Next step
 
-Add PostgreSQL full-text search so queries can also find passages containing specific terms.
+Combine the keyword and semantic rankings so the same search can use both signals.
