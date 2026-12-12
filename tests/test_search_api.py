@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 
 from app import search_api
 from app.db import get_database_engine
-from app.document_store import KeywordHit, SearchHit
+from app.document_store import HybridHit, KeywordHit, SearchHit
 from app.embeddings import MODEL_DIMENSIONS, MODEL_ID, MODEL_REVISION
 from app.ingestion import PdfChunk, TextChunk
 from app.main import app
@@ -112,5 +112,40 @@ def test_keyword_search_returns_cited_match_without_an_embedding(
                 "text": "Verify the status.",
             },
             "keyword_score": 0.1,
+        }
+    ]
+
+
+def test_hybrid_search_passes_both_query_forms_and_returns_their_ranks(
+    database_engine, monkeypatch
+):
+    def find(engine, *, query, vector, model, revision, limit):
+        assert engine is database_engine
+        assert (query, vector, model, revision, limit) == (
+            "Restart",
+            [1.0],
+            MODEL_ID,
+            MODEL_REVISION,
+            1,
+        )
+        return [HybridHit(TextChunk("guide.txt", 2, 4, "Restart."), 0.03, 1, 2)]
+
+    monkeypatch.setattr(search_api, "embed_passages", lambda texts: [[1.0]])
+    monkeypatch.setattr(search_api, "find_hybrid_chunks", find)
+
+    response = client.post("/search/hybrid", json={"query": " Restart ", "limit": 1})
+
+    assert response.status_code == 200
+    assert response.json() == [
+        {
+            "chunk": {
+                "source_id": "guide.txt",
+                "start_line": 2,
+                "end_line": 4,
+                "text": "Restart.",
+            },
+            "rrf_score": 0.03,
+            "semantic_rank": 1,
+            "keyword_rank": 2,
         }
     ]

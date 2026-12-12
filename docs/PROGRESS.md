@@ -209,6 +209,18 @@ Installed Colima, the Docker CLI, and Docker Compose with Homebrew. Started the 
 | `uv run pytest -q -W error` | 51 passed. |
 | `uv run ruff check .`, `uv run ruff format --check .`, and `uv lock --check --offline` | All passed. |
 
+### Hybrid retrieval
+
+- `POST /search/hybrid` retrieves up to 40 candidates each from keyword and semantic search under a single PostgreSQL snapshot. Reciprocal Rank Fusion adds `1 / (60 + rank)` for each candidate list. The database key `(source_id, position)` keeps separate passages on the same page distinct.
+- Results show each search's rank and the fused score. The constant and candidate limits are fixed starting settings for Phase 4 evaluation.
+
+| Check | Result |
+| --- | --- |
+| Live `POST /search/hybrid` with `demo/pdf-pagination.pdf` and `limit=2` | “restart the service” found page 1 at rank 1 in both lists, for a fused score of `0.032787`. “How do I check the current status?” found page 3 at semantic rank 1 with no keyword match. |
+| Disposable PostgreSQL database | Verified empty corpus, same-page identity, overlapping and single-signal results, older embedding exclusion from semantic search, stable ties, and result limits. |
+| `uv run pytest -q -W error` | 54 passed, including fusion and API tests. |
+| `uv run ruff check .`, `uv run ruff format --check .`, and `uv lock --check --offline` | All passed. |
+
 ### Next step
 
-Combine the keyword and semantic rankings so the same search can use both signals.
+Rerank the short list with a local model that reads the question and each passage together.

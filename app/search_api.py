@@ -6,8 +6,10 @@ from sqlalchemy import Engine
 
 from app.db import get_database_engine
 from app.document_store import (
+    HybridHit,
     KeywordHit,
     SearchHit,
+    find_hybrid_chunks,
     find_keyword_chunks,
     find_similar_chunks,
 )
@@ -42,3 +44,19 @@ def search_keywords(
 ) -> list[KeywordHit]:
     """Find saved passages by keywords or quoted phrases."""
     return find_keyword_chunks(engine, query=request.query, limit=request.limit)
+
+
+@router.post("/search/hybrid", operation_id="search_hybrid")
+def search_hybrid(
+    request: SearchRequest, engine: Annotated[Engine, Depends(get_database_engine)]
+) -> list[HybridHit]:
+    """Combine the keyword and semantic rankings for a query."""
+    (vector,) = embed_passages([request.query])
+    return find_hybrid_chunks(
+        engine,
+        query=request.query,
+        vector=vector,
+        model=MODEL_ID,
+        revision=MODEL_REVISION,
+        limit=request.limit,
+    )

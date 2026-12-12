@@ -12,6 +12,7 @@ from sqlalchemy import (
     Integer,
     MetaData,
     Row,
+    Select,
     Table,
     Text,
     func,
@@ -22,6 +23,9 @@ from sqlalchemy.dialects.postgresql import TSVECTOR, insert
 
 from app.embeddings import MODEL_DIMENSIONS
 from app.ingestion import PdfChunk, TextChunk
+
+HYBRID_CANDIDATE_LIMIT = 40
+RRF_RANK_CONSTANT = 60
 
 metadata = MetaData()
 
@@ -89,6 +93,14 @@ class SearchHit:
 class KeywordHit:
     chunk: TextChunk | PdfChunk
     keyword_score: float
+
+
+@dataclass(frozen=True)
+class HybridHit:
+    chunk: TextChunk | PdfChunk
+    rrf_score: float
+    semantic_rank: int | None
+    keyword_rank: int | None
 
 
 class DocumentAlreadyExists(Exception):
@@ -171,16 +183,21 @@ def find_similar_chunks(
     engine: Engine, *, vector: list[float], model: str, revision: str, limit: int
 ) -> list[SearchHit]:
     """Return the nearest cited passages from the same embedding space."""
+    statement = _semantic_candidates(vector, model, revision, limit)
+    with engine.connect() as connection:
+        return [
+            SearchHit(_read_chunk(row.source_id, row), similarity=1.0 - row.distance)
+            for row in connection.execute(statement)
+        ]
+
+
+def _semantic_candidates(
+    vector: list[float], model: str, revision: str, limit: int
+) -> Select:
     distance = document_chunks.c.embedding.cosine_distance(vector).label("distance")
-    statement = (
-        select(
-            document_chunks.c.source_id,
-            document_chunks.c.text,
-            document_chunks.c.start_line,
-            document_chunks.c.end_line,
-            document_chunks.c.page_number,
-            distance,
-        )
+    return (
+        _select_passages()
+        .add_columns(distance)
         .join(documents, documents.c.source_id == document_chunks.c.source_id)
         .where(
             documents.c.embedding_model == model,
@@ -190,36 +207,89 @@ def find_similar_chunks(
         .order_by(distance, document_chunks.c.source_id, document_chunks.c.position)
         .limit(limit)
     )
-    with engine.connect() as connection:
-        return [
-            SearchHit(_read_chunk(row.source_id, row), similarity=1.0 - row.distance)
-            for row in connection.execute(statement)
-        ]
 
 
 def find_keyword_chunks(engine: Engine, *, query: str, limit: int) -> list[KeywordHit]:
     """Find passages that match the normalized PostgreSQL text query."""
-    terms = document_chunks.c.search_terms
-    parsed_query = func.websearch_to_tsquery(text("'pg_catalog.english'"), query)
-    score = func.ts_rank_cd(terms, parsed_query).label("keyword_score")
-    statement = (
-        select(
-            document_chunks.c.source_id,
-            document_chunks.c.text,
-            document_chunks.c.start_line,
-            document_chunks.c.end_line,
-            document_chunks.c.page_number,
-            score,
-        )
-        .where(terms.bool_op("@@")(parsed_query), score > 0)
-        .order_by(score.desc(), document_chunks.c.source_id, document_chunks.c.position)
-        .limit(limit)
-    )
+    statement = _keyword_candidates(query, limit)
     with engine.connect() as connection:
         return [
             KeywordHit(_read_chunk(row.source_id, row), keyword_score=row.keyword_score)
             for row in connection.execute(statement)
         ]
+
+
+def _keyword_candidates(query: str, limit: int) -> Select:
+    terms = document_chunks.c.search_terms
+    parsed_query = func.websearch_to_tsquery(text("'pg_catalog.english'"), query)
+    score = func.ts_rank_cd(terms, parsed_query).label("keyword_score")
+    return (
+        _select_passages()
+        .add_columns(score)
+        .where(terms.bool_op("@@")(parsed_query), score > 0)
+        .order_by(score.desc(), document_chunks.c.source_id, document_chunks.c.position)
+        .limit(limit)
+    )
+
+
+def find_hybrid_chunks(
+    engine: Engine,
+    *,
+    query: str,
+    vector: list[float],
+    model: str,
+    revision: str,
+    limit: int,
+) -> list[HybridHit]:
+    """Fuse the keyword and semantic rankings for the same database snapshot."""
+    with engine.connect().execution_options(
+        isolation_level="REPEATABLE READ"
+    ) as connection:
+        semantic = connection.execute(
+            _semantic_candidates(vector, model, revision, HYBRID_CANDIDATE_LIMIT)
+        ).all()
+        keyword = connection.execute(
+            _keyword_candidates(query, HYBRID_CANDIDATE_LIMIT)
+        ).all()
+    return _fuse_rankings(semantic, keyword)[:limit]
+
+
+def _fuse_rankings(semantic: Sequence[Row], keyword: Sequence[Row]) -> list[HybridHit]:
+    rows = {(row.source_id, row.position): row for row in (*semantic, *keyword)}
+    semantic_ranks = {
+        (row.source_id, row.position): rank
+        for rank, row in enumerate(semantic, start=1)
+    }
+    keyword_ranks = {
+        (row.source_id, row.position): rank for rank, row in enumerate(keyword, start=1)
+    }
+    hits = []
+    for key in sorted(rows):
+        semantic_rank = semantic_ranks.get(key)
+        keyword_rank = keyword_ranks.get(key)
+        score = sum(
+            1 / (RRF_RANK_CONSTANT + rank)
+            for rank in (semantic_rank, keyword_rank)
+            if rank is not None
+        )
+        row = rows[key]
+        hits.append(
+            HybridHit(
+                _read_chunk(row.source_id, row), score, semantic_rank, keyword_rank
+            )
+        )
+    return sorted(hits, key=lambda hit: hit.rrf_score, reverse=True)
+
+
+def _select_passages() -> Select:
+    return select(
+        document_chunks.c.source_id,
+        document_chunks.c.position,
+        document_chunks.c.text,
+        document_chunks.c.start_line,
+        document_chunks.c.end_line,
+        document_chunks.c.page_number,
+    )
 
 
 def _read_chunk(source_id: str, row: Row) -> TextChunk | PdfChunk:

@@ -48,6 +48,8 @@ PostgreSQL ranks passages by cosine similarity to the question's local embedding
 
 For specific terms, use [Search keywords](http://127.0.0.1:8000/docs#/search/search_keywords). Try `{"query": "\"verify the status\"", "limit": 2}` against the sample PDF. PostgreSQL stems English words, supports quoted phrases, and ranks matching passages by how closely the terms occur together. Keyword search runs without an embedding model.
 
+[Search hybrid](http://127.0.0.1:8000/docs#/search/search_hybrid) runs both searches. Reciprocal Rank Fusion adds `1 / (60 + rank)` for each list containing a passage. Try `{"query": "restart the service", "limit": 2}` to see page 1 receive both a `semantic_rank` and a `keyword_rank`. A `null` rank means the passage was absent from that list. Fusion scores determine order and do not represent confidence.
+
 ## Plain-text ingestion
 
 Call `extract_plain_text` with a UTF-8 file and a stable document ID. It returns the original text of each line, including blank lines, with its one-based line number. The document ID is the label used for citations and can be independent of the file's location on disk.
