@@ -1,0 +1,82 @@
+{
+  "version": 2,
+  "documents": [
+    {"source_id": "eval/dispatch-recovery.md", "path": "evaluation/corpus/dispatch-recovery.md"},
+    {"source_id": "eval/snapshot-recovery.txt", "path": "evaluation/corpus/snapshot-recovery.txt"}
+  ],
+  "cases": [
+    {
+      "id": "dispatch-fallback",
+      "question": "What should I do when the notification dispatcher reports ROUTE418?",
+      "expected_status": "answered",
+      "expected_citations": [
+        {"source_id": "eval/dispatch-recovery.md", "start_line": 3, "end_line": 3, "quote": "When the dispatcher reports ROUTE418, switch delivery to the secondary route."}
+      ]
+    },
+    {
+      "id": "dispatch-recovery",
+      "question": "What action should I take before routing notifications back to the recovered primary route?",
+      "expected_status": "answered",
+      "expected_citations": [
+        {"source_id": "eval/dispatch-recovery.md", "start_line": 5, "end_line": 5, "quote": "After the primary route recovers, send a test notification before switching delivery back."}
+      ]
+    },
+    {
+      "id": "delivery-and-snapshot-retention",
+      "question": "How long do we keep delivery receipts and failed snapshot logs?",
+      "expected_status": "answered",
+      "expected_citations": [
+        {"source_id": "eval/dispatch-recovery.md", "start_line": 7, "end_line": 7, "quote": "Delivery receipts remain available for 48 hours."},
+        {"source_id": "eval/snapshot-recovery.txt", "start_line": 4, "end_line": 4, "quote": "Failed snapshot logs remain available for 72 hours."}
+      ]
+    },
+    {
+      "id": "snapshot-verification",
+      "question": "How do I validate that a completed snapshot is intact?",
+      "expected_status": "answered",
+      "expected_citations": [
+        {"source_id": "eval/snapshot-recovery.txt", "start_line": 6, "end_line": 6, "quote": "A completed snapshot can be validated by comparing its checksum with the saved manifest."}
+      ]
+    },
+    {
+      "id": "snapshot-suspension",
+      "question": "What steps should I take immediately when the snapshot scheduler reports STORE418?",
+      "expected_status": "answered",
+      "expected_citations": [
+        {"source_id": "eval/snapshot-recovery.txt", "start_line": 1, "end_line": 2, "quote": "When the snapshot scheduler reports STORE418, suspend scheduled snapshots and check the storage quota."}
+      ]
+    },
+    {
+      "id": "dispatch-heartbeat",
+      "question": "How frequently is the dispatcher heartbeat sent?",
+      "expected_status": "answered",
+      "expected_citations": [
+        {"source_id": "eval/dispatch-recovery.md", "start_line": 9, "end_line": 9, "quote": "The dispatcher sends a heartbeat every 20 seconds."}
+      ]
+    },
+    {
+      "id": "missing-snapshot-code-for-dispatch",
+      "question": "How should the notification dispatcher recover from STORE418?",
+      "expected_status": "abstained",
+      "expected_citations": []
+    },
+    {
+      "id": "missing-checksum-command",
+      "question": "What exact shell command checks the snapshot checksum against the manifest?",
+      "expected_status": "abstained",
+      "expected_citations": []
+    },
+    {
+      "id": "missing-snapshot-storage-amount",
+      "question": "How many gigabytes of free storage do scheduled snapshots require?",
+      "expected_status": "abstained",
+      "expected_citations": []
+    },
+    {
+      "id": "missing-receipt-location",
+      "question": "What is the filesystem path where delivery receipts are stored?",
+      "expected_status": "abstained",
+      "expected_citations": []
+    }
+  ]
+}

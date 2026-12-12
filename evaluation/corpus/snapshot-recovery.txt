@@ -1,0 +1,6 @@
+When the snapshot scheduler reports STORE418, suspend scheduled snapshots and check the storage quota.
+Resume scheduled snapshots after verifying that enough storage is available.
+
+Failed snapshot logs remain available for 72 hours.
+
+A completed snapshot can be validated by comparing its checksum with the saved manifest.

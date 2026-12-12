@@ -312,6 +312,11 @@ Ollama returned an empty evidence list for five answerable questions even though
 | `ATLAS_TEST_POSTGRES=1 uv run --no-sync pytest -q -W error` | 101 passed. |
 | `uv run --no-sync ruff check .`, `uv run --no-sync ruff format --check .`, and `uv lock --check --offline` | All passed. |
 
+### Independent validation corpus
+
+- [Dataset v2](../evaluation/v2.json) adds ten separate questions on a notification dispatcher and a snapshot scheduler. It includes six answerable cases and four expected abstentions about plausible missing details. The benchmark runners accept either manifest via `--dataset`.
+- `uv run --no-sync pytest -q -W error tests/test_evaluation_dataset.py` verified both dataset versions and the original source locations.
+
 ### Next step
 
 Improve the model's evidence selection on the missed cases and rerun the same corpus to measure the effect on citation recall and abstention.
