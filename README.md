@@ -50,6 +50,10 @@ For specific terms, use [Search keywords](http://127.0.0.1:8000/docs#/search/sea
 
 [Search hybrid](http://127.0.0.1:8000/docs#/search/search_hybrid) runs both searches. Reciprocal Rank Fusion adds `1 / (60 + rank)` for each list containing a passage. Try `{"query": "restart the service", "limit": 2}` to see page 1 receive both a `semantic_rank` and a `keyword_rank`. A `null` rank means the passage was absent from that list. Fusion scores determine order and do not represent confidence.
 
+### Rerank a shortlist
+
+Cache the pinned cross-encoder once with `uv run --extra embeddings python -m app.reranker`, then use [Search reranked](http://127.0.0.1:8000/docs#/search/search_reranked). The cross-encoder reads the query and each passage together and scores the top 20 hybrid candidates. The response still shows the hybrid ranks so you can compare them with the new order. The unbounded `rerank_score` is a relevance score. [MiniLM cross-encoder model card](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2)
+
 ## Plain-text ingestion
 
 Call `extract_plain_text` with a UTF-8 file and a stable document ID. It returns the original text of each line, including blank lines, with its one-based line number. The document ID is the label used for citations and can be independent of the file's location on disk.

@@ -3,6 +3,7 @@ from fastapi.responses import JSONResponse
 
 from app.embeddings import EmbeddingInputTooLong, EmbeddingModelUnavailable
 from app.ingestion_api import router as ingestion_router
+from app.reranker import RerankerUnavailable
 from app.search_api import router as search_router
 
 app = FastAPI(
@@ -29,6 +30,18 @@ async def embedding_model_unavailable(
         status_code=503,
         content={
             "detail": "Set up the local model with `uv run --extra embeddings python -m app.embeddings`."
+        },
+    )
+
+
+@app.exception_handler(RerankerUnavailable)
+async def reranker_unavailable(
+    _request: Request, _error: RerankerUnavailable
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=503,
+        content={
+            "detail": "Set up the local reranker with `uv run --extra embeddings python -m app.reranker`."
         },
     )
 

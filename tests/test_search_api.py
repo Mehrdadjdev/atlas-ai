@@ -1,12 +1,13 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from app import search_api
+from app import retrieval, search_api
 from app.db import get_database_engine
 from app.document_store import HybridHit, KeywordHit, SearchHit
 from app.embeddings import MODEL_DIMENSIONS, MODEL_ID, MODEL_REVISION
 from app.ingestion import PdfChunk, TextChunk
 from app.main import app
+from app.reranker import RerankerUnavailable
 
 client = TestClient(app)
 
@@ -130,8 +131,8 @@ def test_hybrid_search_passes_both_query_forms_and_returns_their_ranks(
         )
         return [HybridHit(TextChunk("guide.txt", 2, 4, "Restart."), 0.03, 1, 2)]
 
-    monkeypatch.setattr(search_api, "embed_passages", lambda texts: [[1.0]])
-    monkeypatch.setattr(search_api, "find_hybrid_chunks", find)
+    monkeypatch.setattr(retrieval, "embed_passages", lambda texts: [[1.0]])
+    monkeypatch.setattr(retrieval, "find_hybrid_chunks", find)
 
     response = client.post("/search/hybrid", json={"query": " Restart ", "limit": 1})
 
@@ -149,3 +150,52 @@ def test_hybrid_search_passes_both_query_forms_and_returns_their_ranks(
             "keyword_rank": 2,
         }
     ]
+
+
+def test_rerank_search_reorders_shortlist_and_preserves_citations(
+    database_engine, monkeypatch
+):
+    def hybrid(engine, *, query, limit):
+        assert engine is database_engine
+        assert (query, limit) == ("Restart", 20)
+        return [
+            HybridHit(TextChunk("guide.txt", 2, 4, "Inspect state."), 0.03, 1, 1),
+            HybridHit(PdfChunk("guide.pdf", 3, "Restart the service."), 0.02, 2, None),
+        ]
+
+    def score(query, passages):
+        assert query == "Restart"
+        assert passages == ["Inspect state.", "Restart the service."]
+        return [-4.5, 6.0]
+
+    monkeypatch.setattr(retrieval, "retrieve_hybrid", hybrid)
+    monkeypatch.setattr(retrieval, "score_passages", score)
+
+    response = client.post("/search/rerank", json={"query": "Restart", "limit": 1})
+
+    assert response.status_code == 200
+    assert response.json() == [
+        {
+            "chunk": {
+                "source_id": "guide.pdf",
+                "page_number": 3,
+                "text": "Restart the service.",
+            },
+            "rrf_score": 0.02,
+            "semantic_rank": 2,
+            "keyword_rank": None,
+            "rerank_score": 6.0,
+        }
+    ]
+
+
+def test_rerank_search_reports_missing_model(database_engine, monkeypatch):
+    def unavailable(*_args, **_kwargs):
+        raise RerankerUnavailable
+
+    monkeypatch.setattr(search_api, "retrieve_reranked", unavailable)
+
+    response = client.post("/search/rerank", json={"query": "Restart"})
+
+    assert response.status_code == 503
+    assert "app.reranker" in response.json()["detail"]

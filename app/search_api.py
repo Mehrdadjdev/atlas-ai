@@ -9,11 +9,11 @@ from app.document_store import (
     HybridHit,
     KeywordHit,
     SearchHit,
-    find_hybrid_chunks,
     find_keyword_chunks,
     find_similar_chunks,
 )
 from app.embeddings import MODEL_ID, MODEL_REVISION, embed_passages
+from app.retrieval import RerankedHit, retrieve_hybrid, retrieve_reranked
 
 router = APIRouter(tags=["search"])
 
@@ -51,12 +51,12 @@ def search_hybrid(
     request: SearchRequest, engine: Annotated[Engine, Depends(get_database_engine)]
 ) -> list[HybridHit]:
     """Combine the keyword and semantic rankings for a query."""
-    (vector,) = embed_passages([request.query])
-    return find_hybrid_chunks(
-        engine,
-        query=request.query,
-        vector=vector,
-        model=MODEL_ID,
-        revision=MODEL_REVISION,
-        limit=request.limit,
-    )
+    return retrieve_hybrid(engine, query=request.query, limit=request.limit)
+
+
+@router.post("/search/rerank", operation_id="search_reranked")
+def search_reranked(
+    request: SearchRequest, engine: Annotated[Engine, Depends(get_database_engine)]
+) -> list[RerankedHit]:
+    """Rerank hybrid matches by scoring each question-passage pair."""
+    return retrieve_reranked(engine, query=request.query, limit=request.limit)

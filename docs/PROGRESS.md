@@ -221,6 +221,18 @@ Installed Colima, the Docker CLI, and Docker Compose with Homebrew. Started the 
 | `uv run pytest -q -W error` | 54 passed, including fusion and API tests. |
 | `uv run ruff check .`, `uv run ruff format --check .`, and `uv lock --check --offline` | All passed. |
 
+### Cross-encoder reranking
+
+- `POST /search/rerank` scores the question paired with each of the top 20 hybrid candidates and returns the reordered passages with their original citations and rankings. Ties keep the hybrid order.
+- The optional embedding dependencies now support a second, cached local model. The cross-encoder is `cross-encoder/ms-marco-MiniLM-L6-v2` at revision `233902d25c440f23af6f7d6e94d2946bac0bee0a`. It runs on CPU and reports raw scores.
+
+| Check | Result |
+| --- | --- |
+| `HF_HUB_OFFLINE=1 uv run --extra embeddings python -m app.reranker` with the pinned files already cached | The model loaded successfully offline. |
+| Live `POST /search/rerank` with `demo/pdf-pagination.pdf` and `limit=2` | Restart query ranked page 1 first at `5.1071`. Status query ranked page 3 first at `1.6390`. Both retained the original page citations. |
+| `uv run pytest -q -W error` | 56 passed, including reordering and behavior when the reranker is unavailable. |
+| `uv run ruff check .`, `uv run ruff format --check .`, and `uv lock --check --offline` | All passed. |
+
 ### Next step
 
-Rerank the short list with a local model that reads the question and each passage together.
+Use local Ollama to select the evidence for a cited answer and return an abstention when the passages lack an answer.

@@ -1,0 +1,38 @@
+from dataclasses import dataclass
+
+from sqlalchemy import Engine
+
+from app.document_store import HybridHit, find_hybrid_chunks
+from app.embeddings import MODEL_ID, MODEL_REVISION, embed_passages
+from app.reranker import score_passages
+
+RERANK_CANDIDATE_LIMIT = 20
+
+
+@dataclass(frozen=True)
+class RerankedHit(HybridHit):
+    rerank_score: float
+
+
+def retrieve_hybrid(engine: Engine, *, query: str, limit: int) -> list[HybridHit]:
+    (vector,) = embed_passages([query])
+    return find_hybrid_chunks(
+        engine,
+        query=query,
+        vector=vector,
+        model=MODEL_ID,
+        revision=MODEL_REVISION,
+        limit=limit,
+    )
+
+
+def retrieve_reranked(engine: Engine, *, query: str, limit: int) -> list[RerankedHit]:
+    candidates = retrieve_hybrid(engine, query=query, limit=RERANK_CANDIDATE_LIMIT)
+    scores = score_passages(query, [hit.chunk.text for hit in candidates])
+    hits = [
+        RerankedHit(
+            hit.chunk, hit.rrf_score, hit.semantic_rank, hit.keyword_rank, score
+        )
+        for hit, score in zip(candidates, scores, strict=True)
+    ]
+    return sorted(hits, key=lambda hit: hit.rerank_score, reverse=True)[:limit]
