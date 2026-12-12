@@ -3,6 +3,13 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+from app import ingestion_api
+from app.embeddings import (
+    MODEL_DIMENSIONS,
+    MODEL_ID,
+    MODEL_REVISION,
+    EmbeddingModelUnavailable,
+)
 from app.main import app
 
 client = TestClient(app)
@@ -83,3 +90,54 @@ def test_preview_rejects_blank_document_id():
 
     assert response.status_code == 422
     assert response.json() == {"detail": "Enter a nonblank document ID."}
+
+
+def test_preview_embeddings_align_with_cited_passages(monkeypatch):
+    vectors = [[1.0] * MODEL_DIMENSIONS, [2.0] * MODEL_DIMENSIONS]
+
+    def embed(texts):
+        assert texts == ["Restart the service.", "Verify the status."]
+        return vectors
+
+    monkeypatch.setattr(ingestion_api, "embed_passages", embed)
+    path = Path(__file__).with_name("fixtures") / "pdf-pagination.pdf"
+
+    response = client.post(
+        "/ingestion/preview?embed=true", files={"file": (path.name, path.read_bytes())}
+    )
+
+    assert response.status_code == 200
+    result = response.json()
+    assert [chunk["page_number"] for chunk in result["chunks"]] == [1, 3]
+    assert result["embeddings"] == {
+        "model": MODEL_ID,
+        "revision": MODEL_REVISION,
+        "dimensions": MODEL_DIMENSIONS,
+        "vectors": vectors,
+    }
+
+
+def test_preview_rejects_too_many_passages_for_embeddings():
+    response = client.post(
+        "/ingestion/preview?embed=true", files={"file": ("guide.txt", b"Step\n\n" * 33)}
+    )
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": "Embed up to 32 passages at a time."}
+
+
+def test_preview_explains_how_to_prepare_missing_model(monkeypatch):
+    def unavailable(texts):
+        raise EmbeddingModelUnavailable
+
+    monkeypatch.setattr(ingestion_api, "embed_passages", unavailable)
+
+    response = client.post(
+        "/ingestion/preview?embed=true", files={"file": ("guide.txt", b"Recovery")}
+    )
+
+    assert response.status_code == 503
+    assert (
+        "uv run --extra embeddings python -m app.embeddings"
+        in response.json()["detail"]
+    )

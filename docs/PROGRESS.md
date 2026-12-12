@@ -154,6 +154,19 @@ Installed Colima, the Docker CLI, and Docker Compose with Homebrew. Started the 
 | `uv run pytest -q -W error` | 35 passed. |
 | `uv run ruff check .`, `uv run ruff format --check .`, and `uv lock --check --offline` | All passed. |
 
+### Local embeddings
+
+- The upload preview can encode the same cited passages with `embed=true`. It returns one normalized 384-dimensional vector per passage in the same order as the citation records.
+- The optional `embeddings` extra uses Sentence Transformers and pins `sentence-transformers/all-MiniLM-L6-v2` to revision `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`. Model preparation caches the files. Preview requests use the cache locally on the CPU.
+- The interactive preview accepts up to 32 passages at a time and rejects passages over 256 model tokens so the embedding covers the full cited passage.
+
+| Check | Result |
+| --- | --- |
+| Offline inference with `tests/fixtures/pdf-pagination.pdf` | Pages 1 and 3 each produced a distinct vector with 384 finite values and an L2 norm of 1.000000. A 300-word input was rejected before truncation. |
+| Live `POST /ingestion/preview?embed=true` | Returned the two cited PDF passages with matching vectors. The default preview response retained its existing shape. |
+| `uv run pytest -q -W error` | 39 passed, including a clean environment with only the default dependencies and development tools. |
+| `uv run ruff check .`, `uv run ruff format --check .`, and `uv lock --check --offline` | All passed. |
+
 ### Next step
 
-Generate embeddings locally for a small set of previewed passages and verify the vector dimensions.
+Store chunks, citation metadata, and their embeddings in PostgreSQL with pgvector, then verify a round trip.

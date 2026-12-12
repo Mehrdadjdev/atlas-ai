@@ -17,6 +17,12 @@ dependencies = [
 [project.scripts]
 atlas-ai = "atlas_ai:main"
 
+[project.optional-dependencies]
+embeddings = [
+    "sentence-transformers>=6.3.0",
+    "torch>=2.15.0 ; sys_platform == 'linux'",
+]
+
 [build-system]
 requires = ["uv_build>=0.12.10,<0.13.0"]
 build-backend = "uv_build"
@@ -35,3 +41,11 @@ asyncio_default_fixture_loop_scope = "fixture-scope"
 [tool.alembic]
 script_location = "%(here)s/migrations"
 prepend_sys_path = ["."]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu", marker = "sys_platform == 'linux'" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

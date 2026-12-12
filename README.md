@@ -16,6 +16,17 @@ uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 The preview returns its results immediately and uses temporary files during extraction. You can try it without starting PostgreSQL.
 
+### Generate local embeddings
+
+Prepare the pinned MiniLM model once, then start the server with the optional embedding dependencies.
+
+```sh
+uv run --extra embeddings python -m app.embeddings
+uv run --extra embeddings uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+In [the upload preview](http://127.0.0.1:8000/docs#/ingestion/preview_document), set `embed` to `true` before selecting **Execute**. Each passage gets a normalized 384-dimensional vector. `embeddings.vectors[0]` corresponds to `chunks[0]`, including that chunk's citation. Inference uses the cached model on the CPU. The preview accepts up to 32 passages and returns an error if a passage exceeds the model's 256-token limit.
+
 ## Plain-text ingestion
 
 Call `extract_plain_text` with a UTF-8 file and a stable document ID. It returns the original text of each line, including blank lines, with its one-based line number. The document ID is the label used for citations and can be independent of the file's location on disk.
