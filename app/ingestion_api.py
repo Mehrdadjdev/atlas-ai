@@ -1,12 +1,21 @@
+from collections.abc import Sequence
 from pathlib import Path, PureWindowsPath
 from shutil import copyfileobj
 from tempfile import TemporaryDirectory
 from typing import Annotated
 
-from fastapi import APIRouter, Form, HTTPException, Query, UploadFile
+from fastapi import APIRouter, Depends, Form, HTTPException, Query, UploadFile
 from pydantic import BaseModel
 from pypdf.errors import PdfReadError
+from sqlalchemy import Engine
 
+from app.db import get_database_engine
+from app.document_store import (
+    DocumentAlreadyExists,
+    StoredDocument,
+    load_document,
+    save_document,
+)
 from app.embeddings import (
     MODEL_DIMENSIONS,
     MODEL_ID,
@@ -27,7 +36,9 @@ from app.ingestion import (
 
 router = APIRouter(prefix="/ingestion", tags=["ingestion"])
 
-MAX_PREVIEW_EMBEDDINGS = 32
+MAX_UPLOAD_EMBEDDINGS = 32
+UPLOAD_BODY_LIMIT = 5 * 1024 * 1024
+UPLOAD_FORM_LIMITS = {"max_files": 1, "max_fields": 1}
 
 
 class PreviewEmbeddings(BaseModel):
@@ -39,15 +50,15 @@ class PreviewEmbeddings(BaseModel):
 
 class IngestionPreview(BaseModel):
     source_id: str
-    chunks: list[TextChunk] | list[PdfChunk]
+    chunks: Sequence[TextChunk | PdfChunk]
     embeddings: PreviewEmbeddings | None = None
 
 
 @router.post(
     "/preview",
     operation_id="preview_document",
-    max_body_size=5 * 1024 * 1024,
-    form_limits={"max_files": 1, "max_fields": 1},
+    max_body_size=UPLOAD_BODY_LIMIT,
+    form_limits=UPLOAD_FORM_LIMITS,
     response_model_exclude_none=True,
 )
 def preview_document(
@@ -56,6 +67,72 @@ def preview_document(
     embed: Annotated[bool, Query(description="Generate local embeddings.")] = False,
 ) -> IngestionPreview:
     """Preview the extracted passages and citations for one uploaded document."""
+    document_id, chunks = _read_upload(file, source_id)
+    return IngestionPreview(
+        source_id=document_id,
+        chunks=chunks,
+        embeddings=_embed_chunks(chunks) if embed else None,
+    )
+
+
+@router.post(
+    "/documents",
+    operation_id="store_document",
+    status_code=201,
+    max_body_size=UPLOAD_BODY_LIMIT,
+    form_limits=UPLOAD_FORM_LIMITS,
+)
+def store_document(
+    file: UploadFile,
+    engine: Annotated[Engine, Depends(get_database_engine)],
+    source_id: Annotated[str | None, Form()] = None,
+) -> IngestionPreview:
+    """Extract, embed, and save one document under its source ID."""
+    document_id, chunks = _read_upload(file, source_id)
+    if not chunks:
+        raise HTTPException(422, "The document has no passages to save.")
+
+    embeddings = _embed_chunks(chunks)
+    document = StoredDocument(
+        source_id=document_id,
+        chunks=chunks,
+        model=embeddings.model,
+        revision=embeddings.revision,
+        vectors=embeddings.vectors,
+    )
+    try:
+        save_document(engine, document)
+    except DocumentAlreadyExists as error:
+        raise HTTPException(409, "This document ID is already stored.") from error
+
+    return IngestionPreview(source_id=document_id, chunks=chunks, embeddings=embeddings)
+
+
+@router.get("/documents", operation_id="read_document")
+def read_document(
+    source_id: Annotated[str, Query(min_length=1)],
+    engine: Annotated[Engine, Depends(get_database_engine)],
+) -> IngestionPreview:
+    """Read a saved document and its cited embeddings in passage order."""
+    document = load_document(engine, source_id)
+    if document is None:
+        raise HTTPException(404, "No document was found for this ID.")
+
+    return IngestionPreview(
+        source_id=document.source_id,
+        chunks=document.chunks,
+        embeddings=PreviewEmbeddings(
+            model=document.model,
+            revision=document.revision,
+            dimensions=MODEL_DIMENSIONS,
+            vectors=document.vectors,
+        ),
+    )
+
+
+def _read_upload(
+    file: UploadFile, source_id: str | None
+) -> tuple[str, list[TextChunk] | list[PdfChunk]]:
     filename = PureWindowsPath(file.filename or "").name
     suffix = Path(filename).suffix.lower()
     if suffix not in {".txt", ".md", ".pdf"}:
@@ -85,17 +162,13 @@ def preview_document(
         except PdfReadError as error:
             raise HTTPException(422, "Could not read the PDF.") from error
 
-    return IngestionPreview(
-        source_id=document_id,
-        chunks=chunks,
-        embeddings=_preview_embeddings(chunks) if embed else None,
-    )
+    return document_id, chunks
 
 
-def _preview_embeddings(chunks: list[TextChunk] | list[PdfChunk]) -> PreviewEmbeddings:
-    if len(chunks) > MAX_PREVIEW_EMBEDDINGS:
+def _embed_chunks(chunks: list[TextChunk] | list[PdfChunk]) -> PreviewEmbeddings:
+    if len(chunks) > MAX_UPLOAD_EMBEDDINGS:
         raise HTTPException(
-            422, f"Embed up to {MAX_PREVIEW_EMBEDDINGS} passages at a time."
+            422, f"Embed up to {MAX_UPLOAD_EMBEDDINGS} passages at a time."
         )
 
     try:

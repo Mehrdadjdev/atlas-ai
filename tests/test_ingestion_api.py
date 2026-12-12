@@ -4,6 +4,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import ingestion_api
+from app.db import get_database_engine
+from app.document_store import DocumentAlreadyExists, StoredDocument
 from app.embeddings import (
     MODEL_DIMENSIONS,
     MODEL_ID,
@@ -13,6 +15,13 @@ from app.embeddings import (
 from app.main import app
 
 client = TestClient(app)
+
+
+@pytest.fixture
+def database_engine(monkeypatch):
+    engine = object()
+    monkeypatch.setitem(app.dependency_overrides, get_database_engine, lambda: engine)
+    return engine
 
 
 @pytest.mark.parametrize(
@@ -141,3 +150,67 @@ def test_preview_explains_how_to_prepare_missing_model(monkeypatch):
         "uv run --extra embeddings python -m app.embeddings"
         in response.json()["detail"]
     )
+
+
+def test_store_and_read_document_preserve_passages_and_vectors(
+    database_engine, monkeypatch
+):
+    records: dict[str, StoredDocument] = {}
+    vectors = [[0.5] * MODEL_DIMENSIONS, [0.25] * MODEL_DIMENSIONS]
+
+    def save(engine, document):
+        assert engine is database_engine
+        records[document.source_id] = document
+
+    def load(engine, source_id):
+        assert engine is database_engine
+        return records.get(source_id)
+
+    monkeypatch.setattr(ingestion_api, "save_document", save)
+    monkeypatch.setattr(ingestion_api, "load_document", load)
+    monkeypatch.setattr(ingestion_api, "embed_passages", lambda texts: vectors)
+    filename = "guide.txt"
+    source_id = "runbooks/guide.txt"
+
+    stored = client.post(
+        "/ingestion/documents",
+        files={"file": (filename, b"First\n\nSecond\n")},
+        data={"source_id": source_id},
+    )
+    loaded = client.get("/ingestion/documents", params={"source_id": source_id})
+
+    assert stored.status_code == 201
+    assert loaded.status_code == 200
+    assert loaded.json() == stored.json()
+    assert loaded.json()["embeddings"]["vectors"] == vectors
+    assert [chunk["start_line"] for chunk in loaded.json()["chunks"]] == [1, 3]
+
+
+def test_store_reports_duplicate_document_id(database_engine, monkeypatch):
+    def duplicate(engine, document):
+        raise DocumentAlreadyExists(document.source_id)
+
+    monkeypatch.setattr(ingestion_api, "save_document", duplicate)
+    monkeypatch.setattr(
+        ingestion_api, "embed_passages", lambda texts: [[1.0] * MODEL_DIMENSIONS]
+    )
+
+    response = client.post(
+        "/ingestion/documents", files={"file": ("guide.txt", b"Recovery")}
+    )
+
+    assert response.status_code == 409
+
+
+def test_store_rejects_empty_document(database_engine):
+    response = client.post("/ingestion/documents", files={"file": ("blank.txt", b"\n")})
+
+    assert response.status_code == 422
+
+
+def test_read_returns_not_found_for_unknown_id(database_engine, monkeypatch):
+    monkeypatch.setattr(ingestion_api, "load_document", lambda engine, source_id: None)
+
+    response = client.get("/ingestion/documents", params={"source_id": "missing"})
+
+    assert response.status_code == 404

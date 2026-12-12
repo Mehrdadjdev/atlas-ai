@@ -125,7 +125,7 @@ Installed Colima, the Docker CLI, and Docker Compose with Homebrew. Started the 
 | `uv run pytest -q -W error` | 22 passed. |
 | `uv run ruff check .`, `uv run ruff format --check .`, and `uv lock --check --offline` | All passed. |
 
-## 2026-12-12 · Phase 2 in progress
+## 2026-12-12 · Phase 2 complete
 
 ### PDF text extraction
 
@@ -167,6 +167,20 @@ Installed Colima, the Docker CLI, and Docker Compose with Homebrew. Started the 
 | `uv run pytest -q -W error` | 39 passed, including a clean environment with only the default dependencies and development tools. |
 | `uv run ruff check .`, `uv run ruff format --check .`, and `uv lock --check --offline` | All passed. |
 
+### PostgreSQL storage
+
+- Alembic revision `00230cb919cd` adds a document table for model metadata and a passage table for ordered text, page or line citations, and a `vector(384)` column. PostgreSQL checks the citation shape and rejects invalid line ranges or page numbers.
+- `POST /ingestion/documents` stores the document and all its passages in one transaction. Duplicate IDs return `409` and preserve the original. `GET /ingestion/documents` reads back the passages and vectors by source ID.
+- The sample PDF is available locally as `demo/pdf-pagination.pdf`. A live upload and read-back confirmed pages 1 and 3, the pinned model revision, and all 384 values in each vector.
+
+| Check | Result |
+| --- | --- |
+| `uv run alembic upgrade head` and `uv run alembic current --check-heads` | Applied `00230cb919cd` to the local `atlas_ai` database. |
+| Disposable PostgreSQL database | Upgrade, `alembic check`, PDF and line-based round trips, duplicate rejection, rollback on invalid data, downgrade, and re-upgrade passed. |
+| Live upload and read-back using `tests/fixtures/pdf-pagination.pdf` | Two cited passages and matching vectors were retrieved. A repeat upload preserved the stored data. |
+| `uv run pytest -q -W error` | 44 passed. |
+| `uv run ruff check .`, `uv run ruff format --check .`, and `uv lock --check --offline` | All passed. |
+
 ### Next step
 
-Store chunks, citation metadata, and their embeddings in PostgreSQL with pgvector, then verify a round trip.
+Start Phase 3 with cosine similarity search over stored vectors and return the highest-ranked cited passages.

@@ -1,3 +1,5 @@
+from functools import cache
+
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL, Engine, create_engine, text
@@ -25,6 +27,11 @@ def create_database_engine(settings: DatabaseSettings) -> Engine:
         database=settings.db,
     )
     return create_engine(url)
+
+
+@cache
+def get_database_engine() -> Engine:
+    return create_database_engine(DatabaseSettings())
 
 
 def main() -> None:
