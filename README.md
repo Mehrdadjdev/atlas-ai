@@ -145,3 +145,11 @@ uv run alembic current
 ```
 
 Run `docker compose down` to stop and remove the container while keeping its named data volume for the next start.
+
+Run the PostgreSQL retrieval tests while the local container is running.
+
+```sh
+ATLAS_TEST_POSTGRES=1 uv run pytest -q -W error tests/test_postgres_search.py
+```
+
+The tests create disposable databases, apply the migrations, and verify keyword and hybrid retrieval against PostgreSQL. They require a role that can create a database and enable pgvector, as the Compose development user can. GitHub Actions runs them with a fresh container.

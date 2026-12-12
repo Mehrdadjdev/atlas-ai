@@ -1,0 +1,109 @@
+import os
+from pathlib import Path
+from uuid import uuid4
+
+import pytest
+from alembic import command
+from alembic.config import Config
+from fastapi.testclient import TestClient
+
+from app import retrieval
+from app.db import DatabaseSettings, create_database_engine, get_database_engine
+from app.document_store import StoredDocument, find_keyword_chunks, save_document
+from app.embeddings import MODEL_DIMENSIONS, MODEL_ID, MODEL_REVISION
+from app.ingestion import PdfChunk, TextChunk
+from app.main import app
+
+pytestmark = pytest.mark.skipif(
+    os.getenv("ATLAS_TEST_POSTGRES") != "1",
+    reason="Set ATLAS_TEST_POSTGRES=1 to test against local PostgreSQL.",
+)
+
+QUERY_VECTOR = [1.0, 0.0] + [0.0] * (MODEL_DIMENSIONS - 2)
+OTHER_VECTOR = [0.0, 1.0] + [0.0] * (MODEL_DIMENSIONS - 2)
+SEMANTIC_ONLY = PdfChunk("worker.pdf", 1, "Start the import worker.")
+SHARED = PdfChunk("worker.pdf", 1, "Restart the worker after ATLAS402.")
+KEYWORD_ONLY = TextChunk("errors.txt", 7, 8, "ATLAS402 ATLAS402")
+
+
+@pytest.fixture
+def migrated_corpus(monkeypatch):
+    settings = DatabaseSettings()
+    database_name = f"atlas_search_test_{uuid4().hex}"
+    admin = create_database_engine(settings).execution_options(
+        isolation_level="AUTOCOMMIT"
+    )
+    engine = create_database_engine(settings.model_copy(update={"db": database_name}))
+    try:
+        with admin.connect() as connection:
+            connection.exec_driver_sql(f"CREATE DATABASE {database_name}")
+        monkeypatch.setenv("POSTGRES_DB", database_name)
+        config = Config(
+            toml_file=Path(__file__).resolve().parents[1] / "pyproject.toml"
+        )
+
+        # Insert a document before full-text search exists to exercise the backfill.
+        command.upgrade(config, "00230cb919cd")
+        save_document(
+            engine,
+            StoredDocument(
+                "worker.pdf",
+                [SEMANTIC_ONLY, SHARED],
+                MODEL_ID,
+                MODEL_REVISION,
+                [QUERY_VECTOR, OTHER_VECTOR],
+            ),
+        )
+        command.upgrade(config, "head")
+        save_document(
+            engine,
+            StoredDocument(
+                "errors.txt", [KEYWORD_ONLY], MODEL_ID, "old", [QUERY_VECTOR]
+            ),
+        )
+        yield engine
+    finally:
+        engine.dispose()
+        try:
+            with admin.connect() as connection:
+                connection.exec_driver_sql(f"DROP DATABASE IF EXISTS {database_name}")
+        finally:
+            admin.dispose()
+
+
+def test_keyword_search_indexes_old_and_new_passages(migrated_corpus):
+    hits = find_keyword_chunks(migrated_corpus, query="ATLAS402", limit=10)
+
+    assert [hit.chunk for hit in hits] == [KEYWORD_ONLY, SHARED]
+    assert (
+        find_keyword_chunks(migrated_corpus, query='"restart the worker"', limit=1)[
+            0
+        ].chunk
+        == SHARED
+    )
+    assert find_keyword_chunks(migrated_corpus, query="missing-term", limit=10) == []
+
+
+def test_hybrid_search_fuses_real_database_rankings(migrated_corpus, monkeypatch):
+    monkeypatch.setitem(
+        app.dependency_overrides, get_database_engine, lambda: migrated_corpus
+    )
+    monkeypatch.setattr(retrieval, "embed_passages", lambda _texts: [QUERY_VECTOR])
+
+    with TestClient(app) as client:
+        response = client.post("/search/hybrid", json={"query": "ATLAS402", "limit": 3})
+
+    assert response.status_code == 200
+    hits = response.json()
+    assert [hit["chunk"]["text"] for hit in hits] == [
+        SHARED.text,
+        KEYWORD_ONLY.text,
+        SEMANTIC_ONLY.text,
+    ]
+    assert [(hit["semantic_rank"], hit["keyword_rank"]) for hit in hits] == [
+        (2, 2),
+        (None, 1),
+        (1, None),
+    ]
+    assert hits[0]["chunk"]["page_number"] == hits[2]["chunk"]["page_number"] == 1
+    assert (hits[1]["chunk"]["start_line"], hits[1]["chunk"]["end_line"]) == (7, 8)

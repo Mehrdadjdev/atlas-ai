@@ -181,7 +181,7 @@ Installed Colima, the Docker CLI, and Docker Compose with Homebrew. Started the 
 | `uv run pytest -q -W error` | 44 passed. |
 | `uv run ruff check .`, `uv run ruff format --check .`, and `uv lock --check --offline` | All passed. |
 
-## 2026-12-12 · Phase 3 in progress
+## 2026-12-12 · Phase 3 complete
 
 ### Semantic search
 
@@ -248,6 +248,11 @@ Installed Colima, the Docker CLI, and Docker Compose with Homebrew. Started the 
 | `uv run pytest -q -W error` | 72 passed, covering exact excerpts, both citation types, missing evidence, malformed output, and provider failures. |
 | `uv run ruff check .`, `uv run ruff format --check .`, and `uv lock --check --offline` | All passed. |
 
+### PostgreSQL retrieval in CI
+
+- The CI workflow starts the same pgvector image used in development, generates a per-run password, and runs retrieval tests against disposable databases. One test verifies keyword indexing for passages written before and after the migration. The other exercises the hybrid HTTP endpoint with real PostgreSQL rankings and fixed vectors.
+- `ATLAS_TEST_POSTGRES=1 uv run pytest -q -W error` passed all 74 tests locally. `uv run pytest -q -W error` passed 72 tests and skipped the two PostgreSQL tests when the opt-in flag was absent. Ruff lint, formatting, and the lockfile check passed.
+
 ### Next step
 
-Run retrieval integration tests against real PostgreSQL in CI so database query and migration regressions can be caught automatically.
+Start Phase 4 by creating a versioned evaluation dataset with expected passage citations and unanswerable questions. Use it to compare keyword, semantic, hybrid, and reranked retrieval with Recall@K, MRR, and latency before tuning the pipeline.

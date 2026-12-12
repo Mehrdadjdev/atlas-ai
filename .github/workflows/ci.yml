@@ -36,3 +36,14 @@ jobs:
 
       - name: Check formatting
         run: uv run --no-sync ruff format --check .
+
+      - name: Test retrieval against PostgreSQL
+        env:
+          ATLAS_TEST_POSTGRES: "1"
+        run: |
+          POSTGRES_PASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$POSTGRES_PASSWORD"
+          export POSTGRES_PASSWORD
+          trap 'docker compose -p atlas-ai-ci down --volumes' EXIT
+          docker compose -p atlas-ai-ci up -d --wait --wait-timeout 60 postgres
+          uv run --no-sync pytest -q -W error tests/test_postgres_search.py
