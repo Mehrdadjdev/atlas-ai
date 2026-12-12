@@ -361,6 +361,20 @@ export HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1
 
 The refreshed Swagger demo returned both worker recovery citations on lines 3 and 5, and abstained on the missing support number.
 
+## 2026-12-12 · Phase 5 in progress
+
+### Question screen and source inspector
+
+- [Ask Atlas](http://127.0.0.1:5173/) is a React and TypeScript screen for submitting a question and inspecting its evidence. Vite forwards the browser's same-origin request to FastAPI's existing `POST /answer`.
+- Each numbered citation opens its stored passage with the exact excerpt highlighted and its original page or line range visible. The interface moves keyboard focus to the passage and stacks the panels on narrow screens. Loading, abstention, and request errors have distinct states.
+
+| Check | Result |
+| --- | --- |
+| `npm --prefix frontend run build` | TypeScript and the Vite production build passed. |
+| `npm --prefix frontend test` | Four Playwright tests passed, including question submission, citation selection, abstention, retry, and the 360 px layout. |
+| Chromium against local FastAPI, PostgreSQL, and Ollama | Verified both ATLAS402 citations on lines 3 and 5, a PDF citation on page 1, and abstention on the missing support number. |
+| `ATLAS_TEST_POSTGRES=1 uv run --no-sync pytest -q -W error` | 114 backend tests passed. Ruff lint and formatting passed. |
+
 ### Next step
 
-After Phase 5 is approved, build the first React screen for asking a question and opening the cited source passages.
+Add a document upload screen so new sources can be indexed from the same web app.

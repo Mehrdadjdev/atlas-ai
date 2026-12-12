@@ -2,6 +2,19 @@
 
 An enterprise knowledge assistant featuring retrieval-augmented generation, hybrid search, source-grounded answers, agentic workflows and automated AI evaluation.
 
+## Ask Atlas in the browser
+
+Set up [local PostgreSQL](#local-postgresql) and apply the migrations. Prepare the [embedding model](#generate-local-embeddings) and [reranker](#rerank-a-shortlist), start the backend, then [start Ollama and pull its answer model](#ask-a-question-with-citations). In a separate terminal, install the locked frontend dependencies with Node.js 24 and start the React app.
+
+```sh
+npm --prefix frontend ci
+npm --prefix frontend run dev
+```
+
+Open [Ask Atlas](http://127.0.0.1:5173/). Ask a question and select a numbered citation to open the full source passage with its page or line range. For the built-in ATLAS402 example, first [store](http://127.0.0.1:8000/docs#/ingestion/store_document) `tests/fixtures/worker-recovery.md` with source ID `demo/worker-recovery.md`.
+
+The local Vite server forwards `/api/answer` to FastAPI on port 8000. Run the frontend checks with `npx --prefix frontend playwright install chromium` and `npm --prefix frontend test`. The tests build the app and open a separate preview server.
+
 ## Try the ingestion preview
 
 Start Atlas AI from the repository root.

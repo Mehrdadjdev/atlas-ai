@@ -47,3 +47,29 @@ jobs:
           trap 'docker compose -p atlas-ai-ci down --volumes' EXIT
           docker compose -p atlas-ai-ci up -d --wait --wait-timeout 60 postgres
           uv run --no-sync pytest -q -W error tests/test_postgres_search.py
+
+  frontend:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Build and test the question and citation flows
+        run: npm test
