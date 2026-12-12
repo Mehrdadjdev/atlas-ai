@@ -141,8 +141,19 @@ Installed Colima, the Docker CLI, and Docker Compose with Homebrew. Started the 
 ### PDF chunking
 
 - `chunk_pdf_pages` reuses the plain-text chunker within each extracted page. Every passage keeps the source ID and physical page number, and passages stay within a single page.
-- `uv run pytest -q -W error` passed 27 tests, including two new PDF chunking checks. Ruff lint and formatting passed.
+- `uv run pytest -q -W error` passed 27 tests, including two new PDF chunking checks. Ruff lint, formatting, and [hosted CI](https://github.com/Mehrdadjdev/atlas-ai/actions/runs/48982049117) passed.
+
+### Interactive ingestion preview
+
+- `POST /ingestion/preview` takes one `.txt`, `.md`, or `.pdf` upload and an optional source ID. It returns passages with line or page citations. FastAPI's `/docs` provides an interactive upload form, and the preview uses temporary files during extraction.
+- A live HTTP smoke test verified the upload form and all three supported file types. The sample PDF returned `Restart the service.` on page 1 and `Verify the status.` on page 3.
+
+| Check | Result |
+| --- | --- |
+| `uv run pytest -q -W error tests/test_ingestion_api.py` | 8 passed, covering citations for all three formats, malformed input, unsupported file types, the request size limit, and blank IDs. |
+| `uv run pytest -q -W error` | 35 passed. |
+| `uv run ruff check .`, `uv run ruff format --check .`, and `uv lock --check --offline` | All passed. |
 
 ### Next step
 
-Add an interactive upload preview in `/docs` so users can try the extractors and inspect citations.
+Generate embeddings locally for a small set of previewed passages and verify the vector dimensions.

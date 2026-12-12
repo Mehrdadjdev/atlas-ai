@@ -2,6 +2,20 @@
 
 An enterprise knowledge assistant featuring retrieval-augmented generation, hybrid search, source-grounded answers, agentic workflows and automated AI evaluation.
 
+## Try the ingestion preview
+
+Start Atlas AI from the repository root.
+
+```sh
+uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+1. Open [the upload preview](http://127.0.0.1:8000/docs#/ingestion/preview_document) and select **Try it out**.
+2. Choose `tests/fixtures/pdf-pagination.pdf`, or upload a `.txt`, `.md`, or `.pdf` file of your own. The optional `source_id` replaces the filename in citations. The request size limit is 5 MiB, including form data.
+3. Select **Execute**. Each returned passage shows its text and source page or line range. The sample PDF produces passages on pages 1 and 3.
+
+The preview returns its results immediately and uses temporary files during extraction. You can try it without starting PostgreSQL.
+
 ## Plain-text ingestion
 
 Call `extract_plain_text` with a UTF-8 file and a stable document ID. It returns the original text of each line, including blank lines, with its one-based line number. The document ID is the label used for citations and can be independent of the file's location on disk.
