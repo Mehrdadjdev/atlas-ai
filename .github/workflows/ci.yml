@@ -37,7 +37,7 @@ jobs:
       - name: Check formatting
         run: uv run --no-sync ruff format --check .
 
-      - name: Test retrieval against PostgreSQL
+      - name: Test retrieval and answer benchmarks against PostgreSQL
         env:
           ATLAS_TEST_POSTGRES: "1"
         run: |

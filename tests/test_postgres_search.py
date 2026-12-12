@@ -1,3 +1,4 @@
+import json
 import os
 from pathlib import Path
 from uuid import uuid4
@@ -7,12 +8,15 @@ from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
 
-from app import retrieval
+from app import ingestion_api, retrieval
+from app.answers import EvidenceDraft, EvidenceSelection
 from app.db import DatabaseSettings, create_database_engine, get_database_engine
 from app.document_store import StoredDocument, find_keyword_chunks, save_document
 from app.embeddings import MODEL_DIMENSIONS, MODEL_ID, MODEL_REVISION
 from app.ingestion import PdfChunk, TextChunk
 from app.main import app
+from app.ollama import get_evidence_selector
+from evaluation import answers as answer_benchmark
 
 pytestmark = pytest.mark.skipif(
     os.getenv("ATLAS_TEST_POSTGRES") != "1",
@@ -107,3 +111,71 @@ def test_hybrid_search_fuses_real_database_rankings(migrated_corpus, monkeypatch
     ]
     assert hits[0]["chunk"]["page_number"] == hits[2]["chunk"]["page_number"] == 1
     assert (hits[1]["chunk"]["start_line"], hits[1]["chunk"]["end_line"]) == (7, 8)
+
+
+def test_answer_benchmark_uses_real_ingestion_and_retrieval(tmp_path, monkeypatch):
+    source_id = "fixture.pdf"
+    quote = "Restart the service."
+    dataset = tmp_path / "answer-cases.json"
+    dataset.write_text(
+        json.dumps(
+            {
+                "version": 1,
+                "documents": [
+                    {
+                        "source_id": source_id,
+                        "path": "tests/fixtures/pdf-pagination.pdf",
+                    }
+                ],
+                "cases": [
+                    {
+                        "id": "restart",
+                        "question": "What action should I take?",
+                        "expected_status": "answered",
+                        "expected_citations": [
+                            {"source_id": source_id, "page_number": 1, "quote": quote}
+                        ],
+                    },
+                    {
+                        "id": "missing-command",
+                        "question": "Which shell command should I use?",
+                        "expected_status": "abstained",
+                        "expected_citations": [],
+                    },
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    class Selector:
+        def select_evidence(self, question, passages):
+            assert passages[0] == quote
+            return EvidenceDraft(
+                evidence=[EvidenceSelection(passage=1, quote=quote)]
+                if question == "What action should I take?"
+                else []
+            )
+
+    monkeypatch.setattr(
+        ingestion_api, "embed_passages", lambda texts: [QUERY_VECTOR] * len(texts)
+    )
+    monkeypatch.setattr(retrieval, "embed_passages", lambda _texts: [QUERY_VECTOR])
+    monkeypatch.setattr(
+        retrieval,
+        "score_passages",
+        lambda _query, passages: [float(quote == text) for text in passages],
+    )
+    monkeypatch.setattr(
+        answer_benchmark, "ollama_metadata", lambda _settings: {"model": "fixture"}
+    )
+    monkeypatch.setitem(app.dependency_overrides, get_evidence_selector, Selector)
+    original_overrides = app.dependency_overrides
+
+    report = answer_benchmark.run_benchmark(dataset, repeats=2)
+
+    assert app.dependency_overrides is original_overrides
+    assert report["summary"]["passed"] == 4
+    assert report["summary"]["citation_precision"] == 1
+    assert report["summary"]["abstention_accuracy"] == 1
+    assert report["cases"][0]["response"]["citations"][0]["chunk"]["page_number"] == 1

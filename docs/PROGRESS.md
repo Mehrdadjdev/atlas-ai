@@ -322,6 +322,11 @@ Ollama returned an empty evidence list for five answerable questions even though
 - The answer benchmark accepts `--repeats` and keeps both individual trials and pooled metrics. One warm-up is excluded from all measurements.
 - `uv run --no-sync pytest -q -W error tests/test_answer_evaluation.py` passed 10 tests, including a trial where an answer changed between runs.
 
+### Answer benchmark integration in CI
+
+- The PostgreSQL test job now exercises the answer benchmark through real migrations, document ingestion, retrieval, and the HTTP answer route. It injects fixed model results to check citations, abstention, and repeat aggregation without loading local models in CI.
+- `ATLAS_TEST_POSTGRES=1 uv run --no-sync pytest -q -W error` passed 114 tests. Ruff lint and formatting passed.
+
 ### Next step
 
 Improve the model's evidence selection on the missed cases and rerun the same corpus to measure the effect on citation recall and abstention.
