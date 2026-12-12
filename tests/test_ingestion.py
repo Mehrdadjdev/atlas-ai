@@ -1,12 +1,16 @@
 from codecs import BOM_UTF8
+from pathlib import Path
 
 import pytest
+from pypdf import PdfWriter
+from pypdf.errors import PdfReadError
 
 from app.ingestion import (
     TextChunk,
     TextLine,
     chunk_plain_text,
     extract_markdown,
+    extract_pdf,
     extract_plain_text,
 )
 
@@ -150,3 +154,35 @@ def test_extract_markdown_returns_no_chunks_for_blank_document(tmp_path):
     path.write_text("\n \t\n", encoding="utf-8")
 
     assert extract_markdown(path, source_id="runbook") == []
+
+
+def test_extract_pdf_preserves_page_numbers_across_blank_page():
+    path = Path(__file__).with_name("fixtures") / "pdf-pagination.pdf"
+    source_id = "runbooks/maintenance.pdf"
+
+    pages = extract_pdf(path, source_id=source_id)
+    citations = [
+        (page.source_id, page.page_number, page.text.strip()) for page in pages
+    ]
+
+    assert citations == [
+        (source_id, 1, "Restart the service."),
+        (source_id, 3, "Verify the status."),
+    ]
+
+
+def test_extract_pdf_returns_no_pages_for_blank_document(tmp_path):
+    path = tmp_path / "blank.pdf"
+    writer = PdfWriter()
+    writer.add_blank_page(width=300, height=160)
+    writer.write(path)
+
+    assert extract_pdf(path, source_id="blank") == []
+
+
+def test_extract_pdf_rejects_malformed_file(tmp_path):
+    path = tmp_path / "broken.pdf"
+    path.write_bytes(b"not a PDF")
+
+    with pytest.raises(PdfReadError):
+        extract_pdf(path, source_id="broken")

@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from markdown_it import MarkdownIt
+from pypdf import PdfReader
 
 
 @dataclass(frozen=True)
@@ -20,10 +21,16 @@ class TextChunk:
     text: str
 
 
+@dataclass(frozen=True)
+class PdfPage:
+    source_id: str
+    page_number: int
+    text: str
+
+
 def extract_plain_text(path: Path, *, source_id: str) -> list[TextLine]:
     """Read UTF-8 text with its original one-based line locations."""
-    if not source_id.strip():
-        raise ValueError("source_id must contain a document identifier")
+    _validate_source_id(source_id)
 
     with path.open(encoding="utf-8-sig", newline=None) as document:
         return [
@@ -72,6 +79,25 @@ def extract_markdown(path: Path, *, source_id: str) -> list[TextChunk]:
             chunks.append(_make_text_chunk(lines[start:end]))
 
     return chunks
+
+
+def extract_pdf(path: Path, *, source_id: str) -> list[PdfPage]:
+    """Read text-bearing PDF pages with their original one-based page numbers."""
+    _validate_source_id(source_id)
+    pages: list[PdfPage] = []
+
+    with path.open("rb") as document:
+        for page_number, page in enumerate(PdfReader(document).pages, start=1):
+            text = page.extract_text()
+            if text.strip():
+                pages.append(PdfPage(source_id, page_number, text))
+
+    return pages
+
+
+def _validate_source_id(source_id: str) -> None:
+    if not source_id.strip():
+        raise ValueError("source_id must contain a document identifier")
 
 
 def _make_text_chunk(lines: list[TextLine]) -> TextChunk:

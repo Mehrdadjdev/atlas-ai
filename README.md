@@ -31,6 +31,19 @@ for chunk in extract_markdown(Path("runbook.md"), source_id="runbooks/maintenanc
     print(f"{chunk.source_id}:{chunk.start_line}-{chunk.end_line} {chunk.text}")
 ```
 
+## PDF ingestion
+
+Call `extract_pdf` with a PDF file and a stable document ID. It returns one record per page with extractable text. Citations use the physical page position, starting at 1. Blank pages are skipped, so text following a blank page 2 still cites page 3. Scanned pages need an existing text layer or OCR before extraction.
+
+```python
+from pathlib import Path
+
+from app.ingestion import extract_pdf
+
+for page in extract_pdf(Path("runbook.pdf"), source_id="runbooks/maintenance.pdf"):
+    print(f"{page.source_id} p. {page.page_number} {page.text}")
+```
+
 ## Local PostgreSQL
 
 With Docker Engine running and Docker Compose available, copy `.env.example` to `.env` on first setup. Set `POSTGRES_PASSWORD` in `.env` to a generated value, for example from `openssl rand -hex 24`. Git ignores `.env`.

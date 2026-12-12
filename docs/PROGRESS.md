@@ -125,6 +125,19 @@ Installed Colima, the Docker CLI, and Docker Compose with Homebrew. Started the 
 | `uv run pytest -q -W error` | 22 passed. |
 | `uv run ruff check .`, `uv run ruff format --check .`, and `uv lock --check --offline` | All passed. |
 
+## 2026-12-12 · Phase 2 in progress
+
+### PDF text extraction
+
+- `extract_pdf` uses pypdf to read text from each page. The source ID and physical page number, starting at 1, are recorded with every nonblank result. PDF images require a text layer from OCR before extraction.
+- The three-page synthetic fixture contains text on pages 1 and 3. Extraction returns those page numbers even though the middle page has no text. Poppler renders confirmed the expected contents of all three pages.
+
+| Check | Result |
+| --- | --- |
+| `uv run pytest -q -W error tests/test_ingestion.py` | 19 passed, including three new PDF checks for pagination, a blank document, and malformed input. |
+| `uv run pytest -q -W error` | 25 passed. |
+| `uv run ruff check .`, `uv run ruff format --check .`, and `uv lock --check --offline` | All passed. |
+
 ### Next step
 
-Add PDF text extraction and preserve original page numbers for citations.
+Split extracted PDF page text into passages that retain each source page for citations.
