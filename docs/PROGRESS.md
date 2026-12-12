@@ -288,6 +288,30 @@ The nine natural-language questions are a small regression set. The current keyw
 | `ATLAS_TEST_POSTGRES=1 uv run --no-sync pytest -q -W error` | 92 passed, including checks for duplicate hits, ranking cutoffs, short results, and per-question aggregation. |
 | `uv run --no-sync ruff check .`, `uv run --no-sync ruff format --check .`, and `uv lock --check --offline` | All passed. |
 
+### Answer benchmark v1
+
+- `python -m evaluation.answers` scores the real `POST /answer` response for every question in the [v1 dataset](../evaluation/v1.json). Both benchmark runners share the disposable database setup. The answer runner verifies returned excerpts against the ingested corpus and scores whether each quote contains the full labeled excerpt at the correct location.
+- Both runs used Ollama 0.40.19 with `qwen3:4b` (digest prefix `359d7dd4bcda`), temperature 0, four reranked passages per request, and the same PostgreSQL and MiniLM versions as the retrieval baseline. Each run warmed up with one answer and timed each of the 14 evaluation requests once.
+- Run with cached weights using `HF_HUB_OFFLINE=1 uv run --extra embeddings python -m evaluation.answers`. The report records the full model digest and prompt hash.
+
+| Metric | First run | Second run |
+| --- | ---: | ---: |
+| Cases passed | 8/14 | 7/14 |
+| Citation precision | 5/6 (83.3%) | 5/7 (71.4%) |
+| Citation recall | 5/11 (45.5%) | 5/11 (45.5%) |
+| Extractive faithfulness | 5/5 | 6/6 |
+| Abstention accuracy | 4/5 | 3/5 |
+| Median latency (ms) | 473.89 | 395.58 |
+
+Ollama returned an empty evidence list for five answerable questions even though every required passage was among the four candidates it received. Both runs offered export-worker advice in response to the missing shell command. The second run also cited the import worker while answering an export-worker question with the wrong error code. Both errors used real excerpts, so the faithfulness check passed and the question-level check failed.
+
+| Check | Result |
+| --- | --- |
+| Tests for answer scoring | Covered verifiable quotes, wrong sources, incomplete evidence, duplicate citations, invented prose, incorrect numbering, and both kinds of abstention error. |
+| Retrieval rerun with the shared setup | Reproduced the previous quality scores and per-question evidence ranks. |
+| `ATLAS_TEST_POSTGRES=1 uv run --no-sync pytest -q -W error` | 101 passed. |
+| `uv run --no-sync ruff check .`, `uv run --no-sync ruff format --check .`, and `uv lock --check --offline` | All passed. |
+
 ### Next step
 
-Evaluate the final answers against the same dataset. Measure whether Atlas cites the required evidence, uses faithful excerpts, and abstains when the corpus lacks an answer.
+Improve the model's evidence selection on the missed cases and rerun the same corpus to measure the effect on citation recall and abstention.

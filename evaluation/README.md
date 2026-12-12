@@ -29,4 +29,24 @@ The JSON report includes the dataset version and hash, search settings, model re
 | MRR@K | Average of 1 divided by the rank of the first relevant result within K. A question with no hit contributes zero. |
 | Median latency | Median in-process API response time after one warm-up request per mode. It includes query embedding, database work, and reranking where used. |
 
-Quality scores average one ranking per answerable question. Repeats contribute to latency. Questions with no expected evidence are reserved for answer and abstention evaluation. See the [baseline](../docs/PROGRESS.md#retrieval-benchmark-v1) for the first run.
+Quality scores average one ranking per answerable question. Repeats contribute to latency. Questions with no expected evidence are scored in the answer benchmark. [Retrieval baseline](../docs/PROGRESS.md#retrieval-benchmark-v1)
+
+## Run the answer benchmark
+
+With PostgreSQL and the retrieval models ready, [start Ollama and pull the answer model](../README.md#ask-a-question-with-citations). The runner uses the same isolated corpus as the retrieval benchmark and calls `POST /answer` for all 14 cases after one warm-up request.
+
+```sh
+uv run --extra embeddings python -m evaluation.answers > /tmp/atlas-answers-v1.json
+```
+
+| Metric | What it measures |
+| --- | --- |
+| Citation precision | Fraction of emitted citations that contain a full reference excerpt at its expected page or line range. Each reference counts at most once per question. |
+| Citation recall | Fraction of required reference excerpts returned across the dataset. |
+| Extractive faithfulness | Fraction of answered responses assembled entirely from correctly numbered verbatim quotes verified against the ingested corpus. |
+| Abstention accuracy | Fraction of questions labeled for abstention that receive status `abstained`, a null answer, and no citations. |
+| Median latency | Median in-process API response time, including the Ollama request and generation. |
+
+An answerable case passes if it is faithful and supplies every expected citation without extras. An unanswerable case passes with a clean abstention. The strict excerpt match can flag a shorter but still relevant quote as a miss. Faithfulness checks the origin of the text, while the reference labels check whether the evidence answers the question.
+
+The report includes the per-question responses and records the model digest, Ollama version, generation options, and prompt hash. [Ollama model inventory](https://docs.ollama.com/api/tags) · [Answer baseline](../docs/PROGRESS.md#answer-benchmark-v1)

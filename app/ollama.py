@@ -15,6 +15,7 @@ SYSTEM_PROMPT = (
     "Use the numeric passage ID from the input. Order the excerpts as the answer should read. "
     "If the passages do not answer the question, return an empty evidence array."
 )
+GENERATION_OPTIONS = {"temperature": 0, "num_ctx": 4096, "num_predict": 768}
 
 
 class OllamaSettings(BaseSettings):
@@ -60,7 +61,7 @@ class OllamaEvidenceSelector:
                     "stream": False,
                     "think": False,
                     "format": EvidenceDraft.model_json_schema(),
-                    "options": {"temperature": 0, "num_ctx": 4096, "num_predict": 768},
+                    "options": GENERATION_OPTIONS,
                     "messages": [
                         {"role": "system", "content": SYSTEM_PROMPT},
                         {
