@@ -9,8 +9,10 @@ from sqlalchemy import (
     ForeignKey,
     Integer,
     MetaData,
+    Row,
     Table,
     Text,
+    func,
     select,
 )
 from sqlalchemy.dialects.postgresql import insert
@@ -61,6 +63,12 @@ class StoredDocument:
     model: str
     revision: str
     vectors: list[list[float]]
+
+
+@dataclass(frozen=True)
+class SearchHit:
+    chunk: TextChunk | PdfChunk
+    similarity: float
 
 
 class DocumentAlreadyExists(Exception):
@@ -132,13 +140,44 @@ def load_document(engine: Engine, source_id: str) -> StoredDocument | None:
 
     return StoredDocument(
         source_id=source_id,
-        chunks=[
-            PdfChunk(source_id, row.page_number, row.text)
-            if row.page_number is not None
-            else TextChunk(source_id, row.start_line, row.end_line, row.text)
-            for row in rows
-        ],
+        chunks=[_read_chunk(source_id, row) for row in rows],
         model=rows[0].embedding_model,
         revision=rows[0].embedding_revision,
         vectors=[row.embedding for row in rows],
     )
+
+
+def find_similar_chunks(
+    engine: Engine, *, vector: list[float], model: str, revision: str, limit: int
+) -> list[SearchHit]:
+    """Return the nearest cited passages from the same embedding space."""
+    distance = document_chunks.c.embedding.cosine_distance(vector).label("distance")
+    statement = (
+        select(
+            document_chunks.c.source_id,
+            document_chunks.c.text,
+            document_chunks.c.start_line,
+            document_chunks.c.end_line,
+            document_chunks.c.page_number,
+            distance,
+        )
+        .join(documents, documents.c.source_id == document_chunks.c.source_id)
+        .where(
+            documents.c.embedding_model == model,
+            documents.c.embedding_revision == revision,
+            func.vector_norm(document_chunks.c.embedding) > 0,
+        )
+        .order_by(distance, document_chunks.c.source_id, document_chunks.c.position)
+        .limit(limit)
+    )
+    with engine.connect() as connection:
+        return [
+            SearchHit(_read_chunk(row.source_id, row), similarity=1.0 - row.distance)
+            for row in connection.execute(statement)
+        ]
+
+
+def _read_chunk(source_id: str, row: Row) -> TextChunk | PdfChunk:
+    if row.page_number is not None:
+        return PdfChunk(source_id, row.page_number, row.text)
+    return TextChunk(source_id, row.start_line, row.end_line, row.text)

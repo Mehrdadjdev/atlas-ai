@@ -181,6 +181,21 @@ Installed Colima, the Docker CLI, and Docker Compose with Homebrew. Started the 
 | `uv run pytest -q -W error` | 44 passed. |
 | `uv run ruff check .`, `uv run ruff format --check .`, and `uv lock --check --offline` | All passed. |
 
+## 2026-12-12 · Phase 3 in progress
+
+### Semantic search
+
+- `POST /search` embeds the question locally and uses pgvector to rank stored passages by exact cosine distance. It returns cosine similarity, the original text, and the page or line citation. The endpoint compares only vectors from the current model and revision.
+- The live smoke test used the two passages from `demo/pdf-pagination.pdf`, the pinned MiniLM model, and `limit=2`.
+
+| Check | Result |
+| --- | --- |
+| `How do I restart the service?` | Page 1 ranked first at cosine similarity `0.717582`. |
+| `How do I check the current status?` | Page 3 ranked first at cosine similarity `0.601430`. |
+| Disposable PostgreSQL database | Verified ranking, stable ties, model and revision filtering, zero-vector exclusion, citations, and result limits. |
+| `uv run pytest -q -W error` | 49 passed. |
+| `uv run ruff check .`, `uv run ruff format --check .`, and `uv lock --check --offline` | All passed. |
+
 ### Next step
 
-Start Phase 3 with cosine similarity search over stored vectors and return the highest-ranked cited passages.
+Add PostgreSQL full-text search so queries can also find passages containing specific terms.

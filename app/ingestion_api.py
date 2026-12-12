@@ -20,8 +20,6 @@ from app.embeddings import (
     MODEL_DIMENSIONS,
     MODEL_ID,
     MODEL_REVISION,
-    EmbeddingInputTooLong,
-    EmbeddingModelUnavailable,
     embed_passages,
 )
 from app.ingestion import (
@@ -171,19 +169,9 @@ def _embed_chunks(chunks: list[TextChunk] | list[PdfChunk]) -> PreviewEmbeddings
             422, f"Embed up to {MAX_UPLOAD_EMBEDDINGS} passages at a time."
         )
 
-    try:
-        vectors = embed_passages([chunk.text for chunk in chunks])
-    except EmbeddingInputTooLong as error:
-        raise HTTPException(422, str(error)) from error
-    except EmbeddingModelUnavailable as error:
-        raise HTTPException(
-            503,
-            "Set up the local model with `uv run --extra embeddings python -m app.embeddings`.",
-        ) from error
-
     return PreviewEmbeddings(
         model=MODEL_ID,
         revision=MODEL_REVISION,
         dimensions=MODEL_DIMENSIONS,
-        vectors=vectors,
+        vectors=embed_passages([chunk.text for chunk in chunks]),
     )

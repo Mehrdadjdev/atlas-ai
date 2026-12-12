@@ -1,0 +1,87 @@
+import pytest
+from fastapi.testclient import TestClient
+
+from app import search_api
+from app.db import get_database_engine
+from app.document_store import SearchHit
+from app.embeddings import MODEL_DIMENSIONS, MODEL_ID, MODEL_REVISION
+from app.ingestion import PdfChunk, TextChunk
+from app.main import app
+
+client = TestClient(app)
+
+
+@pytest.fixture
+def database_engine(monkeypatch):
+    engine = object()
+    monkeypatch.setitem(app.dependency_overrides, get_database_engine, lambda: engine)
+    return engine
+
+
+def test_search_uses_local_embedding_and_returns_ranked_citations(
+    database_engine, monkeypatch
+):
+    query_vector = [1.0] + [0.0] * (MODEL_DIMENSIONS - 1)
+
+    def embed(texts):
+        assert texts == ["How do I restart?"]
+        return [query_vector]
+
+    def find(engine, *, vector, model, revision, limit):
+        assert engine is database_engine
+        assert vector == query_vector
+        assert (model, revision, limit) == (MODEL_ID, MODEL_REVISION, 2)
+        return [
+            SearchHit(PdfChunk("guide.pdf", 3, "Restart the service."), 0.9),
+            SearchHit(TextChunk("guide.txt", 4, 5, "Check its status."), 0.4),
+        ]
+
+    monkeypatch.setattr(search_api, "embed_passages", embed)
+    monkeypatch.setattr(search_api, "find_similar_chunks", find)
+
+    response = client.post("/search", json={"query": " How do I restart? ", "limit": 2})
+
+    assert response.status_code == 200
+    assert response.json() == [
+        {
+            "chunk": {
+                "source_id": "guide.pdf",
+                "page_number": 3,
+                "text": "Restart the service.",
+            },
+            "similarity": 0.9,
+        },
+        {
+            "chunk": {
+                "source_id": "guide.txt",
+                "start_line": 4,
+                "end_line": 5,
+                "text": "Check its status.",
+            },
+            "similarity": 0.4,
+        },
+    ]
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"query": "  "},
+        {"query": "Restart", "limit": 0},
+        {"query": "Restart", "limit": 21},
+    ],
+)
+def test_search_rejects_invalid_input(database_engine, payload):
+    response = client.post("/search", json=payload)
+
+    assert response.status_code == 422
+
+
+def test_search_returns_empty_list_when_no_passages_match(database_engine, monkeypatch):
+    monkeypatch.setattr(search_api, "embed_passages", lambda texts: [[1.0]])
+    monkeypatch.setattr(search_api, "find_similar_chunks", lambda engine, **kwargs: [])
+
+    response = client.post("/search", json={"query": "Restart"})
+
+    assert response.status_code == 200
+    assert response.json() == []

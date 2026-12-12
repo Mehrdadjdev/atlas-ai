@@ -36,6 +36,16 @@ Start PostgreSQL, run `uv run alembic upgrade head`, and start the server with t
 
 Each upload saves all passages and embeddings in one database transaction. An ID that is already stored returns HTTP 409 and keeps the existing data.
 
+### Search saved passages
+
+Open [Search passages](http://127.0.0.1:8000/docs#/search/search_passages), select **Try it out**, and send a question. If you saved the sample PDF, try this request.
+
+```json
+{"query": "How do I restart the service?", "limit": 2}
+```
+
+PostgreSQL ranks passages by cosine similarity to the question's local embedding. Higher scores indicate closer vectors. Each result includes the stored text and its page or line citation. `limit` defaults to 5 and accepts values from 1 to 20.
+
 ## Plain-text ingestion
 
 Call `extract_plain_text` with a UTF-8 file and a stable document ID. It returns the original text of each line, including blank lines, with its one-based line number. The document ID is the label used for citations and can be independent of the file's location on disk.
