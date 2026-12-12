@@ -1,0 +1,8 @@
+When the export worker reports ATLAS420, drain the export queue.
+Restart the export worker only after the queue is empty.
+
+Verify recovery by checking that the export queue accepts a new job.
+
+Failed exports are retained for 14 days.
+
+Export worker health checks run every 30 seconds.

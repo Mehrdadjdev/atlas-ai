@@ -253,6 +253,20 @@ Installed Colima, the Docker CLI, and Docker Compose with Homebrew. Started the 
 - The CI workflow starts the same pgvector image used in development, generates a per-run password, and runs retrieval tests against disposable databases. One test verifies keyword indexing for passages written before and after the migration. The other exercises the hybrid HTTP endpoint with real PostgreSQL rankings and fixed vectors.
 - `ATLAS_TEST_POSTGRES=1 uv run pytest -q -W error` passed all 74 tests locally. `uv run pytest -q -W error` passed 72 tests and skipped the two PostgreSQL tests when the opt-in flag was absent. Ruff lint, formatting, and the lockfile check passed.
 
+## 2026-12-12 · Phase 4 in progress
+
+### Evaluation dataset v1
+
+- [Version 1](../evaluation/v1.json) records 14 hand-labeled questions for a fixed corpus of three synthetic documents in PDF, Markdown, and plain text. It uses the two existing demo files and adds an export-worker runbook with a similar error code and a different retention period.
+- Nine questions have reference excerpts with original page or line citations. They cover exact terms, paraphrases, multiple passages, and a comparison across documents. Five questions are labeled for abstention, including specific commands and details that the corpus does not provide.
+- The ATLAS402 question from the live demo expects both citations, on lines 3 and 5 of `demo/worker-recovery.md`.
+
+| Check | Result |
+| --- | --- |
+| `uv run --no-sync pytest -q -W error tests/test_evaluation_dataset.py` | 15 passed. The tests verify unique IDs, expected statuses, and exact excerpt locations against passages returned by the ingestion preview. |
+| `ATLAS_TEST_POSTGRES=1 uv run --no-sync pytest -q -W error` | 89 passed, including PostgreSQL integration tests. |
+| `uv run --no-sync ruff check .`, `uv run --no-sync ruff format --check .`, and `uv lock --check --offline` | All passed. |
+
 ### Next step
 
-Start Phase 4 by creating a versioned evaluation dataset with expected passage citations and unanswerable questions. Use it to compare keyword, semantic, hybrid, and reranked retrieval with Recall@K, MRR, and latency before tuning the pipeline.
+Build a retrieval evaluation runner that loads only the versioned corpus and reports Recall@K, Precision@K, MRR, and latency for keyword, semantic, hybrid, and reranked search.

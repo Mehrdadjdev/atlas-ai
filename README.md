@@ -75,6 +75,10 @@ Ollama selects exact excerpts from up to four reranked passages. Atlas checks ea
 
 For a two-citation example, [store](http://127.0.0.1:8000/docs#/ingestion/store_document) `tests/fixtures/worker-recovery.md` and ask “What should I do before restarting the import worker for ATLAS402 and after it is healthy?” The two recovery steps are on lines 3 and 5.
 
+## Evaluation dataset
+
+The [starter dataset](evaluation/README.md) contains hand-labeled questions with expected page or line citations and examples where Atlas should abstain.
+
 ## Plain-text ingestion
 
 Call `extract_plain_text` with a UTF-8 file and a stable document ID. It returns the original text of each line, including blank lines, with its one-based line number. The document ID is the label used for citations and can be independent of the file's location on disk.

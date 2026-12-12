@@ -1,0 +1,176 @@
+{
+  "version": 1,
+  "documents": [
+    {
+      "source_id": "demo/pdf-pagination.pdf",
+      "path": "tests/fixtures/pdf-pagination.pdf"
+    },
+    {
+      "source_id": "demo/worker-recovery.md",
+      "path": "tests/fixtures/worker-recovery.md"
+    },
+    {
+      "source_id": "demo/export-recovery.txt",
+      "path": "evaluation/corpus/export-recovery.txt"
+    }
+  ],
+  "cases": [
+    {
+      "id": "service-action",
+      "question": "What action should I take on the service?",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "demo/pdf-pagination.pdf",
+          "page_number": 1,
+          "quote": "Restart the service."
+        }
+      ]
+    },
+    {
+      "id": "service-status",
+      "question": "What does the service checklist say to verify?",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "demo/pdf-pagination.pdf",
+          "page_number": 3,
+          "quote": "Verify the status."
+        }
+      ]
+    },
+    {
+      "id": "import-error-code",
+      "question": "What do I do before restarting the import worker for ATLAS402?",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "demo/worker-recovery.md",
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "When the import worker reports ATLAS402, pause the import queue before restarting the worker."
+        }
+      ]
+    },
+    {
+      "id": "import-recovery-sequence",
+      "question": "What should I do before restarting the import worker for ATLAS402 and after it is healthy?",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "demo/worker-recovery.md",
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "When the import worker reports ATLAS402, pause the import queue before restarting the worker."
+        },
+        {
+          "source_id": "demo/worker-recovery.md",
+          "start_line": 5,
+          "end_line": 5,
+          "quote": "After the worker is healthy, resume the import queue and verify that the backlog decreases."
+        }
+      ]
+    },
+    {
+      "id": "failed-import-retention",
+      "question": "How long can I still find a failed import?",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "demo/worker-recovery.md",
+          "start_line": 9,
+          "end_line": 9,
+          "quote": "Failed imports are retained for seven days."
+        }
+      ]
+    },
+    {
+      "id": "export-queue-before-restart",
+      "question": "What needs to happen to queued exports before the export worker can be restarted?",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "demo/export-recovery.txt",
+          "start_line": 1,
+          "end_line": 2,
+          "quote": "Restart the export worker only after the queue is empty."
+        }
+      ]
+    },
+    {
+      "id": "export-recovery-check",
+      "question": "How can I tell if the export queue works again after recovery?",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "demo/export-recovery.txt",
+          "start_line": 4,
+          "end_line": 4,
+          "quote": "Verify recovery by checking that the export queue accepts a new job."
+        }
+      ]
+    },
+    {
+      "id": "import-export-retention",
+      "question": "How long are failed imports and failed exports kept, respectively?",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "demo/worker-recovery.md",
+          "start_line": 9,
+          "end_line": 9,
+          "quote": "Failed imports are retained for seven days."
+        },
+        {
+          "source_id": "demo/export-recovery.txt",
+          "start_line": 6,
+          "end_line": 6,
+          "quote": "Failed exports are retained for 14 days."
+        }
+      ]
+    },
+    {
+      "id": "export-health-interval",
+      "question": "How often does the export worker run health checks?",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "demo/export-recovery.txt",
+          "start_line": 8,
+          "end_line": 8,
+          "quote": "Export worker health checks run every 30 seconds."
+        }
+      ]
+    },
+    {
+      "id": "missing-support-phone",
+      "question": "What is the support team's phone number?",
+      "expected_status": "abstained",
+      "expected_citations": []
+    },
+    {
+      "id": "missing-restart-command",
+      "question": "What exact shell command restarts the service?",
+      "expected_status": "abstained",
+      "expected_citations": []
+    },
+    {
+      "id": "wrong-worker-error-code",
+      "question": "What recovery steps are documented for ATLAS402 on the export worker?",
+      "expected_status": "abstained",
+      "expected_citations": []
+    },
+    {
+      "id": "missing-import-retry-limit",
+      "question": "How many times should I retry a failed import before escalating?",
+      "expected_status": "abstained",
+      "expected_citations": []
+    },
+    {
+      "id": "missing-successful-export-retention",
+      "question": "How long are successful exports retained?",
+      "expected_status": "abstained",
+      "expected_citations": []
+    }
+  ]
+}
