@@ -1,6 +1,8 @@
 import pytest
 
+from evaluation import answers
 from evaluation.answers import score_answer, summarize_answers
+from evaluation.benchmark import Benchmark
 
 PDF = {
     "source_id": "guide.pdf",
@@ -138,3 +140,28 @@ def test_summary_penalizes_a_missed_answer_and_a_false_answer_separately():
     assert summary["abstention_accuracy"] == 0.5
     assert summary["passed"] == 2
     assert summary["median_latency_ms"] == 30.0
+
+
+def test_repeated_runs_preserve_each_outcome_and_aggregate_counts(monkeypatch):
+    benchmark = Benchmark(
+        None, [_label(PDF_CITATION), _label(expected_status="abstained")], CORPUS, {}
+    )
+    outcomes = iter(
+        [
+            (_answer(PDF_CITATION), 100.0),  # Warm-up
+            (_answer(PDF_CITATION), 1.0),
+            (ABSTENTION, 2.0),
+            (ABSTENTION, 3.0),
+            (ABSTENTION, 4.0),
+        ]
+    )
+    monkeypatch.setattr(answers, "_request_answer", lambda *_args: next(outcomes))
+
+    report = answers.evaluate_answers(benchmark, repeats=2)
+
+    assert [run["passed"] for run in report["runs"]] == [2, 1]
+    assert [case["run"] for case in report["cases"]] == [1, 1, 2, 2]
+    assert report["summary"]["passed"] == 3
+    assert report["summary"]["questions"] == 4
+    assert report["summary"]["citation_recall"] == 0.5
+    assert report["summary"]["median_latency_ms"] == 2.5

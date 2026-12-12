@@ -317,6 +317,11 @@ Ollama returned an empty evidence list for five answerable questions even though
 - [Dataset v2](../evaluation/v2.json) adds ten separate questions on a notification dispatcher and a snapshot scheduler. It includes six answerable cases and four expected abstentions about plausible missing details. The benchmark runners accept either manifest via `--dataset`.
 - `uv run --no-sync pytest -q -W error tests/test_evaluation_dataset.py` verified both dataset versions and the original source locations.
 
+### Repeated answer trials
+
+- The answer benchmark accepts `--repeats` and keeps both individual trials and pooled metrics. One warm-up is excluded from all measurements.
+- `uv run --no-sync pytest -q -W error tests/test_answer_evaluation.py` passed 10 tests, including a trial where an answer changed between runs.
+
 ### Next step
 
 Improve the model's evidence selection on the missed cases and rerun the same corpus to measure the effect on citation recall and abstention.

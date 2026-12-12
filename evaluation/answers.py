@@ -122,7 +122,9 @@ def _request_answer(benchmark: Benchmark, case: dict) -> tuple[dict, float]:
     return response.json(), latency_ms
 
 
-def evaluate_answers(benchmark: Benchmark) -> dict:
+def evaluate_answers(benchmark: Benchmark, *, repeats: int = 1) -> dict:
+    if repeats < 1:
+        raise ValueError("Answer benchmark repeats must be positive.")
     warmup = next(
         (case for case in benchmark.cases if case["expected_status"] == "answered"),
         None,
@@ -132,11 +134,16 @@ def evaluate_answers(benchmark: Benchmark) -> dict:
     _request_answer(benchmark, warmup)
 
     rows = []
-    for case in benchmark.cases:
-        response, latency_ms = _request_answer(benchmark, case)
-        scores = score_answer(case, response, benchmark.passages)
-        rows.append(scores | {"latency_ms": round(latency_ms, 3)})
-    return {"summary": summarize_answers(rows), "cases": rows}
+    runs = []
+    for run in range(1, repeats + 1):
+        trial = []
+        for case in benchmark.cases:
+            response, latency_ms = _request_answer(benchmark, case)
+            scores = score_answer(case, response, benchmark.passages)
+            trial.append(scores | {"run": run, "latency_ms": round(latency_ms, 3)})
+        runs.append({"run": run, **summarize_answers(trial)})
+        rows.extend(trial)
+    return {"summary": summarize_answers(rows), "runs": runs, "cases": rows}
 
 
 def ollama_metadata(settings: OllamaSettings) -> dict:
@@ -160,13 +167,14 @@ def ollama_metadata(settings: OllamaSettings) -> dict:
     }
 
 
-def run_benchmark(dataset_path: Path) -> dict:
+def run_benchmark(dataset_path: Path, *, repeats: int = 1) -> dict:
     provider = ollama_metadata(OllamaSettings())
     with seeded_benchmark(dataset_path) as benchmark:
         return benchmark.metadata | {
             "answer_passage_limit": ANSWER_PASSAGE_LIMIT,
+            "repeats": repeats,
             "ollama": provider,
-            **evaluate_answers(benchmark),
+            **evaluate_answers(benchmark, repeats=repeats),
         }
 
 
@@ -175,8 +183,13 @@ def main() -> None:
         description="Measure cited answers on a labeled Atlas dataset."
     )
     parser.add_argument("--dataset", type=Path, default=DEFAULT_DATASET)
+    parser.add_argument(
+        "--repeats", type=int, default=1, help="timed runs over the dataset"
+    )
     args = parser.parse_args()
-    print(json.dumps(run_benchmark(args.dataset), indent=2))
+    if args.repeats < 1:
+        parser.error("--repeats must be positive")
+    print(json.dumps(run_benchmark(args.dataset, repeats=args.repeats), indent=2))
 
 
 if __name__ == "__main__":

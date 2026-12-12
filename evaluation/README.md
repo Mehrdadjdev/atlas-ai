@@ -52,3 +52,5 @@ uv run --extra embeddings python -m evaluation.answers > /tmp/atlas-answers-v1.j
 An answerable case passes if it is faithful and supplies every expected citation without extras. An unanswerable case passes with a clean abstention. The strict excerpt match can flag a shorter but still relevant quote as a miss. Faithfulness checks the origin of the text, while the reference labels check whether the evidence answers the question.
 
 The report includes the per-question responses and records the model digest, Ollama version, generation options, and prompt hash. [Ollama model inventory](https://docs.ollama.com/api/tags) · [Answer baseline](../docs/PROGRESS.md#answer-benchmark-v1)
+
+Use `--repeats 3` for repeated trials over the same corpus. The report retains individual runs and pools their counts and latency samples for the overall summary.
