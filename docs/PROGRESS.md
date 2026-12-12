@@ -253,7 +253,7 @@ Installed Colima, the Docker CLI, and Docker Compose with Homebrew. Started the 
 - The CI workflow starts the same pgvector image used in development, generates a per-run password, and runs retrieval tests against disposable databases. One test verifies keyword indexing for passages written before and after the migration. The other exercises the hybrid HTTP endpoint with real PostgreSQL rankings and fixed vectors.
 - `ATLAS_TEST_POSTGRES=1 uv run pytest -q -W error` passed all 74 tests locally. `uv run pytest -q -W error` passed 72 tests and skipped the two PostgreSQL tests when the opt-in flag was absent. Ruff lint, formatting, and the lockfile check passed.
 
-## 2026-12-12 · Phase 4 in progress
+## 2026-12-12 · Phase 4 complete
 
 ### Evaluation dataset v1
 
@@ -333,6 +333,34 @@ Ollama returned an empty evidence list for five answerable questions even though
 - The production request uses numbered passages with JSON-escaped question and passage strings. The response schema and exact quote verification continue to apply. The test verifies that quotes and embedded newlines stay inside their input field.
 - `uv run --no-sync pytest -q -W error tests/test_ollama.py tests/test_answer_api.py` passed all 16 tests. The full PostgreSQL-enabled suite passed 114 tests.
 
+### Final Phase 4 baselines
+
+The answer trials used the same PostgreSQL, MiniLM, and Ollama versions as the original baseline. The new prompt used temperature 0, seed 42, and four reranked passages. Each dataset had two runs with one excluded warm-up request.
+
+| Dataset and configuration | Cases passed | Citation precision | Citation recall | Correct abstentions | Extractive faithfulness |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| v1 original, two runs pooled | 15/28 | 10/13 | 10/22 | 7/10 | 11/11 |
+| v1 updated, two runs pooled | 24/28 | 22/28 | 22/22 | 8/10 | 20/20 |
+| v2 original, one run | 4/10 | 3/6 | 3/7 | 1/4 | 6/6 |
+| v2 updated, two runs pooled | 18/20 | 14/16 | 14/14 | 6/8 | 14/14 |
+
+Both updated trials passed 12/14 on v1 and 9/10 on v2. Median warmed latency was 1.67 s for v1 and 1.85 s for v2. The original v1 prompt previously took roughly 0.4 to 0.5 s. The original v2 run overlapped a prompt experiment, so its latency was excluded from comparison.
+
+The remaining v1 failures were extra status-check citations and a wrong-worker error-code answer. On v2, Atlas answered a dispatcher question about `STORE418` using an excerpt for the snapshot scheduler. It abstained on the missing shell command in both datasets.
+
+The v2 retrieval benchmark used K=3 and three timed requests per question. Semantic, hybrid, and reranked search each recorded Recall@3 of 1.000, Precision@3 of 0.389, and MRR@3 of 1.000. Their median response times were 8.99 ms, 9.83 ms, and 22.88 ms, respectively. Keyword search returned no relevant passages in this set of six natural-language questions.
+
+The final local commands were:
+
+```sh
+export HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1
+.venv/bin/python -m evaluation.answers --repeats 2
+.venv/bin/python -m evaluation.answers --dataset evaluation/v2.json --repeats 2
+.venv/bin/python -m evaluation.retrieval --dataset evaluation/v2.json --k 3 --repeats 3
+```
+
+The refreshed Swagger demo returned both worker recovery citations on lines 3 and 5, and abstained on the missing support number.
+
 ### Next step
 
-Improve the model's evidence selection on the missed cases and rerun the same corpus to measure the effect on citation recall and abstention.
+After Phase 5 is approved, build the first React screen for asking a question and opening the cited source passages.

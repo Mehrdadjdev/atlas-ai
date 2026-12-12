@@ -77,7 +77,7 @@ For a two-citation example, [store](http://127.0.0.1:8000/docs#/ingestion/store_
 
 ## Evaluation dataset
 
-The [starter dataset](evaluation/README.md) contains hand-labeled questions with expected page or line citations and examples where Atlas should abstain.
+The [evaluation guide](evaluation/README.md) covers two hand-labeled datasets and commands for measuring retrieval, citation quality, abstention, and latency. [Phase 4 baselines](docs/PROGRESS.md#final-phase-4-baselines)
 
 ## Plain-text ingestion
 
