@@ -1,3 +1,5 @@
+import { isRecord, requestJson } from "./api";
+
 type Source = { source_id: string; text: string };
 
 export type SourcePassage = Source &
@@ -13,15 +15,11 @@ export type Answer =
   | { status: "answered"; answer: string; citations: Citation[] }
   | { status: "abstained"; answer: null; citations: [] };
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
 function isPositiveInteger(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value > 0;
 }
 
-function isSourcePassage(value: unknown): value is SourcePassage {
+export function isSourcePassage(value: unknown): value is SourcePassage {
   if (!isRecord(value) || typeof value.source_id !== "string" || typeof value.text !== "string") {
     return false;
   }
@@ -62,24 +60,15 @@ function isAnswer(value: unknown): value is Answer {
 }
 
 export async function askAtlas(question: string): Promise<Answer> {
-  let response: Response;
-  try {
-    response = await fetch("/api/answer", {
+  const data = await requestJson(
+    "/api/answer",
+    {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question }),
-    });
-  } catch {
-    throw new Error("Atlas is unreachable. Check that the local API is running, then try again.");
-  }
-
-  const data: unknown = await response.json().catch(() => undefined);
-  if (!response.ok) {
-    if (isRecord(data) && typeof data.detail === "string") {
-      throw new Error(data.detail);
-    }
-    throw new Error("Atlas couldn’t answer. Check that the local API is running, then try again.");
-  }
+    },
+    "Atlas couldn’t answer. Check that the local API is running, then try again.",
+  );
   if (!isAnswer(data)) {
     throw new Error("Atlas returned an unexpected response. Try asking again.");
   }

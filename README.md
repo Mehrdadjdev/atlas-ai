@@ -13,7 +13,9 @@ npm --prefix frontend run dev
 
 Open [Ask Atlas](http://127.0.0.1:5173/). Ask a question and select a numbered citation to open the full source passage with its page or line range. For the built-in ATLAS402 example, first [store](http://127.0.0.1:8000/docs#/ingestion/store_document) `tests/fixtures/worker-recovery.md` with source ID `demo/worker-recovery.md`.
 
-The local Vite server forwards `/api/answer` to FastAPI on port 8000. Run the frontend checks with `npx --prefix frontend playwright install chromium` and `npm --prefix frontend test`. The tests build the app and open a separate preview server.
+Open [Documents](http://127.0.0.1:5173/documents) to index a PDF, Markdown, or plain-text file. Atlas uses the filename as the source ID unless you specify one. After indexing, you can expand the stored passages and go back to Ask Atlas to query them.
+
+The local Vite server forwards answer and upload requests to FastAPI on port 8000. Run the frontend checks with `npx --prefix frontend playwright install chromium` and `npm --prefix frontend test`. The tests build the app and open a separate preview server.
 
 ## Try the ingestion preview
 

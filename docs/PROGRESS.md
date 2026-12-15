@@ -375,6 +375,17 @@ The refreshed Swagger demo returned both worker recovery citations on lines 3 an
 | Chromium against local FastAPI, PostgreSQL, and Ollama | Verified both ATLAS402 citations on lines 3 and 5, a PDF citation on page 1, and abstention on the missing support number. |
 | `ATLAS_TEST_POSTGRES=1 uv run --no-sync pytest -q -W error` | 114 backend tests passed. Ruff lint and formatting passed. |
 
+### 2026-12-15 · Document upload
+
+- [Documents](http://127.0.0.1:5173/documents) submits a PDF, Markdown, or plain-text file to the existing ingestion endpoint. The optional source ID defaults to the filename. A successful upload shows the count and lets users expand each stored passage with its original page or line range.
+- The browser sends multipart form data through Vite. FastAPI extracts and embeds the passages, and a successful response confirms the document was stored and can be retrieved. If a source ID already exists, the selected file stays available while the user enters a different ID.
+
+| Check | Result |
+| --- | --- |
+| `npm --prefix frontend run build` and `npm --prefix frontend test` | Production build and all 7 Playwright tests passed, including indexing, duplicate ID recovery, invalid files, and the 360 px layout. |
+| Chromium against local FastAPI, PostgreSQL, and Ollama | Indexed `demo/blue-lantern-export.txt` from the web app, opened its passage, and verified a real answer cited line 1. |
+| `ATLAS_TEST_POSTGRES=1 uv run --no-sync pytest -q -W error` | 114 backend tests passed. Ruff lint and formatting passed. |
+
 ### Next step
 
-Add a document upload screen so new sources can be indexed from the same web app.
+Add a list of indexed documents so users can return to previously uploaded passages.
