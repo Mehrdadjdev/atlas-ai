@@ -13,7 +13,9 @@ from app.db import get_database_engine
 from app.document_store import (
     DocumentAlreadyExists,
     StoredDocument,
+    list_document_ids,
     load_document,
+    load_document_passages,
     save_document,
 )
 from app.embeddings import (
@@ -50,6 +52,11 @@ class IngestionPreview(BaseModel):
     source_id: str
     chunks: Sequence[TextChunk | PdfChunk]
     embeddings: PreviewEmbeddings | None = None
+
+
+class DocumentCatalog(BaseModel):
+    source_ids: list[str]
+    next_after: str | None = None
 
 
 @router.post(
@@ -106,12 +113,35 @@ def store_document(
     return IngestionPreview(source_id=document_id, chunks=chunks, embeddings=embeddings)
 
 
-@router.get("/documents", operation_id="read_document")
+@router.get("/documents/catalog", operation_id="list_documents")
+def list_documents(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+    limit: Annotated[int, Query(ge=1, le=100)] = 25,
+    after: Annotated[str | None, Query(min_length=1)] = None,
+) -> DocumentCatalog:
+    """List saved source IDs in order, starting after the supplied cursor."""
+    source_ids = list_document_ids(engine, after=after, limit=limit + 1)
+    return DocumentCatalog(
+        source_ids=source_ids[:limit],
+        next_after=source_ids[limit - 1] if len(source_ids) > limit else None,
+    )
+
+
+@router.get(
+    "/documents", operation_id="read_document", response_model_exclude_none=True
+)
 def read_document(
     source_id: Annotated[str, Query(min_length=1)],
     engine: Annotated[Engine, Depends(get_database_engine)],
+    include_embeddings: bool = True,
 ) -> IngestionPreview:
     """Read a saved document and its cited embeddings in passage order."""
+    if not include_embeddings:
+        chunks = load_document_passages(engine, source_id)
+        if not chunks:
+            raise HTTPException(404, "No document was found for this ID.")
+        return IngestionPreview(source_id=source_id, chunks=chunks)
+
     document = load_document(engine, source_id)
     if document is None:
         raise HTTPException(404, "No document was found for this ID.")

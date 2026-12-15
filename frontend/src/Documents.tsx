@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { isSourcePassage, sourceLocation } from "./answer";
 import type { SourcePassage } from "./answer";
 import { isRecord, requestJson } from "./api";
+import { DocumentCatalog } from "./DocumentCatalog";
 
 const fileTypes = ".pdf,.md,.txt";
 const maxUploadBytes = 5 * 1024 * 1024;
@@ -11,8 +12,12 @@ type IndexedDocument = { source_id: string; chunks: SourcePassage[] };
 type UploadState =
   | { kind: "idle" }
   | { kind: "uploading" }
-  | { kind: "indexed"; document: IndexedDocument }
   | { kind: "error"; message: string };
+type Inspection =
+  | { kind: "idle" }
+  | { kind: "reading"; sourceId: string }
+  | { kind: "open"; sourceId: string; document: IndexedDocument }
+  | { kind: "error"; sourceId: string; message: string };
 
 function isIndexedDocument(value: unknown): value is IndexedDocument {
   return (
@@ -39,9 +44,51 @@ function validateFile(file: File): string | undefined {
 export function Documents() {
   const [file, setFile] = useState<File>();
   const [state, setState] = useState<UploadState>({ kind: "idle" });
+  const [inspection, setInspection] = useState<Inspection>({ kind: "idle" });
+  const [catalogVersion, setCatalogVersion] = useState(0);
+  const inspectionRequest = useRef<AbortController>(null);
+  const passageHeading = useRef<HTMLHeadingElement>(null);
   const fileError = file && validateFile(file);
   const isUploading = state.kind === "uploading";
-  const indexed = state.kind === "indexed" ? state.document : undefined;
+  const indexed = inspection.kind === "open" ? inspection.document : undefined;
+
+  useEffect(() => () => inspectionRequest.current?.abort(), []);
+
+  useEffect(() => {
+    if (indexed) {
+      passageHeading.current?.focus({ preventScroll: true });
+      passageHeading.current?.scrollIntoView({ block: "nearest" });
+    }
+  }, [indexed]);
+
+  async function openDocument(sourceId: string) {
+    inspectionRequest.current?.abort();
+    const request = new AbortController();
+    inspectionRequest.current = request;
+    setInspection({ kind: "reading", sourceId });
+    const query = new URLSearchParams({ source_id: sourceId, include_embeddings: "false" });
+    try {
+      const result = await requestJson(
+        `/api/ingestion/documents?${query}`,
+        { signal: request.signal },
+        "Atlas couldn’t open this document. Try selecting it again.",
+      );
+      if (!isIndexedDocument(result) || result.source_id !== sourceId) {
+        throw new Error("Atlas returned an unexpected document.");
+      }
+      if (!request.signal.aborted) {
+        setInspection({ kind: "open", sourceId, document: result });
+      }
+    } catch (error) {
+      if (!request.signal.aborted) {
+        setInspection({
+          kind: "error",
+          sourceId,
+          message: error instanceof Error ? error.message : "Couldn’t open this document.",
+        });
+      }
+    }
+  }
 
   async function upload(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -70,7 +117,10 @@ export function Documents() {
       }
       form.reset();
       setFile(undefined);
-      setState({ kind: "indexed", document: result });
+      inspectionRequest.current?.abort();
+      setInspection({ kind: "open", sourceId: result.source_id, document: result });
+      setCatalogVersion((version) => version + 1);
+      setState({ kind: "idle" });
     } catch (error) {
       setState({
         kind: "error",
@@ -83,53 +133,61 @@ export function Documents() {
     <main className="shell workspace">
       <div className="workspace-title">
         <h1>Documents</h1>
-        <p>Upload a source so Atlas can find and cite its passages in answers.</p>
+        <p>Open a saved source or upload a file for Atlas to cite in answers.</p>
       </div>
       <div className="workspace-grid">
-        <form className="composer upload-form" onSubmit={upload} aria-label="Upload a document">
-          <div className="upload-field">
-            <label htmlFor="document-file">File</label>
-            <p id="file-help">PDF, Markdown, or plain text. The upload request can be up to 5 MiB.</p>
-            <input
-              id="document-file"
-              name="file"
-              type="file"
-              accept={fileTypes}
-              aria-describedby={fileError ? "file-help file-error" : "file-help"}
-              aria-invalid={Boolean(fileError)}
-              disabled={isUploading}
-              onChange={(event) => {
-                setFile(event.target.files?.[0]);
-                setState({ kind: "idle" });
-              }}
-            />
-            {fileError && <p className="upload-error" id="file-error" role="alert">{fileError}</p>}
-          </div>
-          <div className="upload-field">
-            <label htmlFor="document-source-id">Source ID <span>(optional)</span></label>
-            <input
-              id="document-source-id"
-              name="source_id"
-              type="text"
-              placeholder="runbooks/worker-recovery.md"
-              aria-describedby="source-id-help"
-              disabled={isUploading}
-            />
-            <p id="source-id-help">Atlas uses the filename by default. Choose a different ID for files with the same name.</p>
-          </div>
-          {state.kind === "error" && (
-            <p className="upload-error" role="alert">{state.message}</p>
-          )}
-          <div className="composer-footer upload-footer">
-            <button type="submit" className="primary-button" disabled={!file || Boolean(fileError) || isUploading}>
-              {isUploading ? "Indexing…" : "Index document"}
-            </button>
-          </div>
-        </form>
+        <div className="documents-controls">
+          <DocumentCatalog
+            key={catalogVersion}
+            selected={inspection.kind === "idle" ? undefined : inspection.sourceId}
+            disabled={isUploading}
+            onSelect={(sourceId) => void openDocument(sourceId)}
+          />
+          <form className="composer upload-form" onSubmit={upload} aria-label="Upload a document">
+            <div className="upload-field">
+              <label htmlFor="document-file">File</label>
+              <p id="file-help">PDF, Markdown, or plain text. The upload request can be up to 5 MiB.</p>
+              <input
+                id="document-file"
+                name="file"
+                type="file"
+                accept={fileTypes}
+                aria-describedby={fileError ? "file-help file-error" : "file-help"}
+                aria-invalid={Boolean(fileError)}
+                disabled={isUploading}
+                onChange={(event) => {
+                  setFile(event.target.files?.[0]);
+                  setState({ kind: "idle" });
+                }}
+              />
+              {fileError && <p className="upload-error" id="file-error" role="alert">{fileError}</p>}
+            </div>
+            <div className="upload-field">
+              <label htmlFor="document-source-id">Source ID <span>(optional)</span></label>
+              <input
+                id="document-source-id"
+                name="source_id"
+                type="text"
+                placeholder="runbooks/worker-recovery.md"
+                aria-describedby="source-id-help"
+                disabled={isUploading}
+              />
+              <p id="source-id-help">Atlas uses the filename by default. Choose a different ID for files with the same name.</p>
+            </div>
+            {state.kind === "error" && (
+              <p className="upload-error" role="alert">{state.message}</p>
+            )}
+            <div className="composer-footer upload-footer">
+              <button type="submit" className="primary-button" disabled={!file || Boolean(fileError) || isUploading}>
+                {isUploading ? "Indexing…" : "Index document"}
+              </button>
+            </div>
+          </form>
+        </div>
 
-        <aside className="sources" aria-labelledby="indexed-heading">
+        <aside className="sources" id="document-passages" aria-labelledby="indexed-heading">
           <div className="sources-header">
-            <h2 id="indexed-heading">Indexed document</h2>
+            <h2 id="indexed-heading" ref={passageHeading} tabIndex={-1}>Document passages</h2>
           </div>
           {indexed ? (
             <>
@@ -152,11 +210,15 @@ export function Documents() {
           ) : (
             <div className="sources-empty">
               <span className="document-icon" aria-hidden="true" />
-              <p role="status">
-                {isUploading
+              {inspection.kind === "error" ? (
+                <p className="upload-error" role="alert">{inspection.message}</p>
+              ) : <p role="status">
+                {inspection.kind === "reading"
+                  ? "Opening document…"
+                  : isUploading
                   ? "Extracting and indexing passages…"
-                  : "Upload a file to see its source ID and indexed passages."}
-              </p>
+                  : "Select or upload a document to read its passages."}
+              </p>}
             </div>
           )}
         </aside>

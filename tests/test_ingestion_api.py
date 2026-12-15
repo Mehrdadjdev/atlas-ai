@@ -214,3 +214,9 @@ def test_read_returns_not_found_for_unknown_id(database_engine, monkeypatch):
     response = client.get("/ingestion/documents", params={"source_id": "missing"})
 
     assert response.status_code == 404
+
+
+@pytest.mark.parametrize("params", [{"limit": 0}, {"limit": 101}, {"after": ""}])
+def test_catalog_rejects_invalid_paging(database_engine, params):
+    response = client.get("/ingestion/documents/catalog", params=params)
+    assert response.status_code == 422

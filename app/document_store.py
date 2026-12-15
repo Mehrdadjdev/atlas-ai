@@ -150,6 +150,28 @@ def save_document(engine: Engine, document: StoredDocument) -> None:
         connection.execute(document_chunks.insert(), rows)
 
 
+def list_document_ids(engine: Engine, *, after: str | None, limit: int) -> list[str]:
+    statement = (
+        select(documents.c.source_id).order_by(documents.c.source_id).limit(limit)
+    )
+    if after is not None:
+        statement = statement.where(documents.c.source_id > after)
+    with engine.connect() as connection:
+        return list(connection.scalars(statement))
+
+
+def load_document_passages(
+    engine: Engine, source_id: str
+) -> list[TextChunk | PdfChunk]:
+    statement = (
+        _select_passages()
+        .where(document_chunks.c.source_id == source_id)
+        .order_by(document_chunks.c.position)
+    )
+    with engine.connect() as connection:
+        return [_read_chunk(source_id, row) for row in connection.execute(statement)]
+
+
 def load_document(engine: Engine, source_id: str) -> StoredDocument | None:
     statement = (
         select(

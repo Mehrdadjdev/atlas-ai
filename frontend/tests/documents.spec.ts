@@ -13,7 +13,17 @@ function indexedDocument(sourceId: string) {
   };
 }
 
+test.beforeEach(async ({ page }) => {
+  await page.route(/\/api\/ingestion\/documents\/catalog(?:\?|$)/, (route) =>
+    route.fulfill({ json: { source_ids: [], next_after: null } }),
+  );
+});
+
 test("indexes a document and shows its cited passages", async ({ page }) => {
+  let saved = false;
+  await page.route("**/api/ingestion/documents/catalog", (route) => route.fulfill({
+    json: { source_ids: saved ? ["recovery.md"] : [], next_after: null },
+  }));
   await page.route("**/api/ingestion/documents", async (route) => {
     expect(route.request().method()).toBe("POST");
     expect(route.request().headers()["content-type"]).toMatch(/^multipart\/form-data; boundary=/);
@@ -21,6 +31,7 @@ test("indexes a document and shows its cited passages", async ({ page }) => {
     expect(route.request().postData()).toContain("Check the queue.");
     expect(route.request().postData()).not.toContain('name="source_id"');
     await expect(page.getByRole("button", { name: "Indexing…" })).toBeDisabled();
+    saved = true;
     await route.fulfill({ status: 201, json: indexedDocument("recovery.md") });
   });
   await page.goto("/");
@@ -31,7 +42,8 @@ test("indexes a document and shows its cited passages", async ({ page }) => {
   const picker = page.getByLabel("File", { exact: true });
   await picker.setInputFiles(file);
   await index.click();
-  await expect(page.getByRole("status")).toContainText("1 passage indexed");
+  await expect(page.getByRole("complementary").getByRole("status")).toContainText("1 passage indexed");
+  await expect(page.getByRole("button", { name: "recovery.md" })).toBeVisible();
   await expect(picker).toHaveValue("");
   await page.getByText("Passage 1").click();
   await expect(page.getByText("Check the queue.", { exact: true })).toBeVisible();
@@ -62,7 +74,46 @@ test("preserves the file after a duplicate ID and accepts a new ID", async ({ pa
   await page.getByLabel("Source ID").fill("  runbooks/recovery.md  ");
   await index.click();
   await expect(page.getByRole("alert")).toHaveCount(0);
-  await expect(page.getByRole("status")).toContainText("runbooks/recovery.md");
+  await expect(page.getByRole("complementary").getByRole("status")).toContainText("runbooks/recovery.md");
+});
+
+test("reopens previously indexed passages after a reload and loads another page", async ({ page }) => {
+  const specialId = "runbooks/queue +#.md";
+  await page.route(/\/api\/ingestion\/documents\/catalog(?:\?|$)/, (route) => {
+    const after = new URL(route.request().url()).searchParams.get("after");
+    expect([null, specialId]).toContain(after);
+    return route.fulfill({
+      json: after
+        ? { source_ids: ["worker.pdf"], next_after: null }
+        : { source_ids: [specialId], next_after: specialId },
+    });
+  });
+  await page.route(/\/api\/ingestion\/documents\?/, (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    expect(query.get("include_embeddings")).toBe("false");
+    expect([specialId, "worker.pdf"]).toContain(query.get("source_id"));
+    const document = query.get("source_id") === specialId
+      ? indexedDocument(specialId)
+      : {
+          source_id: "worker.pdf",
+          chunks: [{ source_id: "worker.pdf", page_number: 4, text: "Verify the worker is healthy." }],
+        };
+    return route.fulfill({ json: document });
+  });
+
+  await page.goto("/documents");
+  await expect(page.getByRole("button", { name: specialId })).toBeVisible();
+  await page.reload();
+  await page.getByRole("button", { name: specialId }).click();
+  await page.getByText("Passage 1").click();
+  await expect(page.getByText("Check the queue.", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Load more documents" }).click();
+  await page.getByRole("button", { name: "worker.pdf" }).click();
+  await page.getByText("Passage 1").click();
+  await expect(page.getByText("Verify the worker is healthy.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Page 4")).toBeVisible();
+  await expect(page.getByText("Check the queue.", { exact: true })).toHaveCount(0);
 });
 
 test("blocks unsupported and empty files on a narrow screen", async ({ page }) => {

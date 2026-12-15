@@ -386,6 +386,17 @@ The refreshed Swagger demo returned both worker recovery citations on lines 3 an
 | Chromium against local FastAPI, PostgreSQL, and Ollama | Indexed `demo/blue-lantern-export.txt` from the web app, opened its passage, and verified a real answer cited line 1. |
 | `ATLAS_TEST_POSTGRES=1 uv run --no-sync pytest -q -W error` | 114 backend tests passed. Ruff lint and formatting passed. |
 
+### 2026-12-15 · Indexed documents list
+
+- Documents lists source IDs from PostgreSQL in source ID order. The API can continue from the last ID on a page. Uploading a document refreshes the list and opens the new passages.
+- Reopening a source loads saved passages and their original page or line ranges. The web app uses `GET /ingestion/documents?include_embeddings=false` to skip loading the embeddings.
+
+| Check | Result |
+| --- | --- |
+| `npm --prefix frontend test` | 8 browser tests passed, including reopening after reload, pagination, upload refresh, and IDs containing URL-sensitive characters. |
+| `ATLAS_TEST_POSTGRES=1 uv run --no-sync pytest -q -W error` | 118 backend tests passed, including catalog pagination and reopening saved PDF and text passages. Ruff lint and formatting passed. |
+| Live Chromium against PostgreSQL | Reopened the existing Blue Lantern text file and sample PDF after reload. Verified line 1 and page 3 passage text through the web app. |
+
 ### Next step
 
-Add a list of indexed documents so users can return to previously uploaded passages.
+Add conversation history so users can return to previous questions and cited answers.

@@ -88,6 +88,67 @@ def test_keyword_search_indexes_old_and_new_passages(migrated_corpus):
     assert find_keyword_chunks(migrated_corpus, query="missing-term", limit=10) == []
 
 
+def test_catalog_pages_saved_documents_and_reopens_passages(
+    migrated_corpus, monkeypatch
+):
+    source_id = "runbooks/queue +#.md"
+    chunk = TextChunk(source_id, 4, 5, "Check the queue.\nRestart the worker.")
+    save_document(
+        migrated_corpus,
+        StoredDocument(source_id, [chunk], MODEL_ID, MODEL_REVISION, [QUERY_VECTOR]),
+    )
+    monkeypatch.setitem(
+        app.dependency_overrides, get_database_engine, lambda: migrated_corpus
+    )
+    with TestClient(app) as client:
+        catalog = "/ingestion/documents/catalog"
+        first = client.get(catalog, params={"limit": 1})
+        assert first.status_code == 200
+        assert first.json() == {
+            "source_ids": ["errors.txt"],
+            "next_after": "errors.txt",
+        }
+        second = client.get(
+            catalog, params={"after": first.json()["next_after"], "limit": 2}
+        )
+        assert second.json() == {
+            "source_ids": [source_id, "worker.pdf"],
+            "next_after": None,
+        }
+        assert client.get(catalog, params={"after": "worker.pdf"}).json() == {
+            "source_ids": [],
+            "next_after": None,
+        }
+
+        passages = client.get(
+            "/ingestion/documents",
+            params={"source_id": source_id, "include_embeddings": False},
+        )
+        assert passages.status_code == 200
+        assert passages.json() == {
+            "source_id": source_id,
+            "chunks": [
+                {
+                    "source_id": source_id,
+                    "start_line": 4,
+                    "end_line": 5,
+                    "text": chunk.text,
+                }
+            ],
+        }
+        pdf = client.get(
+            "/ingestion/documents",
+            params={"source_id": "worker.pdf", "include_embeddings": False},
+        )
+        assert pdf.status_code == 200
+        assert [
+            (item["page_number"], item["text"]) for item in pdf.json()["chunks"]
+        ] == [
+            (1, SEMANTIC_ONLY.text),
+            (1, SHARED.text),
+        ]
+
+
 def test_hybrid_search_fuses_real_database_rankings(migrated_corpus, monkeypatch):
     monkeypatch.setitem(
         app.dependency_overrides, get_database_engine, lambda: migrated_corpus

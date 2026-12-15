@@ -11,9 +11,9 @@ export default defineConfig({
         target: "http://127.0.0.1:8000",
         rewrite: () => "/answer",
       },
-      "^/api/ingestion/documents$": {
+      "^/api/ingestion/documents(?:/catalog)?(?:\\?|$)": {
         target: "http://127.0.0.1:8000",
-        rewrite: () => "/ingestion/documents",
+        rewrite: (path) => path.slice("/api".length),
       },
     },
   },
