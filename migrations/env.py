@@ -2,11 +2,14 @@ from alembic import context
 
 from app.db import DatabaseSettings, create_database_engine
 from app.document_store import metadata
+from app.history import history_metadata
+
+target_metadata = [metadata, history_metadata]
 
 
 def run_migrations_offline() -> None:
     context.configure(
-        dialect_name="postgresql", literal_binds=True, target_metadata=metadata
+        dialect_name="postgresql", literal_binds=True, target_metadata=target_metadata
     )
     with context.begin_transaction():
         context.run_migrations()
@@ -16,7 +19,7 @@ def run_migrations_online() -> None:
     engine = create_database_engine(DatabaseSettings())
     try:
         with engine.connect() as connection:
-            context.configure(connection=connection, target_metadata=metadata)
+            context.configure(connection=connection, target_metadata=target_metadata)
             with context.begin_transaction():
                 context.run_migrations()
     finally:

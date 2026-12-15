@@ -397,6 +397,18 @@ The refreshed Swagger demo returned both worker recovery citations on lines 3 an
 | `ATLAS_TEST_POSTGRES=1 uv run --no-sync pytest -q -W error` | 118 backend tests passed, including catalog pagination and reopening saved PDF and text passages. Ruff lint and formatting passed. |
 | Live Chromium against PostgreSQL | Reopened the existing Blue Lantern text file and sample PDF after reload. Verified line 1 and page 3 passage text through the web app. |
 
+### 2026-12-15 · Conversation history
+
+- Ask Atlas saves each completed question, including abstentions, with its answer and cited passage text in PostgreSQL. History lists the newest entries first and loads older questions in pages. Opening an entry reads its saved answer and citations without calling the model.
+- Alembic revision `48ab5979ac24` adds the history table. The browser uses `POST /answer/history` to save answers, while benchmarks and existing callers can continue using `POST /answer` for stateless requests. History is shared within the local workspace.
+
+| Check | Result |
+| --- | --- |
+| `uv run --no-sync alembic upgrade head` and `uv run --no-sync alembic check` | Applied the history migration. Alembic found no schema changes to generate. |
+| `npm --prefix frontend test` | 9 browser tests passed, including reopening a cited answer after reload without another generation request. |
+| `ATLAS_TEST_POSTGRES=1 uv run --no-sync pytest -q -W error` | 119 backend tests passed, including the history round trip, ordering, pagination, and preservation of both citation types. Ruff lint and formatting passed. |
+| Live Chromium against PostgreSQL and Ollama | Reopened the ATLAS402 answer and a support-phone abstention from a fresh browser session. Citation [2] still opened line 5, and reopening sent no generation request. |
+
 ### Next step
 
-Add conversation history so users can return to previous questions and cited answers.
+Add an evaluation dashboard so users can inspect benchmark results in the web app.

@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
-import { askAtlas, sourceLocation } from "./answer";
-import type { Answer, Citation } from "./answer";
+import { sourceLocation } from "./answer";
+import type { Citation } from "./answer";
 import { Documents } from "./Documents";
+import { ConversationHistory } from "./ConversationHistory";
+import { openHistoryEntry, submitQuestion } from "./history";
+import type { HistoryEntry } from "./history";
 
 const exampleQuestions = [
   "What should I do before restarting the import worker for ATLAS402 and after it is healthy?",
@@ -11,8 +14,8 @@ const exampleQuestions = [
 
 type RequestState =
   | { kind: "idle" }
-  | { kind: "loading" }
-  | { kind: "complete"; result: Answer }
+  | { kind: "loading"; action: "ask" | "reopen" }
+  | { kind: "complete"; entry: HistoryEntry }
   | { kind: "error"; message: string };
 
 function SourceInspector({
@@ -96,8 +99,19 @@ function AskAtlas() {
   const [question, setQuestion] = useState("");
   const [state, setState] = useState<RequestState>({ kind: "idle" });
   const [activeCitation, setActiveCitation] = useState<Citation>();
+  const [historyVersion, setHistoryVersion] = useState(0);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const focusSavedAnswer = useRef(false);
   const isLoading = state.kind === "loading";
-  const citations = state.kind === "complete" ? state.result.citations : [];
+  const entry = state.kind === "complete" ? state.entry : undefined;
+  const citations = entry?.result.citations ?? [];
+
+  useEffect(() => {
+    if (entry && focusSavedAnswer.current) {
+      focusSavedAnswer.current = false;
+      heading.current?.focus();
+    }
+  }, [entry]);
 
   async function submit(input: string) {
     const trimmed = input.trim();
@@ -106,14 +120,34 @@ function AskAtlas() {
     }
     setQuestion(trimmed);
     setActiveCitation(undefined);
-    setState({ kind: "loading" });
+    setState({ kind: "loading", action: "ask" });
     try {
-      const result = await askAtlas(trimmed);
-      setState({ kind: "complete", result });
+      const saved = await submitQuestion(trimmed);
+      setState({ kind: "complete", entry: saved });
+      setHistoryVersion((version) => version + 1);
     } catch (error) {
       setState({
         kind: "error",
         message: error instanceof Error ? error.message : "Something went wrong. Try again.",
+      });
+    }
+  }
+
+  async function reopen(id: number) {
+    if (isLoading || entry?.id === id) {
+      return;
+    }
+    setActiveCitation(undefined);
+    setState({ kind: "loading", action: "reopen" });
+    try {
+      const saved = await openHistoryEntry(id);
+      setQuestion(saved.question);
+      focusSavedAnswer.current = true;
+      setState({ kind: "complete", entry: saved });
+    } catch (error) {
+      setState({
+        kind: "error",
+        message: error instanceof Error ? error.message : "Couldn’t open this saved answer.",
       });
     }
   }
@@ -162,7 +196,7 @@ function AskAtlas() {
             <div className="composer-footer">
               <span className="shortcut"><kbd>⌘</kbd> or <kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
               <button className="primary-button" disabled={!question.trim() || isLoading}>
-                {isLoading ? "Asking…" : "Ask Atlas"} <span aria-hidden="true">↑</span>
+                {state.kind === "loading" && state.action === "ask" ? "Asking…" : "Ask Atlas"} <span aria-hidden="true">↑</span>
               </button>
             </div>
           </form>
@@ -182,11 +216,11 @@ function AskAtlas() {
             </section>
           )}
 
-          <div className="answer-region">
+          <div className="answer-region" id="answer-region">
             {state.kind === "loading" && (
               <section className="answer" aria-busy="true">
                 <h2>Answer</h2>
-                <p role="status">Looking for relevant passages…</p>
+                <p role="status">{state.action === "ask" ? "Looking for relevant passages…" : "Opening saved answer…"}</p>
                 <div className="loading-lines" aria-hidden="true"><span /><span /></div>
               </section>
             )}
@@ -196,10 +230,10 @@ function AskAtlas() {
                 <p>{state.message}</p>
               </section>
             )}
-            {state.kind === "complete" && (
+            {entry && (
               <section className="answer" aria-labelledby="answer-heading">
-                <h2 id="answer-heading">Answer</h2>
-                {state.result.status === "abstained" ? (
+                <h2 id="answer-heading" ref={heading} tabIndex={-1}>Answer</h2>
+                {entry.result.status === "abstained" ? (
                   <p role="status">Atlas couldn’t find enough evidence in the documents to answer this question.</p>
                 ) : (
                   <>
@@ -227,7 +261,15 @@ function AskAtlas() {
             )}
           </div>
         </div>
-        <SourceInspector citations={citations} activeCitation={activeCitation} onSelect={openCitation} />
+        <div className="ask-sidebar">
+          <SourceInspector citations={citations} activeCitation={activeCitation} onSelect={openCitation} />
+          <ConversationHistory
+            key={historyVersion}
+            selected={entry?.id}
+            disabled={isLoading}
+            onSelect={(id) => void reopen(id)}
+          />
+        </div>
       </div>
     </main>
   );

@@ -13,6 +13,8 @@ npm --prefix frontend run dev
 
 Open [Ask Atlas](http://127.0.0.1:5173/). Ask a question and select a numbered citation to open the full source passage with its page or line range. For the built-in ATLAS402 example, first [store](http://127.0.0.1:8000/docs#/ingestion/store_document) `tests/fixtures/worker-recovery.md` with source ID `demo/worker-recovery.md`.
 
+The Ask screen saves new questions, answers, and citation passages in PostgreSQL. Select a question in **Conversation history** to reopen its saved answer after a reload or restart. The local workspace has one shared history.
+
 In Documents, select an indexed source to reopen its saved passages and expand them to see their original page or line ranges. You can also index a PDF, Markdown, or plain-text file from the same screen. Atlas uses the filename as the source ID unless you specify one. [Open Documents](http://127.0.0.1:5173/documents)
 
 The local Vite server forwards answer and document requests to FastAPI on port 8000. Run the frontend checks with `npx --prefix frontend playwright install chromium` and `npm --prefix frontend test`. The tests build the app and open a separate preview server.

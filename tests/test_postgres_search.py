@@ -8,8 +8,8 @@ from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
 
-from app import ingestion_api, retrieval
-from app.answers import EvidenceDraft, EvidenceSelection
+from app import answer_api, ingestion_api, retrieval
+from app.answers import Answer, AnswerCitation, EvidenceDraft, EvidenceSelection
 from app.db import DatabaseSettings, create_database_engine, get_database_engine
 from app.document_store import StoredDocument, find_keyword_chunks, save_document
 from app.embeddings import MODEL_DIMENSIONS, MODEL_ID, MODEL_REVISION
@@ -172,6 +172,66 @@ def test_hybrid_search_fuses_real_database_rankings(migrated_corpus, monkeypatch
     ]
     assert hits[0]["chunk"]["page_number"] == hits[2]["chunk"]["page_number"] == 1
     assert (hits[1]["chunk"]["start_line"], hits[1]["chunk"]["end_line"]) == (7, 8)
+
+
+def test_answer_history_persists_snapshots_and_lists_newest_first(
+    migrated_corpus, monkeypatch
+):
+    monkeypatch.setitem(
+        app.dependency_overrides, get_database_engine, lambda: migrated_corpus
+    )
+    snapshots = {
+        "How do I recover?": Answer(
+            "answered",
+            f"{SHARED.text} [1]\n\n{KEYWORD_ONLY.text} [2]",
+            [
+                AnswerCitation(1, SHARED.text, SHARED),
+                AnswerCitation(2, KEYWORD_ONLY.text, KEYWORD_ONLY),
+            ],
+        ),
+        "Where is the phone number?": Answer("abstained", None, []),
+    }
+    calls = []
+
+    def generate(_engine, _selector, *, question):
+        calls.append(question)
+        return snapshots[question]
+
+    monkeypatch.setattr(answer_api, "answer_question", generate)
+    with TestClient(app) as client:
+        path = "/answer/history"
+        assert client.get(path).json() == {"entries": [], "next_before": None}
+        assert (
+            client.post("/answer", json={"question": "How do I recover?"}).status_code
+            == 200
+        )
+        assert client.get(path).json()["entries"] == []
+        first = client.post(path, json={"question": "  How do I recover?  "})
+        second = client.post(path, json={"question": "Where is the phone number?"})
+        assert first.status_code == second.status_code == 201
+        saved = first.json()
+        newer = second.json()
+        summary = client.get(path, params={"limit": 1}).json()
+        assert summary == {
+            "entries": [
+                {key: value for key, value in newer.items() if key != "result"}
+            ],
+            "next_before": newer["id"],
+        }
+        older = client.get(path, params={"before": summary["next_before"]}).json()
+        assert [row["id"] for row in older["entries"]] == [saved["id"]]
+        assert older["next_before"] is None
+        assert client.get(f"{path}/{saved['id']}").json() == saved
+        assert (
+            client.get(f"{path}/{newer['id']}").json()["result"]["status"]
+            == "abstained"
+        )
+        assert client.get(f"{path}/{newer['id'] + 1}").status_code == 404
+    assert calls == [
+        "How do I recover?",
+        "How do I recover?",
+        "Where is the phone number?",
+    ]
 
 
 def test_answer_benchmark_uses_real_ingestion_and_retrieval(tmp_path, monkeypatch):

@@ -39,7 +39,7 @@ button:not(:disabled) {
 }
 
 button:focus-visible, textarea:focus-visible, input:focus-visible,
-a:focus-visible, summary:focus-visible, h3:focus-visible {
+a:focus-visible, summary:focus-visible, h2:focus-visible, h3:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 3px;
 }
@@ -445,6 +445,31 @@ p {
   display: grid;
   min-width: 0;
   gap: 1.5rem;
+}
+
+.ask-sidebar {
+  display: grid;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.conversation-history .source-list {
+  max-height: 18rem;
+  overflow: auto;
+  border-bottom: 0;
+}
+
+.history-item {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.history-item time {
+  color: var(--muted);
+  font-size: 0.75rem;
 }
 
 .document-catalog .source-button {

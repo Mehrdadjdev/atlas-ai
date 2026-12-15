@@ -1,4 +1,4 @@
-import { isRecord, requestJson } from "./api";
+import { isRecord } from "./api";
 
 type Source = { source_id: string; text: string };
 
@@ -15,7 +15,7 @@ export type Answer =
   | { status: "answered"; answer: string; citations: Citation[] }
   | { status: "abstained"; answer: null; citations: [] };
 
-function isPositiveInteger(value: unknown): value is number {
+export function isPositiveInteger(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value > 0;
 }
 
@@ -44,7 +44,7 @@ function isCitation(value: unknown, index: number): value is Citation {
   );
 }
 
-function isAnswer(value: unknown): value is Answer {
+export function isAnswer(value: unknown): value is Answer {
   if (!isRecord(value) || !Array.isArray(value.citations)) {
     return false;
   }
@@ -57,22 +57,6 @@ function isAnswer(value: unknown): value is Answer {
     value.citations.length > 0 &&
     value.citations.every(isCitation)
   );
-}
-
-export async function askAtlas(question: string): Promise<Answer> {
-  const data = await requestJson(
-    "/api/answer",
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question }),
-    },
-    "Atlas couldn’t answer. Check that the local API is running, then try again.",
-  );
-  if (!isAnswer(data)) {
-    throw new Error("Atlas returned an unexpected response. Try asking again.");
-  }
-  return data;
 }
 
 export function sourceLocation(source: SourcePassage): string {
