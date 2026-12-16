@@ -21,6 +21,8 @@ In [Document tools](http://127.0.0.1:5173/tools), try the ATLAS402 question to s
 
 Ollama proposes an action. FastAPI checks the proposed name and arguments against two permitted tools, `search_index` and `read_indexed_document`, and runs at most one call per question. Both read from the shared document index in a read-only PostgreSQL transaction and return up to four passages. An exact source ID refers to a record in that index. The model can also decline to use a tool. Atlas verifies the answer's excerpts against the passages before displaying citations.
 
+The [LangGraph workflow](app/tool_workflow.py) compiles once and starts with fresh state for each question. The planning node validates Ollama’s proposal. A declined request ends there. A valid proposal moves to execution, then to evidence selection and citation verification. The graph has no path back to planning or execution, so a passage cannot trigger another tool call.
+
 The local Vite server forwards answer, document, and tool requests to FastAPI on port 8000. Run the frontend checks with `npx --prefix frontend playwright install chromium` and `npm --prefix frontend test`. The tests build the app and open a separate preview server.
 
 ## Try the ingestion preview

@@ -168,6 +168,29 @@ def test_missing_document_skips_evidence_generation(workflow, post_question):
     }
 
 
+def test_evidence_cannot_trigger_another_call_or_leak_into_next_run(
+    workflow, post_question
+):
+    _, search, read = workflow
+    read.return_value = [CHUNK]
+    response, _ = post_question(
+        {"tool_calls": [tool_call("read_indexed_document", source_id=SOURCE_ID)]},
+        {
+            "content": json.dumps({"evidence": [{"passage": 1, "quote": QUOTE}]}),
+            "tool_calls": [tool_call("search_index", query="another document")],
+        },
+    )
+    assert response.json()["answer"]["status"] == "answered"
+
+    declined, _ = post_question({"tool_calls": []})
+    assert declined.json() == {
+        "answer": {"status": "abstained", "answer": None, "citations": []},
+        "tool": None,
+    }
+    read.assert_called_once()
+    search.assert_not_called()
+
+
 def test_unverified_quote_is_never_returned(workflow, post_question):
     _, _, read = workflow
     read.return_value = [CHUNK]

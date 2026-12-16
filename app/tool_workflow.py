@@ -1,10 +1,14 @@
-from typing import Annotated, Literal
+from dataclasses import dataclass
+from typing import Annotated, Literal, NotRequired, TypedDict
 
+from langgraph.graph import END, START, StateGraph
+from langgraph.runtime import Runtime
 from pydantic import BaseModel, ConfigDict, StringConstraints, ValidationError
 from sqlalchemy import Engine
 
 from app.answers import ANSWER_PASSAGE_LIMIT, Answer, answer_from_passages
 from app.document_store import load_document_passages
+from app.ingestion import PdfChunk, TextChunk
 from app.ollama import OllamaEvidenceSelector
 from app.retrieval import retrieve_reranked
 
@@ -74,13 +78,25 @@ TOOLS = [
 ]
 
 
-def answer_with_tool(
-    engine: Engine, model: OllamaEvidenceSelector, question: str
-) -> ToolAnswer:
-    proposal = model.chat_message(
+@dataclass(frozen=True)
+class ToolContext:
+    engine: Engine
+    model: OllamaEvidenceSelector
+
+
+class ToolState(TypedDict):
+    question: str
+    arguments: NotRequired[SearchArguments | ReadArguments]
+    passages: NotRequired[list[TextChunk | PdfChunk]]
+    trace: NotRequired[ToolTrace]
+    result: NotRequired[ToolAnswer]
+
+
+def plan(state: ToolState, runtime: Runtime[ToolContext]) -> dict:
+    proposal = runtime.context.model.chat_message(
         messages=[
             {"role": "system", "content": PLANNING_PROMPT},
-            {"role": "user", "content": question},
+            {"role": "user", "content": state["question"]},
         ],
         tools=TOOLS,
     )
@@ -88,7 +104,7 @@ def answer_with_tool(
     if not isinstance(calls, list) or len(calls) > 1:
         raise InvalidToolPlan
     if not calls:
-        return ToolAnswer(answer=Answer("abstained", None, []))
+        return {"result": ToolAnswer(answer=Answer("abstained", None, []))}
 
     try:
         call = ToolCall.model_validate(calls[0]).function
@@ -100,8 +116,18 @@ def answer_with_tool(
     except ValidationError as error:
         raise InvalidToolPlan from error
 
-    read_only = engine.execution_options(postgresql_readonly=True)
+    return {"arguments": arguments}
+
+
+def route_plan(state: ToolState) -> Literal["execute", "__end__"]:
+    return "execute" if "arguments" in state else END
+
+
+def execute(state: ToolState, runtime: Runtime[ToolContext]) -> dict:
+    arguments = state["arguments"]
+    read_only = runtime.context.engine.execution_options(postgresql_readonly=True)
     if isinstance(arguments, SearchArguments):
+        name = "search_index"
         tool_input = arguments.query
         passages = [
             hit.chunk
@@ -110,12 +136,44 @@ def answer_with_tool(
             )
         ]
     else:
+        name = "read_indexed_document"
         tool_input = arguments.source_id
         passages = load_document_passages(
             read_only, tool_input, limit=ANSWER_PASSAGE_LIMIT
         )
 
-    return ToolAnswer(
-        answer=answer_from_passages(model, question=question, passages=passages),
-        tool=ToolTrace(name=call.name, input=tool_input, passages=len(passages)),
+    return {
+        "passages": passages,
+        "trace": ToolTrace(name=name, input=tool_input, passages=len(passages)),
+    }
+
+
+def verify(state: ToolState, runtime: Runtime[ToolContext]) -> dict:
+    answer = answer_from_passages(
+        runtime.context.model, question=state["question"], passages=state["passages"]
     )
+    return {"result": ToolAnswer(answer=answer, tool=state["trace"])}
+
+
+def build_tool_graph():
+    graph = StateGraph(ToolState, context_schema=ToolContext)
+    graph.add_node("plan", plan)
+    graph.add_node("execute", execute)
+    graph.add_node("verify", verify)
+    graph.add_edge(START, "plan")
+    graph.add_conditional_edges("plan", route_plan)
+    graph.add_edge("execute", "verify")
+    graph.add_edge("verify", END)
+    return graph.compile()
+
+
+tool_graph = build_tool_graph()
+
+
+def answer_with_tool(
+    engine: Engine, model: OllamaEvidenceSelector, question: str
+) -> ToolAnswer:
+    state = tool_graph.invoke(
+        {"question": question}, context=ToolContext(engine, model)
+    )
+    return state["result"]

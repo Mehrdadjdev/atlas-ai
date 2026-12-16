@@ -440,6 +440,15 @@ Phase 5 is complete. Users can ask questions, inspect citations, index and brows
 | Live Chromium at `/tools` | Ran both built-in questions, opened the cited lines, and confirmed the tool panel displayed no call for the unrelated filesystem request. |
 | [GitHub Actions for the workflow commit](https://github.com/Mehrdadjdev/atlas-ai/actions/runs/49866542710) | The backend job passed. The frontend job stopped at Chromium installation, before reaching the browser tests. |
 
+The [next CI run](https://github.com/Mehrdadjdev/atlas-ai/actions/runs/49867360987) passed both jobs.
+
+### 2026-12-16 · LangGraph document workflow
+
+- LangGraph 1.3.4 now coordinates `POST /tools/answer`. Each request gets fresh state and a runtime context containing the database engine and Ollama client. Planning either ends with an abstention or routes to a single read-only execution followed by citation verification. Invalid proposals fail before database access.
+- The graph has no loops or retries. The evidence step receives up to four passages and uses the existing exact-quote checks. A regression test verifies that another tool proposal during evidence selection cannot run and that a subsequent decline has no previous tool trace.
+- `ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error` passed 133 tests. `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `git diff --check` passed.
+- `npm --prefix frontend test` built the frontend and passed 14 Playwright tests. Live Chromium with local Ollama and PostgreSQL verified highlighted excerpts on lines 3 and 5 for ATLAS402, line 5 for an exact read of `demo/worker-recovery.md`, and no call or citations for a filesystem request.
+
 ### Next step
 
-Model the same bounded workflow in LangGraph. Carry over the two tool permissions and verify that the call limit and citation checks still hold.
+Add a small evaluation set for tool selection, covering search, exact reads, and requests that should trigger no call.
