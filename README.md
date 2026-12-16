@@ -17,7 +17,11 @@ The Ask screen saves new questions, answers, and citation passages in PostgreSQL
 
 In Documents, select an indexed source to reopen its saved passages and expand them to see their original page or line ranges. You can also index a PDF, Markdown, or plain-text file from the same screen. Atlas uses the filename as the source ID unless you specify one. [Open Documents](http://127.0.0.1:5173/documents)
 
-The local Vite server forwards answer and document requests to FastAPI on port 8000. Run the frontend checks with `npx --prefix frontend playwright install chromium` and `npm --prefix frontend test`. The tests build the app and open a separate preview server.
+In [Document tools](http://127.0.0.1:5173/tools), try the ATLAS402 question to search the index or the question that names `demo/worker-recovery.md` to read that specific source. The tool panel shows which action ran, its input, and the number of passages returned.
+
+Ollama proposes an action. FastAPI checks the proposed name and arguments against two permitted tools, `search_index` and `read_indexed_document`, and runs at most one call per question. Both read from the shared document index in a read-only PostgreSQL transaction and return up to four passages. An exact source ID refers to a record in that index. The model can also decline to use a tool. Atlas verifies the answer's excerpts against the passages before displaying citations.
+
+The local Vite server forwards answer, document, and tool requests to FastAPI on port 8000. Run the frontend checks with `npx --prefix frontend playwright install chromium` and `npm --prefix frontend test`. The tests build the app and open a separate preview server.
 
 ## Try the ingestion preview
 

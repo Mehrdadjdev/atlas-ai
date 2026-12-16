@@ -6,6 +6,7 @@ from app.embeddings import EmbeddingInputTooLong, EmbeddingModelUnavailable
 from app.ingestion_api import router as ingestion_router
 from app.reranker import RerankerUnavailable
 from app.search_api import router as search_router
+from app.tool_api import router as tool_router
 
 app = FastAPI(
     title="Atlas AI",
@@ -15,6 +16,7 @@ app = FastAPI(
 app.include_router(ingestion_router)
 app.include_router(search_router)
 app.include_router(answer_router)
+app.include_router(tool_router)
 
 
 @app.exception_handler(EmbeddingInputTooLong)

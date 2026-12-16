@@ -77,6 +77,19 @@ class OllamaEvidenceSelector:
             f"Passage {number}: {json.dumps(passage, ensure_ascii=False)}"
             for number, passage in enumerate(passages, start=1)
         )
+        message = self.chat_message(
+            format=EvidenceDraft.model_json_schema(),
+            messages=[
+                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "user", "content": "\n\n".join(inputs)},
+            ],
+        )
+        try:
+            return EvidenceDraft.model_validate_json(message["content"])
+        except (KeyError, TypeError, ValueError) as error:
+            raise OllamaResponseError from error
+
+    def chat_message(self, **payload: object) -> dict:
         try:
             response = self.client.post(
                 "api/chat",
@@ -84,15 +97,8 @@ class OllamaEvidenceSelector:
                     "model": self.model,
                     "stream": False,
                     "think": False,
-                    "format": EvidenceDraft.model_json_schema(),
                     "options": GENERATION_OPTIONS,
-                    "messages": [
-                        {"role": "system", "content": SYSTEM_PROMPT},
-                        {
-                            "role": "user",
-                            "content": "\n\n".join(inputs),
-                        },
-                    ],
+                    **payload,
                 },
             )
             response.raise_for_status()
@@ -111,8 +117,11 @@ class OllamaEvidenceSelector:
             result = response.json()
             if result["done"] is not True or result.get("done_reason") == "length":
                 raise OllamaResponseError
-            return EvidenceDraft.model_validate_json(result["message"]["content"])
-        except (KeyError, TypeError, ValueError) as error:
+            message = result["message"]
+            if not isinstance(message, dict):
+                raise OllamaResponseError
+            return message
+        except (AttributeError, KeyError, TypeError, ValueError) as error:
             raise OllamaResponseError from error
 
 

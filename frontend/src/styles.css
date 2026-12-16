@@ -460,6 +460,43 @@ p {
   border-bottom: 0;
 }
 
+.tool-access {
+  display: grid;
+  gap: 0.8rem;
+  margin: 0;
+  padding: 1rem 1.25rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+.tool-access dt {
+  font-weight: 650;
+}
+
+.tool-access dd, .tool-note {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.tool-note {
+  padding: 0 1.25rem 1rem;
+  font-size: 0.8125rem;
+}
+
+.tool-trace {
+  padding: 0.9rem 1.25rem;
+  border-top: 1px solid var(--line);
+  background: var(--soft);
+  border-radius: 0 0 var(--radius) var(--radius);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.tool-trace strong ~ p {
+  margin-top: 0.25rem;
+  color: var(--muted);
+}
+
 .history-item {
   display: grid;
   gap: 0.3rem;
@@ -1003,6 +1040,24 @@ p {
 @media (pointer: coarse) {
   .shortcut {
     visibility: hidden;
+  }
+}
+
+@media (max-width: 32rem) {
+  .masthead-inner {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding-block: 0.75rem 0.55rem;
+  }
+
+  .workspace-nav {
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    margin-left: 0;
+  }
+
+  .workspace-nav a {
+    padding-inline: 0.62rem;
   }
 }
 

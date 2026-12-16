@@ -422,6 +422,23 @@ The refreshed Swagger demo returned both worker recovery citations on lines 3 an
 
 Phase 5 is complete. Users can ask questions, inspect citations, index and browse documents, reopen saved answers, and review benchmark reports.
 
+## 2026-12-16 · Phase 6 in progress
+
+### Read-only document tool workflow
+
+- The [Document tools screen](http://127.0.0.1:5173/tools) calls `POST /tools/answer` and shows the tool that ran, its input, the number of passages returned, and clickable citations.
+- Ollama proposes at most one action. `search_index` runs the existing hybrid search and reranker. `read_indexed_document` takes an exact source ID and loads up to the first four stored passages in document order. A source ID is a database key. The permitted actions read only the shared document index, and PostgreSQL enforces a read-only transaction for each tool query.
+- FastAPI validates the tool name and its arguments before opening a database connection. Missing tool calls or results produce an abstention. For returned passages, the existing excerpt selection and quote validation assign citations from stored page numbers and line ranges. The evidence step has no tools.
+- This first workflow uses native Ollama tool proposals and a fixed Python sequence. It adds no framework dependency.
+
+| Check | Result |
+| --- | --- |
+| `ATLAS_TEST_POSTGRES=1 uv run --no-sync --offline --cache-dir /tmp/atlas-ai-uv-verification pytest -q -W error` | 132 tests passed, including bad tool proposals, unverified quotes, the four-passage limit, and read-only PostgreSQL transactions. |
+| `.venv/bin/ruff check app evaluation tests migrations` and `.venv/bin/ruff format --check app evaluation tests migrations` | Lint and formatting passed. |
+| `npm --prefix frontend test` | Production build and all 14 Playwright tests passed, including the tool activity, source inspection, and narrow-screen abstention. |
+| Live FastAPI against local PostgreSQL and Qwen3 4B through Ollama | Verified ATLAS402 search with lines 3 and 5, an exact read of the Blue Lantern document with line 1, and abstention without a tool call when asked to list local files. |
+| Live Chromium at `/tools` | Ran both built-in questions, opened the cited lines, and confirmed the tool panel displayed no call for the unrelated filesystem request. |
+
 ### Next step
 
-After Phase 6 is approved, scope the first tool-calling workflow and its permissions.
+Model the same bounded workflow in LangGraph. Carry over the two tool permissions and verify that the call limit and citation checks still hold.

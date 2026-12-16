@@ -161,12 +161,13 @@ def list_document_ids(engine: Engine, *, after: str | None, limit: int) -> list[
 
 
 def load_document_passages(
-    engine: Engine, source_id: str
+    engine: Engine, source_id: str, *, limit: int | None = None
 ) -> list[TextChunk | PdfChunk]:
     statement = (
         _select_passages()
         .where(document_chunks.c.source_id == source_id)
         .order_by(document_chunks.c.position)
+        .limit(limit)
     )
     with engine.connect() as connection:
         return [_read_chunk(source_id, row) for row in connection.execute(statement)]

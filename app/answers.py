@@ -50,6 +50,12 @@ def answer_question(
         hit.chunk
         for hit in retrieve_reranked(engine, query=question, limit=ANSWER_PASSAGE_LIMIT)
     ]
+    return answer_from_passages(selector, question=question, passages=passages)
+
+
+def answer_from_passages(
+    selector: EvidenceSelector, *, question: str, passages: list[PdfChunk | TextChunk]
+) -> Answer:
     if not passages:
         return Answer("abstained", None, [])
 

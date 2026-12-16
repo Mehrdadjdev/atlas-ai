@@ -8,7 +8,7 @@ from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
 
-from app import answer_api, ingestion_api, retrieval
+from app import answer_api, ingestion_api, retrieval, tool_workflow
 from app.answers import Answer, AnswerCitation, EvidenceDraft, EvidenceSelection
 from app.db import DatabaseSettings, create_database_engine, get_database_engine
 from app.document_store import StoredDocument, find_keyword_chunks, save_document
@@ -172,6 +172,72 @@ def test_hybrid_search_fuses_real_database_rankings(migrated_corpus, monkeypatch
     ]
     assert hits[0]["chunk"]["page_number"] == hits[2]["chunk"]["page_number"] == 1
     assert (hits[1]["chunk"]["start_line"], hits[1]["chunk"]["end_line"]) == (7, 8)
+
+
+def test_document_tool_reads_limited_passages_in_read_only_postgres(
+    migrated_corpus, monkeypatch
+):
+    source_id = "guide.pdf"
+    chunks = [PdfChunk(source_id, page, f"On page {page}.") for page in range(1, 7)]
+    save_document(
+        migrated_corpus,
+        StoredDocument(source_id, chunks, MODEL_ID, MODEL_REVISION, [QUERY_VECTOR] * 6),
+    )
+
+    def checked_read(engine, source_id, *, limit):
+        with engine.connect() as connection:
+            assert connection.exec_driver_sql(
+                "SHOW transaction_read_only"
+            ).scalar() == ("on")
+        return real_read(engine, source_id, limit=limit)
+
+    class Model:
+        def chat_message(self, **_payload):
+            return {
+                "tool_calls": [
+                    {
+                        "function": {
+                            "name": "read_indexed_document",
+                            "arguments": {"source_id": source_id},
+                        }
+                    }
+                ]
+            }
+
+        def select_evidence(self, question, passages):
+            assert question == "What does guide.pdf say?"
+            assert passages == [chunk.text for chunk in chunks[:4]]
+            return EvidenceDraft(
+                evidence=[EvidenceSelection(passage=4, quote=passages[3])]
+            )
+
+    real_read = tool_workflow.load_document_passages
+    monkeypatch.setattr(tool_workflow, "load_document_passages", checked_read)
+    monkeypatch.setitem(
+        app.dependency_overrides, get_database_engine, lambda: migrated_corpus
+    )
+    monkeypatch.setitem(app.dependency_overrides, get_evidence_selector, Model)
+
+    with TestClient(app) as client:
+        response = client.post(
+            "/tools/answer", json={"question": "What does guide.pdf say?"}
+        )
+
+    assert response.status_code == 200
+    assert response.json()["tool"] == {
+        "name": "read_indexed_document",
+        "input": source_id,
+        "passages": 4,
+    }
+    assert response.json()["answer"]["citations"][0]["chunk"] == {
+        "source_id": source_id,
+        "page_number": 4,
+        "text": "On page 4.",
+    }
+    with migrated_corpus.connect() as connection:
+        assert (
+            connection.exec_driver_sql("SHOW transaction_read_only").scalar() == "off"
+        )
 
 
 def test_answer_history_persists_snapshots_and_lists_newest_first(
