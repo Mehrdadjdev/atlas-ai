@@ -449,6 +449,23 @@ The [next CI run](https://github.com/Mehrdadjdev/atlas-ai/actions/runs/498673609
 - `ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error` passed 133 tests. `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `git diff --check` passed.
 - `npm --prefix frontend test` built the frontend and passed 14 Playwright tests. Live Chromium with local Ollama and PostgreSQL verified highlighted excerpts on lines 3 and 5 for ATLAS402, line 5 for an exact read of `demo/worker-recovery.md`, and no call or citations for a filesystem request.
 
+### 2026-12-16 · Tool selection baseline
+
+The [v1 planner benchmark](../evaluation/README.md#evaluate-tool-selection) calls the same selection and validation function as LangGraph. It stops before execution. The [report](../evaluation/results/tools-v1.json) records one completed run of 18 synthetic questions with Ollama 0.40.19, Qwen3 4B, temperature 0, seed 42, context 4096 and output limit 768.
+
+| Metric | Correct | Rate |
+| --- | ---: | ---: |
+| Tool selection on requests requiring a call | 10/12 | 83.3% |
+| Correct tool and arguments on those requests | 10/12 | 83.3% |
+| Abstention on out-of-scope requests | 6/6 | 100% |
+| Overall | 16/18 | 88.9% |
+
+Five searches preserved the required terms and five reads copied the exact ID. Both misses were Ollama response errors on snapshot recovery questions about STORE418. One requested search and one named a text source. The comparison question containing both ROUTE418 and STORE418 passed. The error category alone cannot establish the cause.
+
+An initial run stopped on an incomplete response. The runner now counts response errors and timeouts as failed cases. The completed run used `.venv/bin/python -m evaluation.tools > /tmp/atlas-tools-v1.json`. The saved report's dataset hash, case order and aggregate scores were verified.
+
+`ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error` passed 139 tests. `.venv/bin/ruff check .` and `.venv/bin/ruff format --check .` passed.
+
 ### Next step
 
-Add a small evaluation set for tool selection, covering search, exact reads, and requests that should trigger no call.
+Reproduce the two snapshot failures with Ollama completion reasons and token counts to determine whether the output limit contributed.

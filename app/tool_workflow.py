@@ -92,11 +92,13 @@ class ToolState(TypedDict):
     result: NotRequired[ToolAnswer]
 
 
-def plan(state: ToolState, runtime: Runtime[ToolContext]) -> dict:
-    proposal = runtime.context.model.chat_message(
+def select_tool(
+    model: OllamaEvidenceSelector, question: str
+) -> SearchArguments | ReadArguments | None:
+    proposal = model.chat_message(
         messages=[
             {"role": "system", "content": PLANNING_PROMPT},
-            {"role": "user", "content": state["question"]},
+            {"role": "user", "content": question},
         ],
         tools=TOOLS,
     )
@@ -104,11 +106,11 @@ def plan(state: ToolState, runtime: Runtime[ToolContext]) -> dict:
     if not isinstance(calls, list) or len(calls) > 1:
         raise InvalidToolPlan
     if not calls:
-        return {"result": ToolAnswer(answer=Answer("abstained", None, []))}
+        return None
 
     try:
         call = ToolCall.model_validate(calls[0]).function
-        arguments = (
+        return (
             SearchArguments.model_validate(call.arguments)
             if call.name == "search_index"
             else ReadArguments.model_validate(call.arguments)
@@ -116,6 +118,11 @@ def plan(state: ToolState, runtime: Runtime[ToolContext]) -> dict:
     except ValidationError as error:
         raise InvalidToolPlan from error
 
+
+def plan(state: ToolState, runtime: Runtime[ToolContext]) -> dict:
+    arguments = select_tool(runtime.context.model, state["question"])
+    if arguments is None:
+        return {"result": ToolAnswer(answer=Answer("abstained", None, []))}
     return {"arguments": arguments}
 
 

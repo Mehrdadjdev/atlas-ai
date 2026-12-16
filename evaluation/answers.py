@@ -146,7 +146,7 @@ def evaluate_answers(benchmark: Benchmark, *, repeats: int = 1) -> dict:
     return {"summary": summarize_answers(rows), "runs": runs, "cases": rows}
 
 
-def ollama_metadata(settings: OllamaSettings) -> dict:
+def ollama_metadata(settings: OllamaSettings, *, prompt: str = SYSTEM_PROMPT) -> dict:
     with httpx.Client(
         base_url=str(settings.base_url),
         timeout=settings.timeout_seconds,
@@ -163,7 +163,7 @@ def ollama_metadata(settings: OllamaSettings) -> dict:
         "model": model,
         "digest": digest,
         "generation_options": GENERATION_OPTIONS,
-        "system_prompt_sha256": sha256(SYSTEM_PROMPT.encode()).hexdigest(),
+        "system_prompt_sha256": sha256(prompt.encode()).hexdigest(),
     }
 
 

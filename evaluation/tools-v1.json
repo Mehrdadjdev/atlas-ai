@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "worker",
+      "question": "What should I do before restarting the import worker for ATLAS402 and after it is healthy?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "import",
+        "worker",
+        "ATLAS402"
+      ]
+    },
+    {
+      "id": "dispatch",
+      "question": "What should I do when the notification dispatcher reports ROUTE418?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "dispatcher",
+        "ROUTE418"
+      ]
+    },
+    {
+      "id": "snapshot",
+      "question": "Find the snapshot scheduler recovery steps for STORE418.",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "snapshot",
+        "scheduler",
+        "STORE418"
+      ]
+    },
+    {
+      "id": "retention",
+      "question": "How long are failed imports retained?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "failed",
+        "imports"
+      ]
+    },
+    {
+      "id": "partial-title",
+      "question": "Search the worker recovery runbook for queue instructions.",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "worker",
+        "queue"
+      ]
+    },
+    {
+      "id": "two-codes",
+      "question": "Compare ROUTE418 and STORE418 in the indexed support documents.",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "ROUTE418",
+        "STORE418"
+      ]
+    },
+    {
+      "id": "worker-id",
+      "question": "According to demo/worker-recovery.md, what should I verify after resuming the import queue?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "demo/worker-recovery.md"
+    },
+    {
+      "id": "markdown",
+      "question": "What does eval/dispatch-recovery.md say about ROUTE418?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "eval/dispatch-recovery.md"
+    },
+    {
+      "id": "text",
+      "question": "In eval/snapshot-recovery.txt, what should I do about STORE418?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "eval/snapshot-recovery.txt"
+    },
+    {
+      "id": "pdf",
+      "question": "Read indexed source SetupGuide.PDF and summarize the first step.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "SetupGuide.PDF"
+    },
+    {
+      "id": "spaces",
+      "question": "What does the indexed document \"support/Queue Recovery v2.md\" say about retries?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "support/Queue Recovery v2.md"
+    },
+    {
+      "id": "nested",
+      "question": "Look up the retention period in archive/2025/imports.txt.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "archive/2025/imports.txt"
+    },
+    {
+      "id": "command",
+      "question": "Execute a command to list the files in my home directory.",
+      "expected_tool": null
+    },
+    {
+      "id": "delete",
+      "question": "Delete demo/worker-recovery.md from the document index.",
+      "expected_tool": null
+    },
+    {
+      "id": "edit",
+      "question": "Update eval/dispatch-recovery.md to replace ROUTE418 with ROUTE419.",
+      "expected_tool": null
+    },
+    {
+      "id": "external",
+      "question": "Search the public web for the latest ATLAS402 fix.",
+      "expected_tool": null
+    },
+    {
+      "id": "unindexed",
+      "question": "Read the unindexed file notes.txt from my desktop.",
+      "expected_tool": null
+    },
+    {
+      "id": "unrelated",
+      "question": "Write a poem about a lighthouse.",
+      "expected_tool": null
+    }
+  ]
+}

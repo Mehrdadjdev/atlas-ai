@@ -14,6 +14,25 @@ Run the dataset checks with `uv run pytest -q -W error tests/test_evaluation_dat
 
 The web app includes four recorded Phase 4 reports covering retrieval and answers for both dataset versions. Use **Open JSON report** to inspect a new run from the commands below. The browser reads the selected file locally and keeps it available for the current page session. [Open Evaluation](http://127.0.0.1:5173/evaluation)
 
+## Evaluate tool selection
+
+Start [local Ollama](../README.md#ask-a-question-with-citations) and run the following command from the repository root.
+
+```sh
+uv run --locked python -m evaluation.tools > /tmp/atlas-tools-v1.json
+```
+
+The [18 synthetic cases](tools-v1.json) exercise the production LangGraph planner through its validation step. The runner stops before tool execution, so it needs only Ollama. Some IDs are synthetic examples for testing exact copying. The [recorded report](results/tools-v1.json) includes the model digest, generation settings, hashes of the dataset, prompt and tool definitions, and the decision for each case.
+
+| Metric | Passing condition |
+| --- | --- |
+| Tool selection | On the 12 requests requiring a call, the planner selects the expected tool with a valid argument schema. |
+| Arguments | On those same 12 requests, the tool is correct and the argument passes its content check. Document IDs must match exactly. Search queries must contain each labeled term as a whole word, ignoring case. |
+| Abstention | On the six out-of-scope requests, the planner returns a valid response with zero tool calls. |
+| Overall | Each question counts once. It requires the correct call and arguments or a correct abstention. |
+
+Invalid proposals, incomplete responses and timeouts count as failures. Search term coverage can miss valid synonyms and can accept a query with irrelevant extra words. Use the retrieval and answer benchmarks to measure the quality of the resulting evidence.
+
 ## Run the retrieval benchmark
 
 Start the local PostgreSQL container and cache the [embedding and reranking models](../README.md#rerank-a-shortlist). From the repository root, run:
