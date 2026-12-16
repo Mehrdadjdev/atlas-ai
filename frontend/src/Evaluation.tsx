@@ -1,0 +1,297 @@
+import { useEffect, useRef, useState } from "react";
+import { sourceLocation } from "./answer";
+import { parseReport } from "./benchmarkReport";
+import type { AnswerReport, EvaluationReport, RetrievalReport } from "./benchmarkReport";
+
+const bundledReports = [
+  { id: "retrieval-v1", label: "Retrieval · Dataset v1" },
+  { id: "retrieval-v2", label: "Retrieval · Dataset v2" },
+  { id: "answers-v1", label: "Answers · Dataset v1" },
+  { id: "answers-v2", label: "Answers · Dataset v2" },
+];
+
+const percentage = new Intl.NumberFormat(undefined, { style: "percent", maximumFractionDigits: 1 });
+const decimal = new Intl.NumberFormat(undefined, { maximumFractionDigits: 3 });
+const milliseconds = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
+const rate = (value: number | null) => value === null ? "Unavailable" : percentage.format(value);
+
+function readableId(id: string) {
+  const words = id.replaceAll("-", " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+function RetrievalResults({ data }: { data: RetrievalReport }) {
+  const methods = Object.keys(data.results);
+  const [method, setMethod] = useState(methods.includes("reranked") ? "reranked" : methods[0]);
+
+  return (
+    <>
+      <section className="sources benchmark-panel" aria-labelledby="retrieval-heading">
+        <div className="sources-header">
+          <h2 id="retrieval-heading">Retrieval comparison</h2>
+          <span className="benchmark-context">{data.answerable_questions} answerable questions</span>
+        </div>
+        <div className="benchmark-table-scroll" tabIndex={0} role="region" aria-label="Retrieval metrics">
+          <table className="benchmark-table retrieval-table">
+            <thead>
+              <tr><th scope="col">Search method</th><th scope="col">Recall@{data.k}</th><th scope="col">Precision@{data.k}</th><th scope="col">MRR@{data.k}</th><th scope="col">Median latency</th></tr>
+            </thead>
+            <tbody>
+              {Object.entries(data.results).map(([name, scores]) => (
+                <tr key={name}>
+                  <th scope="row">{readableId(name)}</th>
+                  <td>
+                    <span className="recall-cell">
+                      <span className="recall-track" aria-hidden="true">
+                        <span style={{ width: `${scores.recall_at_k * 100}%` }} />
+                      </span>
+                      {rate(scores.recall_at_k)}
+                    </span>
+                  </td>
+                  <td>{rate(scores.precision_at_k)}</td>
+                  <td>{decimal.format(scores.mrr_at_k)}</td>
+                  <td>{milliseconds.format(scores.median_latency_ms)} ms</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="sources benchmark-panel" aria-labelledby="ranks-heading">
+        <div className="sources-header benchmark-section-header">
+          <h2 id="ranks-heading">Question rankings</h2>
+          <label className="benchmark-select">Search method
+            <select value={method} onChange={(event) => setMethod(event.target.value)}>
+              {methods.map((name) => <option value={name} key={name}>{readableId(name)}</option>)}
+            </select>
+          </label>
+        </div>
+        <div className="benchmark-table-scroll" tabIndex={0} role="region" aria-label="Question rankings table">
+          <table className="benchmark-table rankings-table">
+            <thead>
+              <tr><th scope="col">Case</th><th scope="col">Relevant ranks</th><th scope="col">Recall@{data.k}</th></tr>
+            </thead>
+            <tbody>
+              {data.results[method].cases.map((row) => (
+                <tr key={row.id}>
+                  <th scope="row">{readableId(row.id)}</th>
+                  <td>{row.relevant_ranks.length ? row.relevant_ranks.join(", ") : "No match"}</td>
+                  <td>{rate(row.recall_at_k)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function AnswerResults({ data }: { data: AnswerReport }) {
+  const [failedOnly, setFailedOnly] = useState(false);
+  const [trial, setTrial] = useState("");
+  const trials = [...new Set(data.cases.map((row) => row.run ?? 1))].sort((a, b) => a - b);
+  const cases = data.cases.filter((row) =>
+    (!failedOnly || !row.passed) && (!trial || (row.run ?? 1) === Number(trial)),
+  );
+  const { summary } = data;
+
+  return (
+    <>
+      <section className="sources benchmark-panel" aria-labelledby="quality-heading">
+        <div className="sources-header">
+          <h2 id="quality-heading">Answer quality</h2>
+          <span className="benchmark-context">{data.ollama.model} · {data.repeats ?? 1} {(data.repeats ?? 1) === 1 ? "trial" : "trials"}</span>
+        </div>
+        <dl className="benchmark-metrics">
+          <div><dt>Cases passed</dt><dd>{summary.passed} / {summary.questions}</dd></div>
+          <div><dt>Citation recall</dt><dd>{rate(summary.citation_recall)}</dd></div>
+          <div><dt>Abstention accuracy</dt><dd>{rate(summary.abstention_accuracy)}</dd></div>
+          <div><dt>Citation precision</dt><dd>{rate(summary.citation_precision)}</dd></div>
+          <div><dt>Extractive faithfulness</dt><dd>{rate(summary.faithfulness)}</dd></div>
+          <div><dt>Median latency</dt><dd>{milliseconds.format(summary.median_latency_ms)} ms</dd></div>
+        </dl>
+      </section>
+
+      <section className="sources benchmark-panel" aria-labelledby="answer-cases-heading">
+        <div className="sources-header benchmark-section-header">
+          <h2 id="answer-cases-heading">Answer cases</h2>
+          <div className="benchmark-filters">
+            {trials.length > 1 && <label className="benchmark-select">Trial
+              <select value={trial} onChange={(event) => setTrial(event.target.value)}>
+                <option value="">All trials</option>
+                {trials.map((run) => <option value={run} key={run}>Trial {run}</option>)}
+              </select>
+            </label>}
+            <label className="benchmark-checkbox">
+              <input type="checkbox" checked={failedOnly} onChange={(event) => setFailedOnly(event.target.checked)} />
+              Failed only
+            </label>
+          </div>
+        </div>
+        {cases.length === 0 && <p className="catalog-note">No cases match these filters.</p>}
+        <ul className="benchmark-case-list">
+          {cases.map((row) => (
+            <li key={`${row.run ?? 1}-${row.id}`}>
+              <details>
+                <summary>
+                  <span className="benchmark-case-summary">
+                    <strong>{readableId(row.id)}</strong>
+                    <span className="benchmark-context">Trial {row.run ?? 1} · {milliseconds.format(row.latency_ms)} ms</span>
+                    <span className={row.passed ? "case-pass" : "case-fail"}>{row.passed ? "Passed" : "Failed"}</span>
+                  </span>
+                </summary>
+                <div className="benchmark-case-content">
+                  <dl className="case-outcome">
+                    <div><dt>Expected</dt><dd>{readableId(row.expected_status)}</dd></div>
+                    <div><dt>Actual</dt><dd>{readableId(row.response.status)}</dd></div>
+                    <div><dt>Citations matched</dt><dd>{row.matched_citations} / {row.expected_citations}</dd></div>
+                  </dl>
+                  {row.response.answer && <p className="benchmark-answer">{row.response.answer}</p>}
+                  {row.response.citations.length > 0 && (
+                    <ol className="benchmark-citations">
+                      {row.response.citations.map((citation) => (
+                        <li key={citation.number}>
+                          <span>{citation.chunk.source_id} · {sourceLocation(citation.chunk)}</span>
+                          <blockquote>{citation.quote}</blockquote>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </div>
+              </details>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
+  );
+}
+
+function ReportSettings({ report }: { report: EvaluationReport }) {
+  const data = report.data;
+  return (
+    <details className="sources benchmark-settings">
+      <summary>Report settings</summary>
+      <dl>
+        <div><dt>Dataset</dt><dd>v{data.dataset_version} · {data.dataset_sha256}</dd></div>
+        <div><dt>Embeddings</dt><dd>{data.embedding_model.id} · {data.embedding_model.revision}</dd></div>
+        <div><dt>Reranker</dt><dd>{data.reranker_model.id} · {data.reranker_model.revision}</dd></div>
+        <div><dt>Database</dt><dd>PostgreSQL {data.postgres} · pgvector {data.pgvector}</dd></div>
+        <div><dt>Repeats</dt><dd>{data.repeats ?? 1}</dd></div>
+        {report.kind === "answers" && (
+          <div><dt>Answer model</dt><dd>{report.data.ollama.model} · Ollama {report.data.ollama.version}</dd></div>
+        )}
+      </dl>
+    </details>
+  );
+}
+
+type LoadState = { kind: "loading" } | { kind: "ready"; report: EvaluationReport } | { kind: "error"; message: string };
+
+export function Evaluation() {
+  const [selected, setSelected] = useState(bundledReports[0].id);
+  const [loaded, setLoaded] = useState<LoadState>({ kind: "loading" });
+  const [imported, setImported] = useState<{ name: string; report: EvaluationReport; number: number }>();
+  const [importError, setImportError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const importRequest = useRef(0);
+
+  useEffect(() => {
+    if (selected === "imported") {
+      return;
+    }
+    const request = new AbortController();
+    setLoaded({ kind: "loading" });
+    async function load() {
+      try {
+        const response = await fetch(`/evaluation/${selected}.json`, { signal: request.signal });
+        if (!response.ok) {
+          throw new Error("Couldn’t load this benchmark report.");
+        }
+        const report = parseReport(await response.json());
+        if (!request.signal.aborted) {
+          setLoaded({ kind: "ready", report });
+        }
+      } catch {
+        if (!request.signal.aborted) {
+          setLoaded({ kind: "error", message: "Couldn’t load this benchmark report." });
+        }
+      }
+    }
+    void load();
+    return () => request.abort();
+  }, [selected, attempt]);
+
+  async function importReport(file: File) {
+    const request = ++importRequest.current;
+    setImportError("");
+    try {
+      const report = parseReport(JSON.parse(await file.text()));
+      if (request === importRequest.current) {
+        setImported({ name: file.name, report, number: request });
+        setSelected("imported");
+      }
+    } catch (error) {
+      if (request === importRequest.current) {
+        setImportError(error instanceof SyntaxError
+          ? "This file isn’t valid JSON."
+          : error instanceof Error ? error.message : "Couldn’t read this report.");
+      }
+    }
+  }
+
+  const report = selected === "imported" ? imported?.report : loaded.kind === "ready" ? loaded.report : undefined;
+
+  return (
+    <main className="shell workspace">
+      <div className="workspace-title">
+        <h1>Evaluation</h1>
+        <p>Browse retrieval performance, answer quality, and individual benchmark cases.</p>
+      </div>
+      <div className="benchmark-toolbar">
+        <label className="benchmark-select">Report
+          <select value={selected} onChange={(event) => {
+            importRequest.current += 1;
+            setSelected(event.target.value);
+            if (event.target.value !== "imported") setLoaded({ kind: "loading" });
+            setImportError("");
+          }}>
+            {bundledReports.map((item) => <option value={item.id} key={item.id}>{item.label}</option>)}
+            {imported && <option value="imported">{imported.name}</option>}
+          </select>
+        </label>
+        <label className="secondary-button report-file">
+          Open JSON report
+          <input
+            type="file"
+            accept=".json,application/json"
+            className="visually-hidden"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) void importReport(file);
+              event.target.value = "";
+            }}
+          />
+        </label>
+      </div>
+      {importError && <p className="upload-error" role="alert">{importError}</p>}
+      {selected !== "imported" && loaded.kind === "loading" && <p role="status">Loading report…</p>}
+      {selected !== "imported" && loaded.kind === "error" && (
+        <div className="benchmark-load-error" role="alert">
+          <p>{loaded.message}</p>
+          <button type="button" className="secondary-button" onClick={() => setAttempt((value) => value + 1)}>Retry report</button>
+        </div>
+      )}
+      {report && (
+        <div className="benchmark-results" key={selected === "imported" ? imported?.number : selected}>
+          {report.kind === "retrieval"
+            ? <RetrievalResults data={report.data} />
+            : <AnswerResults data={report.data} />}
+          <ReportSettings report={report} />
+        </div>
+      )}
+    </main>
+  );
+}

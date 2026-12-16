@@ -409,6 +409,19 @@ The refreshed Swagger demo returned both worker recovery citations on lines 3 an
 | `ATLAS_TEST_POSTGRES=1 uv run --no-sync pytest -q -W error` | 119 backend tests passed, including the history round trip, ordering, pagination, and preservation of both citation types. Ruff lint and formatting passed. |
 | Live Chromium against PostgreSQL and Ollama | Reopened the ATLAS402 answer and a support-phone abstention from a fresh browser session. Citation [2] still opened line 5, and reopening sent no generation request. |
 
+### 2026-12-16 · Evaluation dashboard
+
+- The Evaluation screen includes the four recorded Phase 4 reports for retrieval and answer quality. It compares search methods, shows per-question retrieval ranks, and lets users filter answer cases by trial and open the captured citations.
+- The dashboard reads report JSON directly. The bundled report digests match the versioned dataset manifests. Users can also open a benchmark report locally in the browser for the current page session.
+
+| Check | Result |
+| --- | --- |
+| `npm --prefix frontend run build` and `npm --prefix frontend test` | Production build and all 12 Playwright tests passed, including report selection, rankings, failed answers, JSON import, and the 360 px layout. |
+| Live Chromium | Opened all four recorded reports and verified the captured citation from a failed answer, plus JSON import in the running app. |
+| `ATLAS_TEST_POSTGRES=1 uv run --no-sync pytest -q -W error` | 119 backend tests passed. Ruff lint and formatting passed. |
+
+Phase 5 is complete. Users can ask questions, inspect citations, index and browse documents, reopen saved answers, and review benchmark reports.
+
 ### Next step
 
-Add an evaluation dashboard so users can inspect benchmark results in the web app.
+After Phase 6 is approved, scope the first tool-calling workflow and its permissions.

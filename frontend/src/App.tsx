@@ -3,6 +3,7 @@ import type { FormEvent, KeyboardEvent } from "react";
 import { sourceLocation } from "./answer";
 import type { Citation } from "./answer";
 import { Documents } from "./Documents";
+import { Evaluation } from "./Evaluation";
 import { ConversationHistory } from "./ConversationHistory";
 import { openHistoryEntry, submitQuestion } from "./history";
 import type { HistoryEntry } from "./history";
@@ -276,11 +277,13 @@ function AskAtlas() {
 }
 
 export function App() {
-  const isDocuments = window.location.pathname.replace(/\/$/, "") === "/documents";
+  const path = window.location.pathname.replace(/\/$/, "");
+  const isDocuments = path === "/documents";
+  const isEvaluation = path === "/evaluation";
 
   useEffect(() => {
-    document.title = isDocuments ? "Documents · Atlas AI" : "Ask Atlas · Atlas AI";
-  }, [isDocuments]);
+    document.title = `${isEvaluation ? "Evaluation" : isDocuments ? "Documents" : "Ask Atlas"} · Atlas AI`;
+  }, [isDocuments, isEvaluation]);
 
   return (
     <>
@@ -289,12 +292,13 @@ export function App() {
           <span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>
           <span className="brand-name">Atlas AI</span>
           <nav className="workspace-nav" aria-label="Workspace">
-            <a href="/" aria-current={isDocuments ? undefined : "page"}>Ask</a>
+            <a href="/" aria-current={isDocuments || isEvaluation ? undefined : "page"}>Ask</a>
             <a href="/documents" aria-current={isDocuments ? "page" : undefined}>Documents</a>
+            <a href="/evaluation" aria-current={isEvaluation ? "page" : undefined}>Evaluation</a>
           </nav>
         </div>
       </header>
-      {isDocuments ? <Documents /> : <AskAtlas />}
+      {isEvaluation ? <Evaluation /> : isDocuments ? <Documents /> : <AskAtlas />}
     </>
   );
 }

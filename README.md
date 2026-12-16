@@ -96,6 +96,8 @@ For a two-citation example, [store](http://127.0.0.1:8000/docs#/ingestion/store_
 
 The [evaluation guide](evaluation/README.md) covers two hand-labeled datasets and commands for measuring retrieval, citation quality, abstention, and latency. [Phase 4 baselines](docs/PROGRESS.md#final-phase-4-baselines)
 
+In Evaluation, switch between the recorded retrieval and answer reports for both datasets. You can compare search methods, inspect the rankings for a case, or filter failed answers by trial and open their captured citations. Use **Open JSON report** to view another report from the benchmark runner in your browser. [Open Evaluation](http://127.0.0.1:5173/evaluation)
+
 ## Plain-text ingestion
 
 Call `extract_plain_text` with a UTF-8 file and a stable document ID. It returns the original text of each line, including blank lines, with its one-based line number. The document ID is the label used for citations and can be independent of the file's location on disk.

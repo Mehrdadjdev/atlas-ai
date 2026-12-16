@@ -39,7 +39,8 @@ button:not(:disabled) {
 }
 
 button:focus-visible, textarea:focus-visible, input:focus-visible,
-a:focus-visible, summary:focus-visible, h2:focus-visible, h3:focus-visible {
+a:focus-visible, summary:focus-visible, select:focus-visible,
+h2:focus-visible, h3:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 3px;
 }
@@ -487,6 +488,295 @@ p {
   margin: 0;
   padding: 0.8rem 1.25rem;
   font-size: 0.875rem;
+}
+
+.benchmark-toolbar, .benchmark-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.benchmark-toolbar {
+  margin-bottom: 1.15rem;
+}
+
+.benchmark-select {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 100%;
+  font-size: 0.8125rem;
+  font-weight: 640;
+}
+
+.benchmark-select select {
+  min-height: 2.5rem;
+  max-width: min(100%, 22rem);
+  padding: 0.4rem 1.65rem 0.4rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.report-file {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.report-file:focus-within, .benchmark-table-scroll:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.report-file:hover {
+  background: var(--primary-soft);
+}
+
+.benchmark-results {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+.benchmark-panel, .benchmark-settings {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.benchmark-panel .sources-header {
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.benchmark-section-header {
+  min-height: 4.5rem;
+}
+
+.benchmark-context {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.benchmark-table-scroll {
+  overflow-x: auto;
+  outline-offset: -3px;
+}
+
+.benchmark-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.retrieval-table {
+  min-width: 39rem;
+}
+
+.rankings-table {
+  min-width: 23rem;
+}
+
+.benchmark-table th, .benchmark-table td {
+  padding: 0.78rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.benchmark-table thead {
+  background: var(--soft);
+}
+
+.benchmark-table thead th {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.benchmark-table tbody th {
+  font-weight: 640;
+}
+
+.benchmark-table tbody tr:last-child > * {
+  border-bottom: none;
+}
+
+.recall-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.recall-track {
+  display: block;
+  width: min(11vw, 8rem);
+  height: 0.45rem;
+  overflow: hidden;
+  border-radius: 0.3rem;
+  background: var(--primary-soft);
+}
+
+.recall-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+}
+
+.benchmark-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 1.25rem;
+  margin: 0;
+  padding: 1.3rem 1.25rem;
+}
+
+.benchmark-metrics dt, .case-outcome dt, .benchmark-settings dt {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.benchmark-metrics dd {
+  margin: 0.35rem 0 0;
+  font-size: 1.3rem;
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
+}
+
+.benchmark-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  font-size: 0.875rem;
+}
+
+.benchmark-checkbox input {
+  accent-color: var(--primary);
+}
+
+.benchmark-case-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.benchmark-case-list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.benchmark-case-list summary, .benchmark-settings summary {
+  padding: 0.85rem 1.25rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.benchmark-case-list summary:hover, .benchmark-settings summary:hover {
+  background: var(--soft);
+}
+
+.benchmark-case-list summary:focus-visible, .benchmark-settings summary:focus-visible {
+  outline-offset: -3px;
+}
+
+.benchmark-case-summary {
+  display: inline-flex;
+  width: calc(100% - 1.3rem);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.8rem;
+  vertical-align: middle;
+}
+
+.benchmark-case-summary strong {
+  flex: 1 1 13rem;
+}
+
+.case-pass, .case-fail {
+  min-width: 3.75rem;
+  padding: 0.2rem 0.45rem;
+  border-radius: 0.3rem;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 660;
+}
+
+.case-pass {
+  background: oklch(0.94 0.045 154);
+  color: oklch(0.37 0.1 153);
+}
+
+.case-fail {
+  background: oklch(0.94 0.04 25);
+  color: oklch(0.43 0.13 25);
+}
+
+.benchmark-case-content {
+  padding: 0.2rem 1.25rem 1.15rem;
+}
+
+.case-outcome {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1.5rem;
+  margin: 0;
+}
+
+.case-outcome dd, .benchmark-settings dd {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.benchmark-answer {
+  max-width: 72ch;
+  margin-top: 0.9rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.benchmark-citations {
+  margin: 0.85rem 0 0;
+  padding-left: 1.25rem;
+  font-size: 0.875rem;
+}
+
+.benchmark-citations li {
+  padding-block: 0.4rem;
+}
+
+.benchmark-citations li span {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.benchmark-citations blockquote {
+  margin: 0.25rem 0 0;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.benchmark-settings summary {
+  font-weight: 660;
+}
+
+.benchmark-settings dl {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.25rem 1.25rem 1.25rem;
+}
+
+.benchmark-load-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  color: oklch(0.43 0.13 25);
 }
 
 .secondary-button {

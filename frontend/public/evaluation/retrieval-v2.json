@@ -1,0 +1,269 @@
+{
+  "dataset_version": 2,
+  "dataset_sha256": "3000e0bb583ada5d63d801b6e89749a9de80bfcaf51ab03d124adc8814a9c493",
+  "documents": [
+    "eval/dispatch-recovery.md",
+    "eval/snapshot-recovery.txt"
+  ],
+  "postgres": "18.7 (Debian 18.7-1.pgdg12+2)",
+  "pgvector": "0.8.7",
+  "embedding_model": {
+    "id": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+  },
+  "reranker_model": {
+    "id": "cross-encoder/ms-marco-MiniLM-L6-v2",
+    "revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a"
+  },
+  "hybrid_candidates_per_method": 40,
+  "rrf_rank_constant": 60,
+  "rerank_candidates": 20,
+  "answerable_questions": 6,
+  "k": 3,
+  "repeats": 3,
+  "results": {
+    "keyword": {
+      "recall_at_k": 0.0,
+      "precision_at_k": 0.0,
+      "mrr_at_k": 0.0,
+      "median_latency_ms": 2.893,
+      "timed_requests": 18,
+      "cases": [
+        {
+          "id": "dispatch-fallback",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "dispatch-recovery",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "delivery-and-snapshot-retention",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "snapshot-verification",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "snapshot-suspension",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "dispatch-heartbeat",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        }
+      ]
+    },
+    "semantic": {
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.38888888888888884,
+      "mrr_at_k": 1.0,
+      "median_latency_ms": 8.991,
+      "timed_requests": 18,
+      "cases": [
+        {
+          "id": "dispatch-fallback",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.3333333333333333,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "dispatch-recovery",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.3333333333333333,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "delivery-and-snapshot-retention",
+          "relevant_ranks": [
+            1,
+            2
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.6666666666666666,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "snapshot-verification",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.3333333333333333,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "snapshot-suspension",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.3333333333333333,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "dispatch-heartbeat",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.3333333333333333,
+          "reciprocal_rank_at_k": 1.0
+        }
+      ]
+    },
+    "hybrid": {
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.38888888888888884,
+      "mrr_at_k": 1.0,
+      "median_latency_ms": 9.831,
+      "timed_requests": 18,
+      "cases": [
+        {
+          "id": "dispatch-fallback",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.3333333333333333,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "dispatch-recovery",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.3333333333333333,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "delivery-and-snapshot-retention",
+          "relevant_ranks": [
+            1,
+            2
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.6666666666666666,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "snapshot-verification",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.3333333333333333,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "snapshot-suspension",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.3333333333333333,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "dispatch-heartbeat",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.3333333333333333,
+          "reciprocal_rank_at_k": 1.0
+        }
+      ]
+    },
+    "reranked": {
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.38888888888888884,
+      "mrr_at_k": 1.0,
+      "median_latency_ms": 22.882,
+      "timed_requests": 18,
+      "cases": [
+        {
+          "id": "dispatch-fallback",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.3333333333333333,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "dispatch-recovery",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.3333333333333333,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "delivery-and-snapshot-retention",
+          "relevant_ranks": [
+            1,
+            2
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.6666666666666666,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "snapshot-verification",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.3333333333333333,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "snapshot-suspension",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.3333333333333333,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "dispatch-heartbeat",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.3333333333333333,
+          "reciprocal_rank_at_k": 1.0
+        }
+      ]
+    }
+  }
+}

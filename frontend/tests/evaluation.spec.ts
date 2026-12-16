@@ -1,0 +1,52 @@
+import { resolve } from "node:path";
+import { expect, test } from "@playwright/test";
+
+test("compares saved retrieval reports and drills into question rankings", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Evaluation" }).click();
+  await expect(page.getByRole("heading", { name: "Evaluation" })).toBeVisible();
+  await expect(page.getByText("9 answerable questions")).toBeVisible();
+  const metrics = page.getByRole("region", { name: "Retrieval metrics" });
+  await expect(metrics.getByRole("row", { name: /^Semantic/ })).toContainText("100%");
+
+  await page.getByRole("combobox", { name: "Report", exact: true }).selectOption("retrieval-v2");
+  await expect(page.getByText("6 answerable questions")).toBeVisible();
+  await page.getByRole("combobox", { name: "Search method", exact: true }).selectOption("keyword");
+  const ranks = page.getByRole("region", { name: "Question rankings table" });
+  await expect(ranks.getByRole("row", { name: /^Dispatch fallback/ })).toContainText("No match");
+});
+
+test("filters answer cases and shows a failed case’s captured citation", async ({ page }) => {
+  await page.goto("/evaluation");
+  await page.getByRole("combobox", { name: "Report", exact: true }).selectOption("answers-v1");
+  await expect(page.getByText("24 / 28")).toBeVisible();
+  await page.getByRole("combobox", { name: "Trial", exact: true }).selectOption("2");
+  await page.getByLabel("Failed only").check();
+  const cases = page.getByRole("region", { name: "Answer cases" });
+  await expect(cases.getByText("Wrong worker error code", { exact: true })).toHaveCount(1);
+  await expect(cases.getByText("Service action", { exact: true })).toHaveCount(0);
+  await cases.getByText("Wrong worker error code", { exact: true }).click();
+  await expect(cases.getByText("demo/worker-recovery.md · Line 3", { exact: true })).toBeVisible();
+  await expect(cases.getByRole("blockquote")).toContainText("ATLAS402");
+
+  await page.getByRole("combobox", { name: "Report", exact: true }).selectOption("answers-v2");
+  await expect(page.getByText("18 / 20")).toBeVisible();
+});
+
+test("opens a local report and keeps it visible when another file is invalid", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto("/evaluation");
+  const file = page.getByLabel("Open JSON report");
+  await file.setInputFiles(resolve("public/evaluation/answers-v2.json"));
+  await expect(page.getByText("18 / 20")).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Report", exact: true })).toHaveValue("imported");
+
+  await file.setInputFiles({
+    name: "other.json",
+    mimeType: "application/json",
+    buffer: Buffer.from('{"wrong": true}'),
+  });
+  await expect(page.getByRole("alert")).toContainText("Choose a JSON report");
+  await expect(page.getByText("18 / 20")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+});
