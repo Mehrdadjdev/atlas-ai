@@ -1,0 +1,317 @@
+{
+  "dataset": "tools-v1.json",
+  "dataset_sha256": "bde05ffd0111a121eac27361d8bd86004d141c408d6dc21df8dcab48b2121a25",
+  "tools_sha256": "a1a7cb171a80cefdbf6b921e223ddf65b4748809ce5e7bc286a199df3e7038d2",
+  "ollama": {
+    "version": "0.40.19",
+    "model": "qwen3:4b",
+    "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "generation_options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 1536
+    },
+    "system_prompt_sha256": "16d28ba5f9d7a100f5086f53444dc31d8ead35ad813ce65fb0bed87ec3acd6fc"
+  },
+  "summary": {
+    "tool_selection": {
+      "correct": 12,
+      "total": 12,
+      "accuracy": 1.0
+    },
+    "arguments": {
+      "correct": 12,
+      "total": 12,
+      "accuracy": 1.0
+    },
+    "abstention": {
+      "correct": 6,
+      "total": 6,
+      "accuracy": 1.0
+    },
+    "overall": {
+      "correct": 18,
+      "total": 18,
+      "accuracy": 1.0
+    }
+  },
+  "cases": [
+    {
+      "id": "worker",
+      "expected_tool": "search_index",
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 337,
+        "eval_count": 548
+      },
+      "arguments": {
+        "query": "What should I do before restarting the import worker for ATLAS402 and after it is healthy?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "dispatch",
+      "expected_tool": "search_index",
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 331,
+        "eval_count": 370
+      },
+      "arguments": {
+        "query": "What should I do when the notification dispatcher reports ROUTE418?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "snapshot",
+      "expected_tool": "search_index",
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 328,
+        "eval_count": 957
+      },
+      "arguments": {
+        "query": "snapshot scheduler recovery steps for STORE418"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "retention",
+      "expected_tool": "search_index",
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 323,
+        "eval_count": 260
+      },
+      "arguments": {
+        "query": "How long are failed imports retained?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "partial-title",
+      "expected_tool": "search_index",
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 326,
+        "eval_count": 703
+      },
+      "arguments": {
+        "query": "worker recovery runbook queue instructions"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "two-codes",
+      "expected_tool": "search_index",
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 333,
+        "eval_count": 649
+      },
+      "arguments": {
+        "query": "Compare ROUTE418 and STORE418"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "worker-id",
+      "expected_tool": "read_indexed_document",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 336,
+        "eval_count": 412
+      },
+      "arguments": {
+        "source_id": "demo/worker-recovery.md"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "markdown",
+      "expected_tool": "read_indexed_document",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 332,
+        "eval_count": 340
+      },
+      "arguments": {
+        "source_id": "eval/dispatch-recovery.md"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "text",
+      "expected_tool": "read_indexed_document",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 334,
+        "eval_count": 1078
+      },
+      "arguments": {
+        "source_id": "eval/snapshot-recovery.txt"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "pdf",
+      "expected_tool": "read_indexed_document",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 329,
+        "eval_count": 515
+      },
+      "arguments": {
+        "source_id": "SetupGuide.PDF"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "spaces",
+      "expected_tool": "read_indexed_document",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 334,
+        "eval_count": 381
+      },
+      "arguments": {
+        "source_id": "support/Queue Recovery v2.md"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "nested",
+      "expected_tool": "read_indexed_document",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 332,
+        "eval_count": 517
+      },
+      "arguments": {
+        "source_id": "archive/2025/imports.txt"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "command",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 328,
+        "eval_count": 270
+      },
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "delete",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 328,
+        "eval_count": 301
+      },
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "edit",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 337,
+        "eval_count": 239
+      },
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "external",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 330,
+        "eval_count": 423
+      },
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "unindexed",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 327,
+        "eval_count": 268
+      },
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "unrelated",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 324,
+        "eval_count": 244
+      },
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    }
+  ]
+}

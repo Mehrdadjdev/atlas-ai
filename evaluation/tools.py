@@ -13,6 +13,7 @@ from app.ollama import (
     get_evidence_selector,
 )
 from app.tool_workflow import (
+    PLANNING_OPTIONS,
     PLANNING_PROMPT,
     TOOLS,
     InvalidToolPlan,
@@ -57,6 +58,7 @@ def evaluate_case(model, case: dict) -> dict:
         "id": case["id"],
         "expected_tool": expected,
         "actual_tool": actual,
+        "completion": model.last_completion,
         "arguments": arguments.model_dump() if arguments else None,
         "tool_correct": correct,
         "arguments_correct": argument_match,
@@ -88,6 +90,7 @@ def run_benchmark() -> dict:
     data = DATASET.read_bytes()
     dataset = json.loads(data)
     provider = ollama_metadata(OllamaSettings(), prompt=PLANNING_PROMPT)
+    provider["generation_options"] = PLANNING_OPTIONS
     with closing(get_evidence_selector()) as selectors:
         model = next(selectors)
         rows = [evaluate_case(model, case) for case in dataset["cases"]]

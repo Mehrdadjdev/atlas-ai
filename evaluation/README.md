@@ -33,6 +33,8 @@ The [18 synthetic cases](tools-v1.json) exercise the production LangGraph planne
 
 Invalid proposals, incomplete responses and timeouts count as failures. Search term coverage can miss valid synonyms and can accept a query with irrelevant extra words. Use the retrieval and answer benchmarks to measure the quality of the resulting evidence.
 
+The [planner budget rerun](results/tools-v1-planner.json) uses the same cases as the original report. Each case now records Ollama’s completion reason, input token count (`prompt_eval_count`) and generated token count (`eval_count`) when available. A `length` finish fails validation even if a partial tool call is present. The planner allows up to 1,536 generated tokens. Evidence selection uses a separate 768-token limit.
+
 ## Run the retrieval benchmark
 
 Start the local PostgreSQL container and cache the [embedding and reranking models](../README.md#rerank-a-shortlist). From the repository root, run:

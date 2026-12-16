@@ -9,9 +9,10 @@ from sqlalchemy import Engine
 from app.answers import ANSWER_PASSAGE_LIMIT, Answer, answer_from_passages
 from app.document_store import load_document_passages
 from app.ingestion import PdfChunk, TextChunk
-from app.ollama import OllamaEvidenceSelector
+from app.ollama import GENERATION_OPTIONS, OllamaEvidenceSelector
 from app.retrieval import retrieve_reranked
 
+PLANNING_OPTIONS = {**GENERATION_OPTIONS, "num_predict": 1536}
 PLANNING_PROMPT = (
     "Choose at most one read-only tool for the user's request about indexed support documents. "
     "Call read_indexed_document when the user explicitly gives the full source ID, including "
@@ -101,6 +102,7 @@ def select_tool(
             {"role": "user", "content": question},
         ],
         tools=TOOLS,
+        options=PLANNING_OPTIONS,
     )
     calls = proposal.get("tool_calls", [])
     if not isinstance(calls, list) or len(calls) > 1:

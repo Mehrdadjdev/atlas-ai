@@ -105,6 +105,8 @@ def test_tools_answer_with_only_returned_passages(workflow, post_question, name)
         "read_indexed_document",
     ]
     assert plan["messages"][-1] == {"role": "user", "content": QUESTION}
+    assert plan["options"] == {**evidence["options"], "num_predict": 1536}
+    assert evidence["options"]["num_predict"] == 768
     assert "format" not in plan
     assert "tools" not in evidence
     assert evidence["format"] == EvidenceDraft.model_json_schema()

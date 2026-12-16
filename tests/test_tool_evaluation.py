@@ -2,9 +2,10 @@ import json
 from collections import Counter
 from unittest.mock import Mock
 
+import httpx
 import pytest
 
-from app.ollama import OllamaResponseError, OllamaTimedOut
+from app.ollama import OllamaEvidenceSelector, OllamaResponseError, OllamaTimedOut
 from evaluation import tools
 from evaluation.tools import DATASET, evaluate_case, summarize
 
@@ -93,6 +94,7 @@ def test_rejected_plan_does_not_count_as_abstention(calls):
 
 def test_runner_keeps_failed_responses_in_the_denominator(monkeypatch):
     model = Mock()
+    model.last_completion = {}
     model.chat_message.side_effect = [
         *[{"tool_calls": []} for _ in range(12)],
         OllamaResponseError(),
@@ -106,6 +108,7 @@ def test_runner_keeps_failed_responses_in_the_denominator(monkeypatch):
     monkeypatch.setattr(tools, "get_evidence_selector", selector)
     monkeypatch.setattr(tools, "ollama_metadata", lambda settings, prompt: {})
     report = tools.run_benchmark()
+    assert report["ollama"]["generation_options"]["num_predict"] == 1536
     assert report["cases"][12]["actual_tool"] == "response_error"
     assert report["cases"][13]["actual_tool"] == "timeout"
     assert report["summary"]["abstention"]["correct"] == 4
@@ -114,3 +117,31 @@ def test_runner_keeps_failed_responses_in_the_denominator(monkeypatch):
         "total": 18,
         "accuracy": 4 / 18,
     }
+
+
+def test_truncated_plan_records_usage_and_cannot_pass_as_a_call():
+    case = next(
+        case
+        for case in json.loads(DATASET.read_bytes())["cases"]
+        if case["id"] == "snapshot"
+    )
+    usage = {"done_reason": "length", "prompt_eval_count": 328, "eval_count": 768}
+    message = {"tool_calls": [proposal("search_index", query=case["question"])]}
+    responses = iter(
+        [
+            httpx.Response(200, json={"done": True, **usage, "message": message}),
+            httpx.Response(500),
+        ]
+    )
+    with httpx.Client(
+        transport=httpx.MockTransport(lambda request: next(responses)),
+        base_url="http://test",
+    ) as client:
+        model = OllamaEvidenceSelector(client, "test-model")
+        truncated = evaluate_case(model, case)
+        failed = evaluate_case(model, case)
+
+    assert truncated["actual_tool"] == "response_error"
+    assert truncated["completion"] == usage
+    assert not truncated["passed"]
+    assert failed["completion"] == {}

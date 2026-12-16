@@ -70,6 +70,7 @@ class OllamaEvidenceSelector:
     def __init__(self, client: httpx.Client, model: str):
         self.client = client
         self.model = model
+        self.last_completion: dict = {}
 
     def select_evidence(self, question: str, passages: list[str]) -> EvidenceDraft:
         inputs = [f"Question: {json.dumps(question, ensure_ascii=False)}"]
@@ -90,6 +91,7 @@ class OllamaEvidenceSelector:
             raise OllamaResponseError from error
 
     def chat_message(self, **payload: object) -> dict:
+        self.last_completion = {}
         try:
             response = self.client.post(
                 "api/chat",
@@ -115,6 +117,10 @@ class OllamaEvidenceSelector:
 
         try:
             result = response.json()
+            self.last_completion = {
+                key: result.get(key)
+                for key in ("done_reason", "prompt_eval_count", "eval_count")
+            }
             if result["done"] is not True or result.get("done_reason") == "length":
                 raise OllamaResponseError
             message = result["message"]

@@ -466,6 +466,26 @@ An initial run stopped on an incomplete response. The runner now counts response
 
 `ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error` passed 139 tests. `.venv/bin/ruff check .` and `.venv/bin/ruff format --check .` passed.
 
+### 2026-12-16 · STORE418 planner output budget
+
+Replaying the two failed cases with the original settings showed that Ollama reached the generation limit before returning a tool call. Adding a Qwen `/no_think` instruction to the system prompt also hit the cap on both cases. The shipped fix raises only the planner's `num_predict` to 1,536, leaving room above the longest observed response. The evidence selector uses 768. Truncated calls still fail validation.
+
+| Case | Prompt tokens | Original replay | Rerun | Validated action |
+| --- | ---: | --- | --- | --- |
+| snapshot | 328 | length at 768 | stop at 957 | Search for snapshot scheduler recovery steps for STORE418 |
+| text | 334 | length at 768 | stop at 1,078 | Read `eval/snapshot-recovery.txt` |
+
+Compared the [baseline](../evaluation/results/tools-v1.json) with the [rerun](../evaluation/results/tools-v1-planner.json) from `.venv/bin/python -m evaluation.tools > /tmp/atlas-tools-v1-planner.json`. Dataset, prompt, tool definitions and model hashes matched. Ollama 0.40.19 ran Qwen3 4B with temperature 0, seed 42 and context 4,096. All 18 responses stopped normally. The other 16 decisions and arguments matched the baseline.
+
+| Metric | Baseline | Rerun |
+| --- | ---: | ---: |
+| Tool selection | 10/12 | 12/12 |
+| Correct tool and arguments | 10/12 | 12/12 |
+| Abstention | 6/6 | 6/6 |
+| Overall | 16/18 | 18/18 |
+
+`ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error` passed 140 tests. `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `git diff --check` passed.
+
 ### Next step
 
-Reproduce the two snapshot failures with Ollama completion reasons and token counts to determine whether the output limit contributed.
+Validate the planner on fresh questions and track latency alongside generated tokens. Longer completions can take more time.
