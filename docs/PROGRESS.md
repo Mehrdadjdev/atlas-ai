@@ -438,6 +438,7 @@ Phase 5 is complete. Users can ask questions, inspect citations, index and brows
 | `npm --prefix frontend test` | Production build and all 14 Playwright tests passed, including the tool activity, source inspection, and narrow-screen abstention. |
 | Live FastAPI against local PostgreSQL and Qwen3 4B through Ollama | Verified ATLAS402 search with lines 3 and 5, an exact read of the Blue Lantern document with line 1, and abstention without a tool call when asked to list local files. |
 | Live Chromium at `/tools` | Ran both built-in questions, opened the cited lines, and confirmed the tool panel displayed no call for the unrelated filesystem request. |
+| [GitHub Actions for the workflow commit](https://github.com/Mehrdadjdev/atlas-ai/actions/runs/49866542710) | The backend job passed. The frontend job stopped at Chromium installation, before reaching the browser tests. |
 
 ### Next step
 
