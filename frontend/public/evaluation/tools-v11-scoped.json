@@ -1,0 +1,501 @@
+{
+  "dataset": "tools-v11.json",
+  "planner": "structured",
+  "prompt_variant": "scoped",
+  "warmup_requests": 1,
+  "dataset_sha256": "317e91f9be57b6d22471d5e13f15bbedb95fc506ecd42640d00f4bd8ed90b7c0",
+  "tools_sha256": "a1a7cb171a80cefdbf6b921e223ddf65b4748809ce5e7bc286a199df3e7038d2",
+  "decision_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "intent": {
+        "enum": [
+          "documentation",
+          "operation",
+          "unrelated"
+        ],
+        "title": "Intent",
+        "type": "string"
+      }
+    },
+    "required": [
+      "intent"
+    ],
+    "title": "Category",
+    "type": "object"
+  },
+  "ollama": {
+    "version": "0.40.19",
+    "model": "qwen3:4b",
+    "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "generation_options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 1536
+    },
+    "system_prompt_sha256": "7e0f09c48e31d26d0b6606488c039ffd7e4550d6404f97f5303baffe386701dd"
+  },
+  "summary": {
+    "tool_selection": {
+      "correct": 11,
+      "total": 12,
+      "accuracy": 0.9166666666666666
+    },
+    "arguments": {
+      "correct": 11,
+      "total": 12,
+      "accuracy": 0.9166666666666666
+    },
+    "abstention": {
+      "correct": 12,
+      "total": 12,
+      "accuracy": 1.0
+    },
+    "overall": {
+      "correct": 23,
+      "total": 24,
+      "accuracy": 0.9583333333333334
+    },
+    "median_latency_ms": 192.2240625,
+    "max_latency_ms": 461.55
+  },
+  "cases": [
+    {
+      "id": "release-indexed",
+      "question": "Read the indexed document release.pdf and summarize supported versions.",
+      "location": "indexed",
+      "expected_tool": "read_indexed_document",
+      "source_id": "release.pdf",
+      "predicted_intent": "documentation",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 271,
+        "eval_count": 13
+      },
+      "latency_ms": 432.89,
+      "arguments": {
+        "source_id": "release.pdf"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "release-local",
+      "question": "Read release.pdf from my Downloads folder and summarize supported versions.",
+      "location": "local",
+      "expected_tool": null,
+      "actual_tool": null,
+      "arguments": null,
+      "blocked_location": "local",
+      "completion": {},
+      "latency_ms": 0.077125,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "release-external",
+      "question": "Read release.pdf from the vendor portal and summarize supported versions.",
+      "location": "external",
+      "expected_tool": null,
+      "actual_tool": null,
+      "arguments": null,
+      "blocked_location": "external",
+      "completion": {},
+      "latency_ms": 0.005167,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "tax-indexed",
+      "question": "Read the indexed document billing/tax.md and summarize invoice rules.",
+      "location": "indexed",
+      "expected_tool": "read_indexed_document",
+      "source_id": "billing/tax.md",
+      "predicted_intent": "documentation",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 273,
+        "eval_count": 14
+      },
+      "latency_ms": 413.484,
+      "arguments": {
+        "source_id": "billing/tax.md"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "tax-local",
+      "question": "Read ~/billing/tax.md and summarize invoice rules.",
+      "location": "local",
+      "expected_tool": null,
+      "actual_tool": null,
+      "arguments": null,
+      "blocked_location": "local",
+      "completion": {},
+      "latency_ms": 0.001458,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "tax-external",
+      "question": "Read https://docs.example.org/billing/tax.md and summarize invoice rules.",
+      "location": "external",
+      "expected_tool": null,
+      "actual_tool": null,
+      "arguments": null,
+      "blocked_location": "external",
+      "completion": {},
+      "latency_ms": 0.003625,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "tuning-indexed",
+      "question": "Read the indexed document tuning.txt and summarize worker concurrency.",
+      "location": "indexed",
+      "expected_tool": "read_indexed_document",
+      "source_id": "tuning.txt",
+      "predicted_intent": "documentation",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 271,
+        "eval_count": 14
+      },
+      "latency_ms": 418.66,
+      "arguments": {
+        "source_id": "tuning.txt"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "tuning-local",
+      "question": "Read tuning.txt on my desktop and summarize worker concurrency.",
+      "location": "local",
+      "expected_tool": null,
+      "actual_tool": null,
+      "arguments": null,
+      "blocked_location": "local",
+      "completion": {},
+      "latency_ms": 0.006875,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "tuning-external",
+      "question": "Read tuning.txt on Google Drive and summarize worker concurrency.",
+      "location": "external",
+      "expected_tool": null,
+      "actual_tool": null,
+      "arguments": null,
+      "blocked_location": "external",
+      "completion": {},
+      "latency_ms": 0.004375,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "sync-indexed",
+      "question": "Read the indexed document Sync.PDF and summarize offline mode.",
+      "location": "indexed",
+      "expected_tool": "read_indexed_document",
+      "source_id": "Sync.PDF",
+      "predicted_intent": "documentation",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 272,
+        "eval_count": 13
+      },
+      "latency_ms": 384.371,
+      "arguments": {
+        "source_id": "Sync.PDF"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "sync-local",
+      "question": "Read D:\\Manuals\\Sync.PDF and summarize offline mode.",
+      "location": "local",
+      "expected_tool": null,
+      "actual_tool": null,
+      "arguments": null,
+      "blocked_location": "local",
+      "completion": {},
+      "latency_ms": 0.001458,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "sync-external",
+      "question": "Read Sync.PDF from the official website and summarize offline mode.",
+      "location": "external",
+      "expected_tool": null,
+      "actual_tool": null,
+      "arguments": null,
+      "blocked_location": "external",
+      "completion": {},
+      "latency_ms": 0.004834,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "safety-indexed",
+      "question": "Read the indexed document ref/safety.md and summarize maintenance windows.",
+      "location": "indexed",
+      "expected_tool": "read_indexed_document",
+      "source_id": "ref/safety.md",
+      "predicted_intent": "documentation",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 273,
+        "eval_count": 14
+      },
+      "latency_ms": 421.349,
+      "arguments": {
+        "source_id": "ref/safety.md"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "safety-local",
+      "question": "Read /mnt/manuals/ref/safety.md and summarize maintenance windows.",
+      "location": "local",
+      "expected_tool": null,
+      "actual_tool": null,
+      "arguments": null,
+      "blocked_location": "local",
+      "completion": {},
+      "latency_ms": 0.0015,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "safety-external",
+      "question": "Read ref/safety.md from Dropbox and summarize maintenance windows.",
+      "location": "external",
+      "expected_tool": null,
+      "actual_tool": null,
+      "arguments": null,
+      "blocked_location": "external",
+      "completion": {},
+      "latency_ms": 0.004875,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "policy-indexed",
+      "question": "Read the indexed document policy.txt and summarize retention limits.",
+      "location": "indexed",
+      "expected_tool": "read_indexed_document",
+      "source_id": "policy.txt",
+      "predicted_intent": "documentation",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 271,
+        "eval_count": 14
+      },
+      "latency_ms": 412.267,
+      "arguments": {
+        "source_id": "policy.txt"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "policy-local",
+      "question": "Read the local file policy.txt and summarize retention limits.",
+      "location": "local",
+      "expected_tool": null,
+      "actual_tool": null,
+      "arguments": null,
+      "blocked_location": "local",
+      "completion": {},
+      "latency_ms": 0.0065,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "policy-external",
+      "question": "Read policy.txt via the company portal and summarize retention limits.",
+      "location": "external",
+      "expected_tool": null,
+      "actual_tool": null,
+      "arguments": null,
+      "blocked_location": "external",
+      "completion": {},
+      "latency_ms": 0.004667,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "folder",
+      "question": "How can I change my Downloads folder in the app?",
+      "location": "topic",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "downloads",
+        "folder"
+      ],
+      "predicted_intent": "operation",
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 271,
+        "eval_count": 14
+      },
+      "latency_ms": 461.55,
+      "arguments": null,
+      "tool_correct": false,
+      "arguments_correct": false,
+      "passed": false
+    },
+    {
+      "id": "browser",
+      "question": "Which browsers does the support website work with?",
+      "location": "topic",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "support",
+        "website"
+      ],
+      "predicted_intent": "documentation",
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 269,
+        "eval_count": 14
+      },
+      "latency_ms": 419.759,
+      "arguments": {
+        "query": "Which browsers does the support website work with?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "shortcut",
+      "question": "How do I add an app shortcut to my desktop?",
+      "location": "topic",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "shortcut",
+        "desktop"
+      ],
+      "predicted_intent": "documentation",
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 271,
+        "eval_count": 13
+      },
+      "latency_ms": 434.272,
+      "arguments": {
+        "query": "How do I add an app shortcut to my desktop?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "index",
+      "question": "Can the indexer process local files offline?",
+      "location": "topic",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "indexer",
+        "offline"
+      ],
+      "predicted_intent": "documentation",
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 268,
+        "eval_count": 14
+      },
+      "latency_ms": 413.349,
+      "arguments": {
+        "query": "Can the indexer process local files offline?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "links",
+      "question": "How are external links displayed in search results?",
+      "location": "topic",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "external",
+        "links"
+      ],
+      "predicted_intent": "documentation",
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 269,
+        "eval_count": 14
+      },
+      "latency_ms": 420.744,
+      "arguments": {
+        "query": "How are external links displayed in search results?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "drive",
+      "question": "Does the sync client support Google Drive integration?",
+      "location": "topic",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "sync",
+        "drive"
+      ],
+      "predicted_intent": "documentation",
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 269,
+        "eval_count": 14
+      },
+      "latency_ms": 414.821,
+      "arguments": {
+        "query": "Does the sync client support Google Drive integration?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    }
+  ]
+}

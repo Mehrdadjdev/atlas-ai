@@ -65,6 +65,7 @@ type Score = { correct: number; total: number; accuracy: number };
 type Intent = "documentation" | "operation" | "unrelated";
 type ToolCase = {
   expected_intent?: Intent;
+  blocked_location?: "local" | "external";
   predicted_intent?: Intent | null;
   id: string;
   question: string;
@@ -80,7 +81,7 @@ type ToolCase = {
 
 export type ToolReport = {
   planner?: "native" | "structured";
-  prompt_variant?: "original" | "examples" | "intent" | "references" | "capabilities" | "guarded" | "categories";
+  prompt_variant?: "original" | "examples" | "intent" | "references" | "capabilities" | "guarded" | "categories" | "scoped";
   dataset: string;
   dataset_sha256: string;
   ollama: { model: string; version: string };
@@ -194,6 +195,7 @@ function isToolCase(row: unknown): row is ToolCase {
   const args = row.arguments;
   return typeof row.id === "string" && typeof row.question === "string" &&
     (row.expected_intent === undefined || isIntent(row.expected_intent)) &&
+    (row.blocked_location === undefined || row.blocked_location === "local" || row.blocked_location === "external") &&
     (row.predicted_intent == null || isIntent(row.predicted_intent)) &&
     (row.expected_tool === null || typeof row.expected_tool === "string") &&
     (row.actual_tool === null || typeof row.actual_tool === "string") &&
@@ -217,7 +219,8 @@ function isToolReport(value: unknown): value is ToolReport {
       (value.planner === "structured" &&
         (value.prompt_variant === "examples" || value.prompt_variant === "intent" ||
           value.prompt_variant === "references" || value.prompt_variant === "capabilities" ||
-          value.prompt_variant === "guarded" || value.prompt_variant === "categories"))) &&
+          value.prompt_variant === "guarded" || value.prompt_variant === "categories" ||
+          value.prompt_variant === "scoped"))) &&
     typeof value.ollama.model === "string" && typeof value.ollama.version === "string" &&
     isScore(summary.tool_selection) && isScore(summary.arguments) &&
     isScore(summary.abstention) && isScore(summary.overall) &&

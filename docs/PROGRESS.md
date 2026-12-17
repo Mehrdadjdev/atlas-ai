@@ -637,6 +637,21 @@ On v10 the raw classifier got 11/12 documentation labels, 8/8 operations and 4/4
 
 `ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error --tb=short` passed 264 tests. `npm --prefix frontend test` built the app and passed 19 tests. `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `git diff --check` passed.
 
+### Phase 6 — Indexed document location checks
+
+Added the evaluation-only `--scoped` variant. It declines recognized requests for local or external copies before sending the case to Ollama. Tests verify that no model call occurs, previous completion metadata cannot leak into a skipped case, and the check preserves every expected lookup in the saved datasets. The dashboard identifies the location that caused a decline.
+
+[Reproduction commands](../evaluation/README.md#indexed-local-and-external-sources) used Ollama 0.40.19 with qwen3:4b, seed 42, temperature 0, context 4096 and output budget 1536. Each run excluded one warm-up and timed one decision per case. No proposed tools executed.
+
+| v11 planner | Indexed reads | Topic searches | Local declines | External declines | Overall |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Three intents | 6/6 | 5/6 | 0/6 | 0/6 | 11/24 |
+| Indexed sources | 6/6 | 5/6 | 6/6 | 6/6 | 23/24 |
+
+Both versions misclassified a valid question about changing the Downloads folder. The source check passed that question to the model. Median latency across all cases fell from 455 ms to 192 ms because half of them skipped inference. Across the 12 valid requests it was 433 ms versus 419 ms. Replaying v5 improved from 17/18 to 18/18 by declining the Downloads file request. The application planner is unchanged. Pattern matching alone cannot enforce access permissions.
+
+`ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error --tb=short` passed 291 tests. `npm --prefix frontend test` built the frontend and passed 20 tests. `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `git diff --check` passed.
+
 ### Next step
 
-Test the difference between indexed sources and requests for local or external files. Include identical filenames across contexts and verify that unsupported locations never produce a read proposal.
+Test mixed requests and documentation questions that quote a URL or path. Measure false declines alongside unsupported source proposals before considering application integration.

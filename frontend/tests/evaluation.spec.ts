@@ -188,3 +188,20 @@ test("shows intent errors separately from tool decisions", async ({ page }) => {
   await expect(failure.getByText("Expected intent").locator("..")).toContainText("documentation");
   await expect(failure.getByText("Model intent").locator("..")).toContainText("operation");
 });
+
+test("shows declined source locations and skipped model calls", async ({ page }) => {
+  await page.goto("/evaluation");
+  const reports = page.getByRole("combobox", { name: "Report", exact: true });
+  const panel = page.getByRole("region", { name: "Tool planner" });
+  await reports.selectOption("tools-v11-categories");
+  await expect(panel).toContainText("Abstention (0/12)");
+  await reports.selectOption("tools-v11-scoped");
+  await expect(panel).toContainText("Abstention (12/12)");
+  await expect(panel.getByText("Skipped model calls").locator("..")).toContainText("12 / 24");
+  for (const [source, reason] of [["my Downloads folder", "Local file"], ["the vendor portal", "External source"]]) {
+    const row = page.locator("details").filter({ hasText: `release.pdf from ${source}` });
+    await row.locator("summary").click();
+    await expect(row.getByText("Declined before model call").locator("..")).toContainText(reason);
+    await expect(row.getByText("Model intent")).toHaveCount(0);
+  }
+});

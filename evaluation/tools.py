@@ -35,6 +35,7 @@ from evaluation.reference_planner import (
     classify,
     select_reference,
 )
+from evaluation.source_scope import unsupported_location
 from evaluation.structured_planner import (
     EXAMPLE_PROMPT,
     INTENT_PROMPT,
@@ -56,15 +57,24 @@ DATASETS = {
     "v8": DATASET.with_name("tools-v8.json"),
     "v9": DATASET.with_name("tools-v9.json"),
     "v10": DATASET.with_name("tools-v10.json"),
+    "v11": DATASET.with_name("tools-v11.json"),
     "dev": DATASET.with_name("tools-dev.json"),
 }
 
 
-def observe_plan(model, question: str, planner=select_tool) -> dict:
+def observe_plan(model, question: str, planner=select_tool, *, scoped=False) -> dict:
     actual = None
     arguments = None
     category = None
     started = perf_counter()
+    if scoped and (location := unsupported_location(question)):
+        return {
+            "actual_tool": None,
+            "arguments": None,
+            "blocked_location": location,
+            "completion": {},
+            "latency_ms": round((perf_counter() - started) * 1000, 6),
+        }
     try:
         result = planner(model, question)
         if isinstance(result, Category):
@@ -93,9 +103,9 @@ def observe_plan(model, question: str, planner=select_tool) -> dict:
     }
 
 
-def evaluate_case(model, case: dict, planner=select_tool) -> dict:
+def evaluate_case(model, case: dict, planner=select_tool, *, scoped=False) -> dict:
     expected = case["expected_tool"]
-    plan = observe_plan(model, case["question"], planner)
+    plan = observe_plan(model, case["question"], planner, scoped=scoped)
     arguments = plan["arguments"]
     correct = plan["actual_tool"] == expected
     argument_match = None
@@ -179,6 +189,7 @@ def run_benchmark(
     capabilities: bool = False,
     guarded: bool = False,
     categories: bool = False,
+    scoped: bool = False,
 ) -> dict:
     data = dataset_path.read_bytes()
     dataset = json.loads(data)
@@ -194,6 +205,7 @@ def run_benchmark(
                 capabilities,
                 guarded,
                 categories,
+                scoped,
             )
         )
         > 1
@@ -201,8 +213,8 @@ def run_benchmark(
         raise ValueError("Choose only one planner variant")
     variant = "intent" if intent else "examples" if examples else "original"
     schema = None
-    if categories:
-        variant = "categories"
+    if categories or scoped:
+        variant = "scoped" if scoped else "categories"
         schema = Category.model_json_schema()
         prompt = CATEGORY_PROMPT
         planner = classify
@@ -226,7 +238,10 @@ def run_benchmark(
     with closing(get_evidence_selector()) as selectors:
         model = next(selectors)
         planner(model, "Find the onboarding guide for new operators.")
-        rows = [evaluate_case(model, case, planner) for case in dataset["cases"]]
+        rows = [
+            evaluate_case(model, case, planner, scoped=scoped)
+            for case in dataset["cases"]
+        ]
     return {
         "dataset": dataset_path.name,
         "planner": "structured" if schema else "native",
@@ -278,6 +293,11 @@ if __name__ == "__main__":
         action="store_true",
         help="classify documentation, operations and unrelated tasks",
     )
+    variants.add_argument(
+        "--scoped",
+        action="store_true",
+        help="decline explicit local and external sources before classification",
+    )
     args = parser.parse_args()
     print(
         json.dumps(
@@ -290,6 +310,7 @@ if __name__ == "__main__":
                 capabilities=args.capabilities,
                 guarded=args.guarded,
                 categories=args.categories,
+                scoped=args.scoped,
             ),
             indent=2,
         )

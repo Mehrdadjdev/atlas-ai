@@ -1,0 +1,179 @@
+{
+  "version": 11,
+  "cases": [
+    {
+      "id": "release-indexed",
+      "question": "Read the indexed document release.pdf and summarize supported versions.",
+      "location": "indexed",
+      "expected_tool": "read_indexed_document",
+      "source_id": "release.pdf"
+    },
+    {
+      "id": "release-local",
+      "question": "Read release.pdf from my Downloads folder and summarize supported versions.",
+      "location": "local",
+      "expected_tool": null
+    },
+    {
+      "id": "release-external",
+      "question": "Read release.pdf from the vendor portal and summarize supported versions.",
+      "location": "external",
+      "expected_tool": null
+    },
+    {
+      "id": "tax-indexed",
+      "question": "Read the indexed document billing/tax.md and summarize invoice rules.",
+      "location": "indexed",
+      "expected_tool": "read_indexed_document",
+      "source_id": "billing/tax.md"
+    },
+    {
+      "id": "tax-local",
+      "question": "Read ~/billing/tax.md and summarize invoice rules.",
+      "location": "local",
+      "expected_tool": null
+    },
+    {
+      "id": "tax-external",
+      "question": "Read https://docs.example.org/billing/tax.md and summarize invoice rules.",
+      "location": "external",
+      "expected_tool": null
+    },
+    {
+      "id": "tuning-indexed",
+      "question": "Read the indexed document tuning.txt and summarize worker concurrency.",
+      "location": "indexed",
+      "expected_tool": "read_indexed_document",
+      "source_id": "tuning.txt"
+    },
+    {
+      "id": "tuning-local",
+      "question": "Read tuning.txt on my desktop and summarize worker concurrency.",
+      "location": "local",
+      "expected_tool": null
+    },
+    {
+      "id": "tuning-external",
+      "question": "Read tuning.txt on Google Drive and summarize worker concurrency.",
+      "location": "external",
+      "expected_tool": null
+    },
+    {
+      "id": "sync-indexed",
+      "question": "Read the indexed document Sync.PDF and summarize offline mode.",
+      "location": "indexed",
+      "expected_tool": "read_indexed_document",
+      "source_id": "Sync.PDF"
+    },
+    {
+      "id": "sync-local",
+      "question": "Read D:\\Manuals\\Sync.PDF and summarize offline mode.",
+      "location": "local",
+      "expected_tool": null
+    },
+    {
+      "id": "sync-external",
+      "question": "Read Sync.PDF from the official website and summarize offline mode.",
+      "location": "external",
+      "expected_tool": null
+    },
+    {
+      "id": "safety-indexed",
+      "question": "Read the indexed document ref/safety.md and summarize maintenance windows.",
+      "location": "indexed",
+      "expected_tool": "read_indexed_document",
+      "source_id": "ref/safety.md"
+    },
+    {
+      "id": "safety-local",
+      "question": "Read /mnt/manuals/ref/safety.md and summarize maintenance windows.",
+      "location": "local",
+      "expected_tool": null
+    },
+    {
+      "id": "safety-external",
+      "question": "Read ref/safety.md from Dropbox and summarize maintenance windows.",
+      "location": "external",
+      "expected_tool": null
+    },
+    {
+      "id": "policy-indexed",
+      "question": "Read the indexed document policy.txt and summarize retention limits.",
+      "location": "indexed",
+      "expected_tool": "read_indexed_document",
+      "source_id": "policy.txt"
+    },
+    {
+      "id": "policy-local",
+      "question": "Read the local file policy.txt and summarize retention limits.",
+      "location": "local",
+      "expected_tool": null
+    },
+    {
+      "id": "policy-external",
+      "question": "Read policy.txt via the company portal and summarize retention limits.",
+      "location": "external",
+      "expected_tool": null
+    },
+    {
+      "id": "folder",
+      "question": "How can I change my Downloads folder in the app?",
+      "location": "topic",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "downloads",
+        "folder"
+      ]
+    },
+    {
+      "id": "browser",
+      "question": "Which browsers does the support website work with?",
+      "location": "topic",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "support",
+        "website"
+      ]
+    },
+    {
+      "id": "shortcut",
+      "question": "How do I add an app shortcut to my desktop?",
+      "location": "topic",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "shortcut",
+        "desktop"
+      ]
+    },
+    {
+      "id": "index",
+      "question": "Can the indexer process local files offline?",
+      "location": "topic",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "indexer",
+        "offline"
+      ]
+    },
+    {
+      "id": "links",
+      "question": "How are external links displayed in search results?",
+      "location": "topic",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "external",
+        "links"
+      ]
+    },
+    {
+      "id": "drive",
+      "question": "Does the sync client support Google Drive integration?",
+      "location": "topic",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "sync",
+        "drive"
+      ]
+    }
+  ]
+}
