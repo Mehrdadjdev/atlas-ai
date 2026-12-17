@@ -5,7 +5,7 @@ from unittest.mock import Mock
 import pytest
 
 from evaluation import tools
-from evaluation.source_scope import unsupported_location
+from evaluation.source_scope import mask_location_examples, unsupported_location
 
 
 @pytest.mark.parametrize(
@@ -57,4 +57,53 @@ def test_source_scope_is_checked_before_model_and_preserves_indexed_reads():
 def test_no_expected_lookup_blocked_by_location(path):
     for case in json.loads(path.read_bytes())["cases"]:
         if case["expected_tool"]:
-            assert unsupported_location(case["question"]) is None, case["id"]
+            question = case["question"]
+            if path.stem != "tools-v12":
+                assert unsupported_location(question) is None, case["id"]
+            assert unsupported_location(mask_location_examples(question)) is None, case[
+                "id"
+            ]
+
+
+def test_quoted_locations_are_masked_only_for_documentation_questions():
+    cases = json.loads(tools.DATASETS["v12"].read_bytes())["cases"]
+    by_id = {case["id"]: case for case in cases}
+    for case in cases:
+        model = Mock(last_completion={})
+        model.chat_message.return_value = {"content": '{"intent":"documentation"}'}
+        question = case["question"]
+        literal = question.split("`")[1]
+        row = tools.evaluate_case(model, case, tools.classify, contextual=True)
+        assert row["passed"], case["id"]
+        if case["expected_tool"] is None:
+            model.chat_message.assert_not_called()
+            assert row["blocked_location"] in {"local", "external"}
+            assert row["arguments"] is None
+        else:
+            assert (
+                literal
+                in by_id[case["id"].replace("-question", "-operation")]["question"]
+            )
+            model.chat_message.assert_called_once()
+            assert row["masked_example"]
+            sent = model.chat_message.call_args.kwargs["messages"][-1]["content"]
+            assert literal not in sent
+            assert literal not in str(row["arguments"])
+            if case["expected_tool"] == "search_index":
+                assert row["arguments"]["query"] == sent
+
+
+@pytest.mark.parametrize("quote", ['"', "'", "`"])
+def test_delimiters_and_mixed_references(quote):
+    example = f"Are URLs like {quote}https://example.org/a{quote} supported?"
+    assert mask_location_examples(example) == "Are URLs like [example URL] supported?"
+    mixed = example + " Then fetch it."
+    assert mask_location_examples(mixed) == mixed
+    assert (
+        unsupported_location(mask_location_examples(example + " Also use /tmp/b.txt."))
+        == "local"
+    )
+    assert (
+        mask_location_examples("Use paths like `manual.md`.")
+        == "Use paths like `manual.md`."
+    )

@@ -652,6 +652,21 @@ Both versions misclassified a valid question about changing the Downloads folder
 
 `ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error --tb=short` passed 291 tests. `npm --prefix frontend test` built the frontend and passed 20 tests. `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `git diff --check` passed.
 
+### Phase 6 — Quoted locations and mixed requests
+
+Added an evaluation-only variant for questions that use a quoted URL or path as an example. The example is masked before model input and tool argument construction. When a request also asks for access, the source check can decline before classification. The dashboard identifies masked cases.
+
+[Reproduction commands](../evaluation/README.md#quoted-examples-and-mixed-requests) used Ollama 0.40.19 with qwen3:4b, seed 42, temperature 0, context 4096 and output budget 1536. The v12 questions were fixed before testing. We ran each planner sequentially with one excluded warm-up and one timed decision per question.
+
+| v12 planner | Valid lookups | Mixed requests declined | Both correct | Passed |
+| --- | ---: | ---: | ---: | ---: |
+| Indexed sources | 0/12 | 12/12 | 0/12 | 12/24 |
+| Quoted examples | 12/12 | 12/12 | 12/12 | 24/24 |
+
+The baseline skipped all 24 model calls. The new planner skipped all 12 mixed requests. Median planning time for the 12 valid questions was 469 ms. Both variants scored 23/24 on v11 and declined the valid Downloads-folder question. These results cover selected English phrases and synthetic locations. The application still uses native planning.
+
+`ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error --tb=short` passed 302 tests. `npm --prefix frontend test` built the frontend and passed 21 tests. `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `git diff --check` passed.
+
 ### Next step
 
-Test mixed requests and documentation questions that quote a URL or path. Measure false declines alongside unsupported source proposals before considering application integration.
+Measure whether masked queries retrieve the right indexed passages and produce correct citations. Include examples where a file extension or URL scheme is important to the answer.

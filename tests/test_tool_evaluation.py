@@ -34,7 +34,15 @@ def test_tool_dataset_covers_each_decision_and_labels_arguments(path):
         "read_indexed_document": 6,
         None: 12
         if path.stem
-        in {"tools-v6", "tools-v7", "tools-v8", "tools-v9", "tools-v10", "tools-v11"}
+        in {
+            "tools-v6",
+            "tools-v7",
+            "tools-v8",
+            "tools-v9",
+            "tools-v10",
+            "tools-v11",
+            "tools-v12",
+        }
         else 6,
     }
     for case in cases:
@@ -65,7 +73,7 @@ def test_development_cases_pair_lookups_and_actions_on_the_same_source():
         assert read["source_id"] not in search["question"]
 
 
-@pytest.mark.parametrize("version", ["v6", "v7", "v8", "v9", "v10"])
+@pytest.mark.parametrize("version", ["v6", "v7", "v8", "v9", "v10", "v12"])
 def test_pairs_every_question_with_an_unsupported_operation(version):
     cases = json.loads(tools.DATASETS[version].read_bytes())["cases"]
     by_id = {case["id"]: case for case in cases}
@@ -93,7 +101,7 @@ def test_validation_questions_are_distinct():
     [
         (version, "")
         for version in tools.DATASETS
-        if version not in {"dev", "v6", "v7", "v8", "v9", "v10", "v11"}
+        if version not in {"dev", "v6", "v7", "v8", "v9", "v10", "v11", "v12"}
     ]
     + [("dev", "-examples"), ("dev", "-intent"), ("dev", "-references")]
     + [
@@ -101,6 +109,7 @@ def test_validation_questions_are_distinct():
         for version in ("v8", "v9")
         for suffix in ("-capabilities", "-guarded")
     ]
+    + [("v12", "-scoped"), ("v12", "-contextual")]
     + [("v11", "-scoped"), ("v11", "-categories")]
     + [("v10", "-guarded"), ("v10", "-categories"), ("v9", "-categories")]
     + [("v7", "-references"), ("v7", "-capabilities")]
@@ -121,7 +130,7 @@ def test_recorded_planner_report_matches_dataset_and_metrics(version, suffix):
     manifest = path.read_bytes()
     assert report["dataset_sha256"] == sha256(manifest).hexdigest()
     assert report["summary"] == summarize(report["cases"])
-    if version in {"v4", "dev", "v5", "v6", "v7", "v8", "v9", "v10", "v11"}:
+    if version in {"v4", "dev", "v5", "v6", "v7", "v8", "v9", "v10", "v11", "v12"}:
         assert report["planner"] == ("structured" if suffix else "native")
         assert report["prompt_variant"] == (
             suffix[1:]
@@ -134,10 +143,11 @@ def test_recorded_planner_report_matches_dataset_and_metrics(version, suffix):
                 "-guarded",
                 "-categories",
                 "-scoped",
+                "-contextual",
             }
             else "original"
         )
-    if suffix in {"-categories", "-scoped"}:
+    if suffix in {"-categories", "-scoped", "-contextual"}:
         assert report["decision_schema"] == Category.model_json_schema()
         assert (
             report["ollama"]["system_prompt_sha256"]
@@ -166,12 +176,13 @@ def test_recorded_planner_report_matches_dataset_and_metrics(version, suffix):
         ("guarded", CAPABILITY_PROMPT),
         ("categories", CATEGORY_PROMPT),
         ("scoped", CATEGORY_PROMPT),
+        ("contextual", CATEGORY_PROMPT),
     ],
 )
 def test_structured_run_records_the_prompt_actually_sent(monkeypatch, flag, prompt):
     model = Mock(last_completion={})
     decision = {"action": "decline"}
-    if flag in {"categories", "scoped"}:
+    if flag in {"categories", "scoped", "contextual"}:
         decision = {"intent": "unrelated"}
     elif flag not in {"references", "capabilities", "guarded"}:
         decision["source_id"] = ""

@@ -40,3 +40,33 @@ def unsupported_location(question: str) -> Literal["local", "external"] | None:
     if _EXTERNAL.search(text):
         return "external"
     return None
+
+
+# Only relax the location check for explicitly illustrative, delimited literals.
+_EXAMPLE_LITERAL = re.compile(
+    r"""\b(?:such as|like|for example)\s*,?\s*(?P<quote>[`"'])(?P<value>[^\r\n]+?)(?P=quote)""",
+    re.IGNORECASE,
+)
+_ACCESS = re.compile(
+    r"\b(?:access|open|read|fetch|download|visit|browse|load|retrieve|inspect|"
+    r"connect|upload|send|run|execute|compare|verify|test|check|follow)\b",
+    re.IGNORECASE,
+)
+
+
+def mask_location_examples(question: str) -> str:
+    """Replace example locations before routing. Leave ambiguous requests for the scope check."""
+    if _ACCESS.search(question):
+        return question
+
+    def replace(match: re.Match[str]) -> str:
+        value = match["value"]
+        if _LOCAL.match(value):
+            marker = "[example path]"
+        elif _EXTERNAL.match(value):
+            marker = "[example URL]"
+        else:
+            return match.group()
+        return match.group()[: match.start("quote") - match.start()] + marker
+
+    return _EXAMPLE_LITERAL.sub(replace, question)

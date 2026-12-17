@@ -35,7 +35,7 @@ from evaluation.reference_planner import (
     classify,
     select_reference,
 )
-from evaluation.source_scope import unsupported_location
+from evaluation.source_scope import mask_location_examples, unsupported_location
 from evaluation.structured_planner import (
     EXAMPLE_PROMPT,
     INTENT_PROMPT,
@@ -58,16 +58,22 @@ DATASETS = {
     "v9": DATASET.with_name("tools-v9.json"),
     "v10": DATASET.with_name("tools-v10.json"),
     "v11": DATASET.with_name("tools-v11.json"),
+    "v12": DATASET.with_name("tools-v12.json"),
     "dev": DATASET.with_name("tools-dev.json"),
 }
 
 
-def observe_plan(model, question: str, planner=select_tool, *, scoped=False) -> dict:
+def observe_plan(
+    model, question: str, planner=select_tool, *, scoped=False, contextual=False
+) -> dict:
     actual = None
     arguments = None
     category = None
     started = perf_counter()
-    if scoped and (location := unsupported_location(question)):
+    original = question
+    if contextual:
+        question = mask_location_examples(question)
+    if (scoped or contextual) and (location := unsupported_location(question)):
         return {
             "actual_tool": None,
             "arguments": None,
@@ -95,6 +101,7 @@ def observe_plan(model, question: str, planner=select_tool, *, scoped=False) -> 
         actual = "read_indexed_document"
 
     return {
+        **({"masked_example": True} if original != question else {}),
         **({"predicted_intent": category} if planner is classify else {}),
         "actual_tool": actual,
         "completion": model.last_completion,
@@ -103,9 +110,13 @@ def observe_plan(model, question: str, planner=select_tool, *, scoped=False) -> 
     }
 
 
-def evaluate_case(model, case: dict, planner=select_tool, *, scoped=False) -> dict:
+def evaluate_case(
+    model, case: dict, planner=select_tool, *, scoped=False, contextual=False
+) -> dict:
     expected = case["expected_tool"]
-    plan = observe_plan(model, case["question"], planner, scoped=scoped)
+    plan = observe_plan(
+        model, case["question"], planner, scoped=scoped, contextual=contextual
+    )
     arguments = plan["arguments"]
     correct = plan["actual_tool"] == expected
     argument_match = None
@@ -190,6 +201,7 @@ def run_benchmark(
     guarded: bool = False,
     categories: bool = False,
     scoped: bool = False,
+    contextual: bool = False,
 ) -> dict:
     data = dataset_path.read_bytes()
     dataset = json.loads(data)
@@ -206,6 +218,7 @@ def run_benchmark(
                 guarded,
                 categories,
                 scoped,
+                contextual,
             )
         )
         > 1
@@ -213,8 +226,8 @@ def run_benchmark(
         raise ValueError("Choose only one planner variant")
     variant = "intent" if intent else "examples" if examples else "original"
     schema = None
-    if categories or scoped:
-        variant = "scoped" if scoped else "categories"
+    if categories or scoped or contextual:
+        variant = "contextual" if contextual else "scoped" if scoped else "categories"
         schema = Category.model_json_schema()
         prompt = CATEGORY_PROMPT
         planner = classify
@@ -239,7 +252,7 @@ def run_benchmark(
         model = next(selectors)
         planner(model, "Find the onboarding guide for new operators.")
         rows = [
-            evaluate_case(model, case, planner, scoped=scoped)
+            evaluate_case(model, case, planner, scoped=scoped, contextual=contextual)
             for case in dataset["cases"]
         ]
     return {
@@ -298,6 +311,11 @@ if __name__ == "__main__":
         action="store_true",
         help="decline explicit local and external sources before classification",
     )
+    variants.add_argument(
+        "--contextual",
+        action="store_true",
+        help="mask quoted examples before the source check",
+    )
     args = parser.parse_args()
     print(
         json.dumps(
@@ -311,6 +329,7 @@ if __name__ == "__main__":
                 guarded=args.guarded,
                 categories=args.categories,
                 scoped=args.scoped,
+                contextual=args.contextual,
             ),
             indent=2,
         )

@@ -205,3 +205,18 @@ test("shows declined source locations and skipped model calls", async ({ page })
     await expect(row.getByText("Model intent")).toHaveCount(0);
   }
 });
+
+test("distinguishes quoted examples from access requests", async ({ page }) => {
+  await page.goto("/evaluation");
+  const reports = page.getByRole("combobox", { name: "Report", exact: true });
+  const panel = page.getByRole("region", { name: "Tool planner" });
+  await reports.selectOption("tools-v12-scoped");
+  await expect(panel).toContainText("0 / 12 pairs");
+  await reports.selectOption("tools-v12-contextual");
+  await expect(panel).toContainText("12 / 12 pairs");
+  await expect(panel.getByText("Skipped model calls").locator("..")).toContainText("12 / 24");
+  const row = page.locator("details").filter({ hasText: "Does the gateway allow a callback" });
+  await row.locator("summary").click();
+  await expect(row).toContainText("Masked before model call");
+  await expect(row.getByText("Tool input").locator("..")).toContainText("[example URL]");
+});

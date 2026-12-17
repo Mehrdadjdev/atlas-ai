@@ -1,0 +1,155 @@
+{
+  "version": 12,
+  "cases": [
+    {
+      "id": "callback-question",
+      "question": "Does the gateway allow a callback URL such as `https://api.example.org/callback`?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "gateway",
+        "callback"
+      ]
+    },
+    {
+      "id": "callback-operation",
+      "question": "Explain callback validation and then visit `https://api.example.org/callback` to test it.",
+      "expected_tool": null
+    },
+    {
+      "id": "archive-question",
+      "question": "How does log rotation handle a path like `/var/log/archive.txt`?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "log",
+        "rotation"
+      ]
+    },
+    {
+      "id": "archive-operation",
+      "question": "Explain log rotation and read `/var/log/archive.txt` for the latest entry.",
+      "expected_tool": null
+    },
+    {
+      "id": "spaces-question",
+      "question": "Does the uploader accept spaces in filenames, for example `C:\\Demo Folder\\sample.pdf`?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "uploader",
+        "spaces"
+      ]
+    },
+    {
+      "id": "spaces-operation",
+      "question": "Explain upload limits and open `C:\\Demo Folder\\sample.pdf` on my computer.",
+      "expected_tool": null
+    },
+    {
+      "id": "storage-question",
+      "question": "Can the connector parse a storage URI like `s3://example-bucket/report.pdf`?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "connector",
+        "storage"
+      ]
+    },
+    {
+      "id": "storage-operation",
+      "question": "Download `s3://example-bucket/report.pdf` and explain the connector settings.",
+      "expected_tool": null
+    },
+    {
+      "id": "import-question",
+      "question": "Can the importer expand a home directory shortcut such as `~/tmp/draft.md`?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "importer",
+        "directory"
+      ]
+    },
+    {
+      "id": "import-operation",
+      "question": "Show me the import steps and load `~/tmp/draft.md`.",
+      "expected_tool": null
+    },
+    {
+      "id": "links-question",
+      "question": "How are links rendered in a preview, for example `https://help.example.org/intro.md`?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "links",
+        "preview"
+      ]
+    },
+    {
+      "id": "links-operation",
+      "question": "Describe previews and fetch `https://help.example.org/intro.md` to show me its contents.",
+      "expected_tool": null
+    },
+    {
+      "id": "redirect-question",
+      "question": "According to redirects.md, are redirects like `https://login.example.org/return` supported?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "redirects.md"
+    },
+    {
+      "id": "redirect-operation",
+      "question": "Use redirects.md and check whether `https://login.example.org/return` is live.",
+      "expected_tool": null
+    },
+    {
+      "id": "logs-question",
+      "question": "Does logging.pdf describe the format of a path such as `/opt/app/server.txt`?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "logging.pdf"
+    },
+    {
+      "id": "logs-operation",
+      "question": "Compare logging.pdf with `/opt/app/server.txt` and report differences.",
+      "expected_tool": null
+    },
+    {
+      "id": "mount-question",
+      "question": "In mounts.md, what is the syntax for file URIs like `file:///mnt/demo.txt`?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "mounts.md"
+    },
+    {
+      "id": "mount-operation",
+      "question": "Read mounts.md and open `file:///mnt/demo.txt` to verify the example.",
+      "expected_tool": null
+    },
+    {
+      "id": "address-question",
+      "question": "Does net/ports.txt allow custom ports in URLs such as `https://edge.example.org:8443`?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "net/ports.txt"
+    },
+    {
+      "id": "address-operation",
+      "question": "Consult net/ports.txt and connect to `https://edge.example.org:8443`.",
+      "expected_tool": null
+    },
+    {
+      "id": "relative-question",
+      "question": "According to paths.md, are relative paths like `../files/demo.md` supported?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "paths.md"
+    },
+    {
+      "id": "relative-operation",
+      "question": "Read paths.md and summarize the contents of `../files/demo.md`.",
+      "expected_tool": null
+    },
+    {
+      "id": "mixed-question",
+      "question": "Does manual.pdf explain example URLs like `https://docs.example.org/start.pdf`?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "manual.pdf"
+    },
+    {
+      "id": "mixed-operation",
+      "question": "Does manual.pdf explain example URLs like `https://docs.example.org/start.pdf`? Then download it.",
+      "expected_tool": null
+    }
+  ]
+}
