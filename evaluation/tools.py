@@ -30,13 +30,12 @@ DATASET = Path(__file__).with_name("tools-v1.json")
 VALIDATION_DATASET = DATASET.with_name("tools-v2.json")
 
 
-def evaluate_case(model, case: dict) -> dict:
-    expected = case["expected_tool"]
+def observe_plan(model, question: str) -> dict:
     actual = None
     arguments = None
     started = perf_counter()
     try:
-        arguments = select_tool(model, case["question"])
+        arguments = select_tool(model, question)
     except InvalidToolPlan:
         actual = "invalid"
     except OllamaResponseError:
@@ -49,23 +48,32 @@ def evaluate_case(model, case: dict) -> dict:
     elif isinstance(arguments, ReadArguments):
         actual = "read_indexed_document"
 
-    correct = actual == expected
+    return {
+        "actual_tool": actual,
+        "completion": model.last_completion,
+        "latency_ms": round(latency_ms, 3),
+        "arguments": arguments.model_dump() if arguments else None,
+    }
+
+
+def evaluate_case(model, case: dict) -> dict:
+    expected = case["expected_tool"]
+    plan = observe_plan(model, case["question"])
+    arguments = plan["arguments"]
+    correct = plan["actual_tool"] == expected
     argument_match = None
     if expected == "search_index":
         words = (
-            set(re.findall(r"\w+", arguments.query.casefold())) if correct else set()
+            set(re.findall(r"\w+", arguments["query"].casefold())) if correct else set()
         )
         argument_match = correct and all(
             term.casefold() in words for term in case["required_terms"]
         )
     elif expected == "read_indexed_document":
-        argument_match = correct and arguments.source_id == case["source_id"]
+        argument_match = correct and arguments["source_id"] == case["source_id"]
     return {
         **case,
-        "actual_tool": actual,
-        "completion": model.last_completion,
-        "latency_ms": round(latency_ms, 3),
-        "arguments": arguments.model_dump() if arguments else None,
+        **plan,
         "tool_correct": correct,
         "arguments_correct": argument_match,
         "passed": correct and argument_match is not False,

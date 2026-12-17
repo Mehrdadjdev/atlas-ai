@@ -511,6 +511,14 @@ The [local server](../README.md#connect-a-local-mcp-client) exposes the two inde
 - A live SDK client launched `.venv/bin/python -m app.mcp_server` and discovered both tools. Search for ATLAS402 and direct lookup of `demo/worker-recovery.md` each returned four passages including line 3.
 - `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `git diff --check` passed.
 
+### 2026-12-17 · Shared error code experiment
+
+Ran `HF_HUB_OFFLINE=1 .venv/bin/python -m evaluation.query_impact` on six answerable v3 questions against the same disposable PostgreSQL corpus, using the existing MiniLM retrieval and reranking models and Qwen3 4B planner. The first attempt stopped on a truncated response. The completed [paired report](../evaluation/results/query-impact-v3.json) counts missing plans as misses.
+
+The full question ranked the correct passage first on 6/6 cases. Five searches ran and ranked the correct passage first, including the shortened MAIL731 query. The archive exporter case reached 1,536 tokens without a call. Recall@4 and MRR@4 were 1.000 for the original question and 0.833 for the planner path. The observed loss occurred during planning. This small synthetic corpus cannot establish that omitting service names is generally safe.
+
+`ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error` passed 159 tests. Ruff lint and formatting passed. Live Chromium verified the failed-case filter and slowest-first ordering in the dashboard.
+
 ### Next step
 
-Evaluate whether omitted component names affect retrieval when two components share the same error code.
+Measure whether a more constrained planner can avoid generation failures and reduce latency without losing correct refusals.

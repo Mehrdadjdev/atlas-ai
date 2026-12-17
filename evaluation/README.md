@@ -44,6 +44,16 @@ Run the two commands sequentially on the same machine. Each run excludes one ide
 
 The timed reports include the questions and expected arguments for inspection in the browser. [Timed v1 report](../frontend/public/evaluation/tools-v1.json) · [Timed v2 report](../frontend/public/evaluation/tools-v2.json)
 
+## Check the retrieval impact of search rewrites
+
+The [messaging dataset](v3.json) assigns MAIL731 to six different services. Each has a distinct recovery instruction. Run the following command with the local models, Ollama and PostgreSQL ready.
+
+```sh
+HF_HUB_OFFLINE=1 uv run --locked --extra embeddings python -m evaluation.query_impact
+```
+
+For each answerable question the runner compares the original wording with the planner's search query using the same disposable database and reranker. The unsupported spam filter question is excluded from ranking. A missing search plan receives zero retrieval credit. Inspect `actual_tool` and `completion` to distinguish a planning failure from a retrieval miss. [Recorded paired rankings](results/query-impact-v3.json)
+
 ## Run the retrieval benchmark
 
 Start the local PostgreSQL container and cache the [embedding and reranking models](../README.md#rerank-a-shortlist). From the repository root, run:

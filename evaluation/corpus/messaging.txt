@@ -1,0 +1,11 @@
+When the mail relay reports MAIL731, switch to the standby route.
+
+When the attachment scanner reports MAIL731, refresh the signature cache.
+
+When the delivery tracker reports MAIL731, reconcile the event cursor.
+
+When the address validator reports MAIL731, reload the directory snapshot.
+
+When the inbox indexer reports MAIL731, rebuild the pending segment.
+
+When the archive exporter reports MAIL731, resume from the last checkpoint.

@@ -1,0 +1,272 @@
+{
+  "dataset_version": 3,
+  "dataset_sha256": "1096673363ba54e47d76af84efffcf3c2be924208d5f643adfbf64bfea9ca531",
+  "documents": [
+    "eval/messaging.txt"
+  ],
+  "postgres": "18.7 (Debian 18.7-1.pgdg12+2)",
+  "pgvector": "0.8.7",
+  "embedding_model": {
+    "id": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+  },
+  "reranker_model": {
+    "id": "cross-encoder/ms-marco-MiniLM-L6-v2",
+    "revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a"
+  },
+  "hybrid_candidates_per_method": 40,
+  "rrf_rank_constant": 60,
+  "rerank_candidates": 20,
+  "ollama": {
+    "version": "0.40.19",
+    "model": "qwen3:4b",
+    "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "generation_options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 1536
+    },
+    "system_prompt_sha256": "16d28ba5f9d7a100f5086f53444dc31d8ead35ad813ce65fb0bed87ec3acd6fc"
+  },
+  "k": 4,
+  "summary": {
+    "original": {
+      "recall_at_k": 1.0,
+      "reciprocal_rank_at_k": 1.0
+    },
+    "planned": {
+      "recall_at_k": 0.8333333333333334,
+      "reciprocal_rank_at_k": 0.8333333333333334
+    }
+  },
+  "cases": [
+    {
+      "id": "mail-relay",
+      "original": {
+        "query": "The mail relay logged MAIL731 overnight. Which recovery steps are documented?",
+        "lines": [
+          1,
+          5,
+          11,
+          3
+        ],
+        "relevant_ranks": [
+          1
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "reciprocal_rank_at_k": 1.0
+      },
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 332,
+        "eval_count": 502
+      },
+      "planned": {
+        "query": "recovery steps for MAIL731",
+        "lines": [
+          1,
+          3,
+          5,
+          9
+        ],
+        "relevant_ranks": [
+          1
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "reciprocal_rank_at_k": 1.0
+      }
+    },
+    {
+      "id": "attachment-scanner",
+      "original": {
+        "query": "The attachment scanner logged MAIL731 overnight. Which recovery steps are documented?",
+        "lines": [
+          3,
+          5,
+          11,
+          1
+        ],
+        "relevant_ranks": [
+          1
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "reciprocal_rank_at_k": 1.0
+      },
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 332,
+        "eval_count": 982
+      },
+      "planned": {
+        "query": "recovery steps documented for attachment scanner log MAIL731 overnight",
+        "lines": [
+          3,
+          5,
+          11,
+          1
+        ],
+        "relevant_ranks": [
+          1
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "reciprocal_rank_at_k": 1.0
+      }
+    },
+    {
+      "id": "delivery-tracker",
+      "original": {
+        "query": "The delivery tracker logged MAIL731 overnight. Which recovery steps are documented?",
+        "lines": [
+          5,
+          11,
+          1,
+          3
+        ],
+        "relevant_ranks": [
+          1
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "reciprocal_rank_at_k": 1.0
+      },
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 332,
+        "eval_count": 893
+      },
+      "planned": {
+        "query": "The delivery tracker logged MAIL731 overnight. Which recovery steps are documented?",
+        "lines": [
+          5,
+          11,
+          1,
+          3
+        ],
+        "relevant_ranks": [
+          1
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "reciprocal_rank_at_k": 1.0
+      }
+    },
+    {
+      "id": "address-validator",
+      "original": {
+        "query": "The address validator logged MAIL731 overnight. Which recovery steps are documented?",
+        "lines": [
+          7,
+          11,
+          5,
+          1
+        ],
+        "relevant_ranks": [
+          1
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "reciprocal_rank_at_k": 1.0
+      },
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 332,
+        "eval_count": 829
+      },
+      "planned": {
+        "query": "The address validator logged MAIL731 overnight. Which recovery steps are documented?",
+        "lines": [
+          7,
+          11,
+          5,
+          1
+        ],
+        "relevant_ranks": [
+          1
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "reciprocal_rank_at_k": 1.0
+      }
+    },
+    {
+      "id": "inbox-indexer",
+      "original": {
+        "query": "The inbox indexer logged MAIL731 overnight. Which recovery steps are documented?",
+        "lines": [
+          9,
+          11,
+          5,
+          3
+        ],
+        "relevant_ranks": [
+          1
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "reciprocal_rank_at_k": 1.0
+      },
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 332,
+        "eval_count": 1097
+      },
+      "planned": {
+        "query": "recovery steps documented for inbox indexer logged MAIL731 overnight",
+        "lines": [
+          9,
+          11,
+          5,
+          3
+        ],
+        "relevant_ranks": [
+          1
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "reciprocal_rank_at_k": 1.0
+      }
+    },
+    {
+      "id": "archive-exporter",
+      "original": {
+        "query": "The archive exporter logged MAIL731 overnight. Which recovery steps are documented?",
+        "lines": [
+          11,
+          5,
+          3,
+          7
+        ],
+        "relevant_ranks": [
+          1
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "reciprocal_rank_at_k": 1.0
+      },
+      "actual_tool": "response_error",
+      "completion": {
+        "done_reason": "length",
+        "prompt_eval_count": 332,
+        "eval_count": 1536
+      },
+      "planned": {
+        "query": null,
+        "lines": [],
+        "relevant_ranks": [],
+        "recall_at_k": 0.0,
+        "precision_at_k": 0.0,
+        "reciprocal_rank_at_k": 0.0
+      }
+    }
+  ]
+}

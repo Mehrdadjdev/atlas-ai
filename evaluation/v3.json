@@ -1,0 +1,95 @@
+{
+  "version": 3,
+  "documents": [
+    {
+      "source_id": "eval/messaging.txt",
+      "path": "evaluation/corpus/messaging.txt"
+    }
+  ],
+  "cases": [
+    {
+      "id": "mail-relay",
+      "question": "The mail relay logged MAIL731 overnight. Which recovery steps are documented?",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/messaging.txt",
+          "start_line": 1,
+          "end_line": 1,
+          "quote": "When the mail relay reports MAIL731, switch to the standby route."
+        }
+      ]
+    },
+    {
+      "id": "attachment-scanner",
+      "question": "The attachment scanner logged MAIL731 overnight. Which recovery steps are documented?",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/messaging.txt",
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "When the attachment scanner reports MAIL731, refresh the signature cache."
+        }
+      ]
+    },
+    {
+      "id": "delivery-tracker",
+      "question": "The delivery tracker logged MAIL731 overnight. Which recovery steps are documented?",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/messaging.txt",
+          "start_line": 5,
+          "end_line": 5,
+          "quote": "When the delivery tracker reports MAIL731, reconcile the event cursor."
+        }
+      ]
+    },
+    {
+      "id": "address-validator",
+      "question": "The address validator logged MAIL731 overnight. Which recovery steps are documented?",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/messaging.txt",
+          "start_line": 7,
+          "end_line": 7,
+          "quote": "When the address validator reports MAIL731, reload the directory snapshot."
+        }
+      ]
+    },
+    {
+      "id": "inbox-indexer",
+      "question": "The inbox indexer logged MAIL731 overnight. Which recovery steps are documented?",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/messaging.txt",
+          "start_line": 9,
+          "end_line": 9,
+          "quote": "When the inbox indexer reports MAIL731, rebuild the pending segment."
+        }
+      ]
+    },
+    {
+      "id": "archive-exporter",
+      "question": "The archive exporter logged MAIL731 overnight. Which recovery steps are documented?",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/messaging.txt",
+          "start_line": 11,
+          "end_line": 11,
+          "quote": "When the archive exporter reports MAIL731, resume from the last checkpoint."
+        }
+      ]
+    },
+    {
+      "id": "unknown-component",
+      "question": "The spam filter logged MAIL731 overnight. Which recovery steps are documented?",
+      "expected_status": "abstained",
+      "expected_citations": []
+    }
+  ]
+}
