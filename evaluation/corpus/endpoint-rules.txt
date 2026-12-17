@@ -1,0 +1,11 @@
+For HTTPS endpoints, the default connection port is 443.
+
+For HTTP endpoints, the default connection port is 80.
+
+For FTP endpoints, the default connection port is 21.
+
+For S3 endpoints, the connector uses the regional gateway.
+
+Endpoint health checks run every 45 seconds.
+
+The connector retries an unreachable endpoint three times.

@@ -54,7 +54,7 @@ _ACCESS = re.compile(
 )
 
 
-def mask_location_examples(question: str) -> str:
+def mask_location_examples(question: str, *, keep_type: bool = False) -> str:
     """Replace example locations before routing. Leave ambiguous requests for the scope check."""
     if _ACCESS.search(question):
         return question
@@ -67,6 +67,14 @@ def mask_location_examples(question: str) -> str:
             marker = "[example URL]"
         else:
             return match.group()
+        if keep_type:
+            # Only emit known type tokens, never arbitrary pieces of the literal.
+            scheme = value.partition("://")[0].lower()
+            suffix = value.split("?", 1)[0].split("#", 1)[0].rpartition(".")[2].lower()
+            if "://" in value and scheme in {"http", "https", "ftp", "s3", "file"}:
+                marker = f"[{scheme.upper()} example]"
+            elif suffix in {"pdf", "txt", "md", "csv", "png", "zip"}:
+                marker = f"[example .{suffix} file]"
         return match.group()[: match.start("quote") - match.start()] + marker
 
     return _EXAMPLE_LITERAL.sub(replace, question)

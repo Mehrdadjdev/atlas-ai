@@ -667,6 +667,22 @@ The baseline skipped all 24 model calls. The new planner skipped all 12 mixed re
 
 `ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error --tb=short` passed 302 tests. `npm --prefix frontend test` built the frontend and passed 21 tests. `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `git diff --check` passed.
 
+### Phase 6 — Retrieval and cited answers with masked examples
+
+[Reproduction command and reports](../evaluation/README.md#location-masking-and-answer-quality). Indexed two synthetic documents in a disposable PostgreSQL 18.7 database with pgvector 0.8.7. Used hybrid search and reranking at K=4 with cached model revisions recorded in each report. Ollama 0.40.19 ran qwen3:4b with temperature 0, seed 42, context 4096 and output budget 768. One shared warm-up was excluded. Each variant ran once in the order shown. Timings cover question transformation, retrieval, selection and verification. Routing was held fixed to search.
+
+| Answer v4 | Passed | Recall@4 | MRR@4 | Citation precision | Citation recall | Median |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original | 14/14 | 100% | 1.000 | 100% | 100% | 1111 ms |
+| Generic mask | 6/14 | 83.3% | 0.576 | 66.7% | 33.3% | 385 ms |
+| Type preserved | 14/14 | 100% | 1.000 | 100% | 100% | 1110 ms |
+
+The generic mask collapsed six file questions into one and three endpoint questions into one. Atlas declined all six file questions and cited the HTTP rule for HTTPS and FTP. All emitted answers were extractively faithful, including the two incorrect citations. Both unsupported questions received correct abstentions in each variant. The generic mask's shorter latency includes six unnecessary abstentions.
+
+We discarded an initial run because words such as “upload” and “run” triggered the access check and left nine examples unchanged. We rephrased those fixture questions, added a masking precondition and reran all variants. This small, constructed dataset tests evidence preservation under successful masking. It does not establish how often arbitrary phrasing passes the source check. Type preservation remains evaluation-only.
+
+`ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error --tb=short` passed 324 tests. `npm --prefix frontend test` built the app and passed 22 browser tests including the 360-pixel report comparison. `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `git diff --check` passed.
+
 ### Next step
 
-Measure whether masked queries retrieve the right indexed passages and produce correct citations. Include examples where a file extension or URL scheme is important to the answer.
+Test the source check and type-preserving transformation together on fresh questions using “upload” and “run” as nouns or verbs. Include mixed access requests and compare the resulting citations.

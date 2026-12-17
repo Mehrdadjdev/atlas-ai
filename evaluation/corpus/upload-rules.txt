@@ -1,0 +1,15 @@
+The upload size limit for .pdf files is 48 MB.
+
+The upload size limit for .txt files is 3 MB.
+
+The upload size limit for .md files is 7 MB.
+
+The upload size limit for .csv files is 16 MB.
+
+The upload size limit for .png files is 24 MB.
+
+The upload size limit for .zip files is 90 MB.
+
+The upload service retains failed jobs for 14 days.
+
+The upload service checks every file for duplicate content before indexing.

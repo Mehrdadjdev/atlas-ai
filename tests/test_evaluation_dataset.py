@@ -11,7 +11,7 @@ DATASETS = {
     version: json.loads(
         (ROOT / f"evaluation/v{version}.json").read_text(encoding="utf-8")
     )
-    for version in (1, 2, 3)
+    for version in (1, 2, 3, 4)
 }
 
 

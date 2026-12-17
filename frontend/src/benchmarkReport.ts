@@ -35,6 +35,8 @@ export type RetrievalReport = ReportMetadata & {
 };
 
 type AnswerSummary = {
+  recall_at_k?: number;
+  reciprocal_rank_at_k?: number;
   questions: number;
   passed: number;
   citation_precision: number | null;
@@ -45,6 +47,8 @@ type AnswerSummary = {
 };
 
 type AnswerCase = {
+  question?: string;
+  ranking?: { relevant_ranks: number[] } | null;
   id: string;
   run?: number;
   passed: boolean;
@@ -56,6 +60,7 @@ type AnswerCase = {
 };
 
 export type AnswerReport = ReportMetadata & {
+  answer_passage_limit?: number;
   ollama: { model: string; version: string };
   summary: AnswerSummary;
   cases: AnswerCase[];
@@ -158,6 +163,8 @@ function isRetrievalMethod(value: unknown): value is RetrievalMethod {
 function isAnswerSummary(value: unknown): value is AnswerSummary {
   return (
     isRecord(value) &&
+    (value.recall_at_k === undefined || isRate(value.recall_at_k)) &&
+    (value.reciprocal_rank_at_k === undefined || isRate(value.reciprocal_rank_at_k)) &&
     isPositiveInteger(value.questions) &&
     isCount(value.passed) &&
     value.passed <= value.questions &&
@@ -171,6 +178,9 @@ function isAnswerCase(value: unknown): value is AnswerCase {
   return (
     isRecord(value) &&
     typeof value.id === "string" &&
+    (value.question === undefined || typeof value.question === "string") &&
+    (value.ranking == null || (isRecord(value.ranking) &&
+      Array.isArray(value.ranking.relevant_ranks) && value.ranking.relevant_ranks.every(isPositiveInteger))) &&
     (value.run === undefined || isPositiveInteger(value.run)) &&
     typeof value.passed === "boolean" &&
     (value.expected_status === "answered" || value.expected_status === "abstained") &&
@@ -250,6 +260,7 @@ export function parseReport(value: unknown): EvaluationReport {
       isRecord(value.ollama) &&
       typeof value.ollama.model === "string" &&
       typeof value.ollama.version === "string" &&
+      (value.answer_passage_limit === undefined || isPositiveInteger(value.answer_passage_limit)) &&
       isAnswerSummary(value.summary) &&
       Array.isArray(value.cases) &&
       value.cases.every(isAnswerCase)

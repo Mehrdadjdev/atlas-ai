@@ -220,3 +220,26 @@ test("distinguishes quoted examples from access requests", async ({ page }) => {
   await expect(row).toContainText("Masked before model call");
   await expect(row.getByText("Tool input").locator("..")).toContainText("[example URL]");
 });
+
+test("compares retrieval rank and citation quality after masking", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 720 });
+  await page.goto("/evaluation");
+  const reports = page.getByRole("combobox", { name: "Report", exact: true });
+  const panel = page.getByRole("region", { name: "Answer quality" });
+  await reports.selectOption("answers-v4-original");
+  await expect(panel).toContainText("14 / 14");
+  await reports.selectOption("answers-v4-masked");
+  await expect(panel).toContainText("6 / 14");
+  await expect(panel.getByText("Retrieval recall@4").locator("..")).toContainText("83.3%");
+  const row = page.locator("details").filter({ hasText: "Port https" });
+  await row.locator("summary").click();
+  await expect(row).toContainText("[example URL]");
+  await expect(row.getByText("Expected passage rank").locator("..")).toContainText("2");
+  await expect(row.getByRole("blockquote")).toContainText("80.");
+  await reports.selectOption("answers-v4-typed");
+  await expect(panel).toContainText("14 / 14");
+  await row.locator("summary").click();
+  await expect(row).toContainText("[HTTPS example]");
+  await expect(row.getByRole("blockquote")).toContainText("443.");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
