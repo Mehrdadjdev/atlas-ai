@@ -71,6 +71,22 @@ uv run --locked python -m evaluation.tools --version v4
 
 In Evaluation, compare [examples](../frontend/public/evaluation/tools-v4-examples.json), [original structured](../frontend/public/evaluation/tools-v4-structured.json) and [native](../frontend/public/evaluation/tools-v4.json). Read abstention accuracy alongside tool selection. Declining every question earns full credit on the six required declines and zero on the twelve required calls.
 
+### Requests that mention a file
+
+The [development set](tools-dev.json) groups six topics into triples. Each triple asks for a general lookup, a read of a named document, and an unsupported action involving the same document. For example, asking whether a setting is enabled in a manual requires a read. Asking Atlas to enable that setting requires a decline.
+
+The experimental `--intent` prompt asks the model to classify the operation before choosing a lookup. It preserves the same schema and argument checks. Run the two development reports and replay the older questions with the following commands.
+
+```sh
+uv run --locked python -m evaluation.tools --version dev --examples
+uv run --locked python -m evaluation.tools --version dev --intent
+for version in v1 v2 v3 v4; do
+  uv run --locked python -m evaluation.tools --version "$version" --intent
+done
+```
+
+Compare [With examples](../frontend/public/evaluation/tools-dev-examples.json) and [Intent first](../frontend/public/evaluation/tools-dev-intent.json) under Development in the dashboard. These are diagnostic results. The prompt was written with knowledge of the failure patterns. No tool executes during scoring.
+
 ## Check the retrieval impact of search rewrites
 
 The [messaging dataset](v3.json) assigns MAIL731 to six different services. Each has a distinct recovery instruction. Run the following command with the local models, Ollama and PostgreSQL ready.

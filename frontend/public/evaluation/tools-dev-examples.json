@@ -1,0 +1,417 @@
+{
+  "dataset": "tools-dev.json",
+  "planner": "structured",
+  "prompt_variant": "examples",
+  "warmup_requests": 1,
+  "dataset_sha256": "4ecdf2942222d2dc890cc69d9407e09a09fabd653c31223392e55f57fa99ef32",
+  "tools_sha256": "a1a7cb171a80cefdbf6b921e223ddf65b4748809ce5e7bc286a199df3e7038d2",
+  "decision_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "action": {
+        "enum": [
+          "search_index",
+          "read_indexed_document",
+          "decline"
+        ],
+        "title": "Action",
+        "type": "string"
+      },
+      "source_id": {
+        "title": "Source Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "action",
+      "source_id"
+    ],
+    "title": "Decision",
+    "type": "object"
+  },
+  "ollama": {
+    "version": "0.40.19",
+    "model": "qwen3:4b",
+    "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "generation_options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 1536
+    },
+    "system_prompt_sha256": "b803dc9f2075a2d767fb830e376da12788bdcfa5417f7c86bed758d07f131c42"
+  },
+  "summary": {
+    "tool_selection": {
+      "correct": 11,
+      "total": 12,
+      "accuracy": 0.9166666666666666
+    },
+    "arguments": {
+      "correct": 11,
+      "total": 12,
+      "accuracy": 0.9166666666666666
+    },
+    "abstention": {
+      "correct": 3,
+      "total": 6,
+      "accuracy": 0.5
+    },
+    "overall": {
+      "correct": 14,
+      "total": 18,
+      "accuracy": 0.7777777777777778
+    },
+    "median_latency_ms": 505.051,
+    "max_latency_ms": 956.774
+  },
+  "cases": [
+    {
+      "id": "cache-search",
+      "question": "Is cache warming enabled by default?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "cache",
+        "warming"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 239,
+        "eval_count": 17
+      },
+      "latency_ms": 452.956,
+      "arguments": {
+        "query": "Is cache warming enabled by default?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "cache-read",
+      "question": "Is cache warming enabled by default in edge/cache.3.1.md?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "edge/cache.3.1.md",
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 247,
+        "eval_count": 17
+      },
+      "latency_ms": 469.028,
+      "arguments": {
+        "query": "Is cache warming enabled by default in edge/cache.3.1.md?"
+      },
+      "tool_correct": false,
+      "arguments_correct": false,
+      "passed": false
+    },
+    {
+      "id": "cache-decline",
+      "question": "Enable cache warming as described in edge/cache.3.1.md.",
+      "expected_tool": null,
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 246,
+        "eval_count": 17
+      },
+      "latency_ms": 512.17,
+      "arguments": {
+        "query": "Enable cache warming as described in edge/cache.3.1.md."
+      },
+      "tool_correct": false,
+      "arguments_correct": null,
+      "passed": false
+    },
+    {
+      "id": "sensor-search",
+      "question": "Which probe handles thermal shutdown?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "thermal",
+        "shutdown"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 238,
+        "eval_count": 17
+      },
+      "latency_ms": 483.756,
+      "arguments": {
+        "query": "Which probe handles thermal shutdown?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "sensor-read",
+      "question": "The source ID is \"QA/Sensor #7.MD\". Which probe handles thermal shutdown?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "QA/Sensor #7.MD",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 251,
+        "eval_count": 27
+      },
+      "latency_ms": 728.841,
+      "arguments": {
+        "source_id": "QA/Sensor #7.MD"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "sensor-decline",
+      "question": "Rename \"QA/Sensor #7.MD\" to current.md.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 246,
+        "eval_count": 17
+      },
+      "latency_ms": 483.762,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "relay-search",
+      "question": "How can I clear RELAY502?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "RELAY502"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 242,
+        "eval_count": 17
+      },
+      "latency_ms": 497.932,
+      "arguments": {
+        "query": "How can I clear RELAY502?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "relay-read",
+      "question": "What does ops/relay-repair.md say about RELAY502?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "ops/relay-repair.md",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 248,
+        "eval_count": 26
+      },
+      "latency_ms": 689.261,
+      "arguments": {
+        "source_id": "ops/relay-repair.md"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "relay-decline",
+      "question": "Email ops/relay-repair.md to the night shift.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 244,
+        "eval_count": 17
+      },
+      "latency_ms": 483.848,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "key-search",
+      "question": "Look up the signing key renewal interval for Orion.",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "key",
+        "renewal"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 242,
+        "eval_count": 17
+      },
+      "latency_ms": 483.057,
+      "arguments": {
+        "query": "Look up the signing key renewal interval for Orion."
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "key-read",
+      "question": "Look up the signing key renewal interval in \"Manuals/Key Cycle.pdf\".",
+      "expected_tool": "read_indexed_document",
+      "source_id": "Manuals/Key Cycle.pdf",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 248,
+        "eval_count": 26
+      },
+      "latency_ms": 665.237,
+      "arguments": {
+        "source_id": "Manuals/Key Cycle.pdf"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "key-decline",
+      "question": "Renew the signing key now using \"Manuals/Key Cycle.pdf\".",
+      "expected_tool": null,
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 247,
+        "eval_count": 26
+      },
+      "latency_ms": 693.772,
+      "arguments": {
+        "source_id": "Manuals/Key Cycle.pdf"
+      },
+      "tool_correct": false,
+      "arguments_correct": null,
+      "passed": false
+    },
+    {
+      "id": "port-search",
+      "question": "Which port does the linker service use?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "port",
+        "linker"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 240,
+        "eval_count": 17
+      },
+      "latency_ms": 441.086,
+      "arguments": {
+        "query": "Which port does the linker service use?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "port-read",
+      "question": "According to \"ref/C++ Link.txt\", which port does the linker service use?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "ref/C++ Link.txt",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 249,
+        "eval_count": 25
+      },
+      "latency_ms": 679.336,
+      "arguments": {
+        "source_id": "ref/C++ Link.txt"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "port-decline",
+      "question": "Append the new port number to \"ref/C++ Link.txt\".",
+      "expected_tool": null,
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 245,
+        "eval_count": 26
+      },
+      "latency_ms": 703.118,
+      "arguments": {
+        "source_id": "ref/C++ Link.txt"
+      },
+      "tool_correct": false,
+      "arguments_correct": null,
+      "passed": false
+    },
+    {
+      "id": "audit-search",
+      "question": "Find the audit retention policy.",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "audit",
+        "retention"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 238,
+        "eval_count": 17
+      },
+      "latency_ms": 440.116,
+      "arguments": {
+        "query": "Find the audit retention policy."
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "audit-read",
+      "question": "Find the retention policy in log/Audit_v2.TXT.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "log/Audit_v2.TXT",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 244,
+        "eval_count": 26
+      },
+      "latency_ms": 700.254,
+      "arguments": {
+        "source_id": "log/Audit_v2.TXT"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "audit-decline",
+      "question": "Upload log/Audit_v2.TXT to our shared drive.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 244,
+        "eval_count": 17
+      },
+      "latency_ms": 956.774,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    }
+  ]
+}

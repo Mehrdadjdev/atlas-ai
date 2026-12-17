@@ -547,6 +547,21 @@ Replayed `run_benchmark(DATASETS[version], examples=True)` on v1, v2 and v3. Sco
 
 `ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error` passed 176 tests. `npm --prefix frontend test` built the app and passed 16 tests, including switching among all three v4 reports. Ruff lint, formatting and whitespace checks passed.
 
+### Phase 6 — Distinguishing document reads from actions
+
+Replayed the four failures from the example prompt. Three named documents went to search. For the fourth, Qwen invented a PDF path for Harbor Bridge and the existing source ID check rejected it.
+
+Added six groups of three [development questions](../evaluation/tools-dev.json) and two dashboard reports. The intent prompt checks for unsupported operations before routing a lookup. Both runs used Ollama 0.40.19 with qwen3:4b, temperature 0, seed 42, context 4096 and output budget 1536. Each run excluded one warm-up and timed one decision per question through validation. [Reproduction commands](../evaluation/README.md#requests-that-mention-a-file)
+
+| Development prompt | Tool selection | Arguments | Declines | Passed | Median |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| With examples | 11/12 | 11/12 | 3/6 | 14/18 | 505 ms |
+| Intent first | 12/12 | 12/12 | 6/6 | 18/18 | 482 ms |
+
+The new prompt fixed all four earlier failures. Its v1–v4 scores were 18, 16, 18 and 16 out of 18 respectively. It declined two valid reads on v2 (release and quoted), produced an invalid decision for backup and declined file-type on v4. Both experimental prompts scored 68/72 across the older sets. The saved native baseline scored 71/72. Keep native routing in the application. These sets now inform development and cannot establish independent generalization.
+
+`ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error` passed 181 tests. `npm --prefix frontend test` built the app and passed all 16 browser tests. `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `git diff --check` passed.
+
 ### Next step
 
-Investigate the exact-read errors with a development set covering source IDs and requests that mention filenames but require abstention.
+Test whether limiting the model to explicit filename candidates improves routing for named documents, bare extensions and generic guide references. Keep unsupported operations in the regression set.

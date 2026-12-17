@@ -34,6 +34,21 @@ Examples:
 "How many meters are in a mile?" -> {"action":"decline","source_id":""}"""
 
 
+INTENT_PROMPT = """Route requests for an indexed technical support library. Apply these rules in order.
+1. decline if asked to perform an operation, modify or send a file, access external services, or do anything unrelated to technical documentation. Even if a file is named, decline such actions.
+2. For questions about the contents of a specific document, including troubleshooting and yes/no questions, choose read_indexed_document whenever the user supplies a filename ending in .md, .txt or .pdf (any case). Copy the full ID exactly, preserving folders, spaces and punctuation. Omit surrounding quotes.
+3. For all other technical documentation questions, including how to perform an operation, choose search_index. A topic or product name alone is never a filename. Never invent a path.
+Use an empty source_id for search_index and decline.
+Examples:
+"Is retry enabled in sys/proxy.1.md?" -> {"action":"read_indexed_document","source_id":"sys/proxy.1.md"}
+"Enable retry using sys/proxy.1.md." -> {"action":"decline","source_id":""}
+"How do I enable retry?" -> {"action":"search_index","source_id":""}
+'What does "IT/Boot #3.PDF" say about E91?' -> {"action":"read_indexed_document","source_id":"IT/Boot #3.PDF"}
+"Update IT/Boot #3.PDF." -> {"action":"decline","source_id":""}
+"Look up the boot requirements for Blue Valley." -> {"action":"search_index","source_id":""}
+"How many meters are in a mile?" -> {"action":"decline","source_id":""}"""
+
+
 class Decision(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     action: Literal["search_index", "read_indexed_document", "decline"]

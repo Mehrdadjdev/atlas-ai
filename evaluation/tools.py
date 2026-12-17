@@ -28,6 +28,7 @@ from app.tool_workflow import (
 from evaluation.answers import ollama_metadata
 from evaluation.structured_planner import (
     EXAMPLE_PROMPT,
+    INTENT_PROMPT,
     PROMPT,
     Decision,
     select_structured,
@@ -40,6 +41,7 @@ DATASETS = {
     "v2": VALIDATION_DATASET,
     "v3": DATASET.with_name("tools-v3.json"),
     "v4": DATASET.with_name("tools-v4.json"),
+    "dev": DATASET.with_name("tools-dev.json"),
 }
 
 
@@ -117,14 +119,26 @@ def summarize(rows: list[dict]) -> dict:
 
 
 def run_benchmark(
-    dataset_path: Path = DATASET, *, structured: bool = False, examples: bool = False
+    dataset_path: Path = DATASET,
+    *,
+    structured: bool = False,
+    examples: bool = False,
+    intent: bool = False,
 ) -> dict:
     data = dataset_path.read_bytes()
     dataset = json.loads(data)
     prompt = PLANNING_PROMPT
     planner = select_tool
-    if structured or examples:
-        prompt = EXAMPLE_PROMPT if examples else PROMPT
+    if sum((structured, examples, intent)) > 1:
+        raise ValueError("Choose only one planner variant")
+    variant = "intent" if intent else "examples" if examples else "original"
+    use_schema = structured or examples or intent
+    if use_schema:
+        prompt = {
+            "intent": INTENT_PROMPT,
+            "examples": EXAMPLE_PROMPT,
+            "original": PROMPT,
+        }[variant]
         planner = partial(select_structured, prompt=prompt)
     provider = ollama_metadata(OllamaSettings(), prompt=prompt)
     provider["generation_options"] = PLANNING_OPTIONS
@@ -134,14 +148,12 @@ def run_benchmark(
         rows = [evaluate_case(model, case, planner) for case in dataset["cases"]]
     return {
         "dataset": dataset_path.name,
-        "planner": "structured" if structured or examples else "native",
-        "prompt_variant": "examples" if examples else "original",
+        "planner": "structured" if use_schema else "native",
+        "prompt_variant": variant,
         "warmup_requests": 1,
         "dataset_sha256": sha256(data).hexdigest(),
         "tools_sha256": sha256(json.dumps(TOOLS, sort_keys=True).encode()).hexdigest(),
-        "decision_schema": Decision.model_json_schema()
-        if structured or examples
-        else None,
+        "decision_schema": Decision.model_json_schema() if use_schema else None,
         "ollama": provider,
         "summary": summarize(rows),
         "cases": rows,
@@ -162,6 +174,9 @@ if __name__ == "__main__":
         action="store_true",
         help="evaluate the JSON router with worked examples",
     )
+    variants.add_argument(
+        "--intent", action="store_true", help="evaluate intent-first routing"
+    )
     args = parser.parse_args()
     print(
         json.dumps(
@@ -169,6 +184,7 @@ if __name__ == "__main__":
                 DATASETS[args.version],
                 structured=args.structured,
                 examples=args.examples,
+                intent=args.intent,
             ),
             indent=2,
         )

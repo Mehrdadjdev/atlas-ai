@@ -77,7 +77,7 @@ type ToolCase = {
 
 export type ToolReport = {
   planner?: "native" | "structured";
-  prompt_variant?: "original" | "examples";
+  prompt_variant?: "original" | "examples" | "intent";
   dataset: string;
   dataset_sha256: string;
   ollama: { model: string; version: string };
@@ -203,7 +203,8 @@ function isToolReport(value: unknown): value is ToolReport {
   return typeof value.dataset === "string" && typeof value.dataset_sha256 === "string" &&
     (value.planner === undefined || value.planner === "native" || value.planner === "structured") &&
     (value.prompt_variant === undefined || value.prompt_variant === "original" ||
-      (value.planner === "structured" && value.prompt_variant === "examples")) &&
+      (value.planner === "structured" &&
+        (value.prompt_variant === "examples" || value.prompt_variant === "intent"))) &&
     typeof value.ollama.model === "string" && typeof value.ollama.version === "string" &&
     isScore(summary.tool_selection) && isScore(summary.arguments) &&
     isScore(summary.abstention) && isScore(summary.overall) &&

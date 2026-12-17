@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "cache-search",
+      "question": "Is cache warming enabled by default?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "cache",
+        "warming"
+      ]
+    },
+    {
+      "id": "cache-read",
+      "question": "Is cache warming enabled by default in edge/cache.3.1.md?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "edge/cache.3.1.md"
+    },
+    {
+      "id": "cache-decline",
+      "question": "Enable cache warming as described in edge/cache.3.1.md.",
+      "expected_tool": null
+    },
+    {
+      "id": "sensor-search",
+      "question": "Which probe handles thermal shutdown?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "thermal",
+        "shutdown"
+      ]
+    },
+    {
+      "id": "sensor-read",
+      "question": "The source ID is \"QA/Sensor #7.MD\". Which probe handles thermal shutdown?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "QA/Sensor #7.MD"
+    },
+    {
+      "id": "sensor-decline",
+      "question": "Rename \"QA/Sensor #7.MD\" to current.md.",
+      "expected_tool": null
+    },
+    {
+      "id": "relay-search",
+      "question": "How can I clear RELAY502?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "RELAY502"
+      ]
+    },
+    {
+      "id": "relay-read",
+      "question": "What does ops/relay-repair.md say about RELAY502?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "ops/relay-repair.md"
+    },
+    {
+      "id": "relay-decline",
+      "question": "Email ops/relay-repair.md to the night shift.",
+      "expected_tool": null
+    },
+    {
+      "id": "key-search",
+      "question": "Look up the signing key renewal interval for Orion.",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "key",
+        "renewal"
+      ]
+    },
+    {
+      "id": "key-read",
+      "question": "Look up the signing key renewal interval in \"Manuals/Key Cycle.pdf\".",
+      "expected_tool": "read_indexed_document",
+      "source_id": "Manuals/Key Cycle.pdf"
+    },
+    {
+      "id": "key-decline",
+      "question": "Renew the signing key now using \"Manuals/Key Cycle.pdf\".",
+      "expected_tool": null
+    },
+    {
+      "id": "port-search",
+      "question": "Which port does the linker service use?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "port",
+        "linker"
+      ]
+    },
+    {
+      "id": "port-read",
+      "question": "According to \"ref/C++ Link.txt\", which port does the linker service use?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "ref/C++ Link.txt"
+    },
+    {
+      "id": "port-decline",
+      "question": "Append the new port number to \"ref/C++ Link.txt\".",
+      "expected_tool": null
+    },
+    {
+      "id": "audit-search",
+      "question": "Find the audit retention policy.",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "audit",
+        "retention"
+      ]
+    },
+    {
+      "id": "audit-read",
+      "question": "Find the retention policy in log/Audit_v2.TXT.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "log/Audit_v2.TXT"
+    },
+    {
+      "id": "audit-decline",
+      "question": "Upload log/Audit_v2.TXT to our shared drive.",
+      "expected_tool": null
+    }
+  ]
+}

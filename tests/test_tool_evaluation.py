@@ -10,6 +10,7 @@ from app.ollama import OllamaEvidenceSelector, OllamaResponseError, OllamaTimedO
 from evaluation import tools
 from evaluation.structured_planner import (
     EXAMPLE_PROMPT,
+    INTENT_PROMPT,
     PROMPT,
     Decision,
     select_structured,
@@ -39,6 +40,21 @@ def test_tool_dataset_covers_each_decision_and_labels_arguments(path):
             assert case["source_id"] in question
 
 
+def test_development_cases_pair_lookups_and_actions_on_the_same_source():
+    cases = json.loads(tools.DATASETS["dev"].read_bytes())["cases"]
+    by_id = {case["id"]: case for case in cases}
+    for read in cases:
+        if read["expected_tool"] != "read_indexed_document":
+            continue
+        topic = read["id"].removesuffix("-read")
+        action = by_id[f"{topic}-decline"]
+        search = by_id[f"{topic}-search"]
+        assert action["expected_tool"] is None
+        assert read["source_id"] in action["question"]
+        assert search["expected_tool"] == "search_index"
+        assert read["source_id"] not in search["question"]
+
+
 def test_validation_questions_are_distinct():
     cases = [
         case
@@ -50,7 +66,8 @@ def test_validation_questions_are_distinct():
 
 @pytest.mark.parametrize(
     ("version", "suffix"),
-    [(version, "") for version in tools.DATASETS]
+    [(version, "") for version in tools.DATASETS if version != "dev"]
+    + [("dev", "-examples"), ("dev", "-intent")]
     + [("v3", "-structured"), ("v4", "-structured"), ("v4", "-examples")],
 )
 def test_recorded_planner_report_matches_dataset_and_metrics(version, suffix):
@@ -66,18 +83,21 @@ def test_recorded_planner_report_matches_dataset_and_metrics(version, suffix):
     manifest = path.read_bytes()
     assert report["dataset_sha256"] == sha256(manifest).hexdigest()
     assert report["summary"] == summarize(report["cases"])
-    if version == "v4":
+    if version in {"v4", "dev"}:
         assert report["planner"] == ("structured" if suffix else "native")
         assert report["prompt_variant"] == (
-            "examples" if suffix == "-examples" else "original"
+            suffix[1:] if suffix in {"-examples", "-intent"} else "original"
         )
     for case, row in zip(json.loads(manifest)["cases"], report["cases"], strict=True):
         assert case.items() <= row.items()
         assert row["latency_ms"] > 0
 
 
-@pytest.mark.parametrize("examples", [False, True])
-def test_structured_run_records_the_prompt_actually_sent(monkeypatch, examples):
+@pytest.mark.parametrize(
+    ("flag", "prompt"),
+    [("structured", PROMPT), ("examples", EXAMPLE_PROMPT), ("intent", INTENT_PROMPT)],
+)
+def test_structured_run_records_the_prompt_actually_sent(monkeypatch, flag, prompt):
     model = Mock(last_completion={})
     model.chat_message.return_value = {"content": '{"action":"decline","source_id":""}'}
 
@@ -87,10 +107,8 @@ def test_structured_run_records_the_prompt_actually_sent(monkeypatch, examples):
     metadata = Mock(return_value={})
     monkeypatch.setattr(tools, "get_evidence_selector", selector)
     monkeypatch.setattr(tools, "ollama_metadata", metadata)
-    report = tools.run_benchmark(
-        tools.DATASETS["v4"], structured=not examples, examples=examples
-    )
-    prompt = EXAMPLE_PROMPT if examples else PROMPT
+    report = tools.run_benchmark(tools.DATASETS["v4"], **{flag: True})
+    assert report["prompt_variant"] == ("original" if flag == "structured" else flag)
     assert metadata.call_args.kwargs["prompt"] == prompt
     assert all(
         call.kwargs["messages"][0]["content"] == prompt
