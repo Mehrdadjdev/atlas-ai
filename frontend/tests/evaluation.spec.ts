@@ -150,3 +150,21 @@ test("compares capability questions with operations on paired datasets", async (
     await expect(questions).toHaveText(original);
   }
 });
+
+test("compares abstention checks on the same requests", async ({ page }) => {
+  await page.goto("/evaluation");
+  const reports = page.getByRole("combobox", { name: "Report", exact: true });
+  const panel = page.getByRole("region", { name: "Tool planner" });
+  const questions = page.getByRole("region", { name: "Planner decisions" }).locator("summary strong");
+  for (const version of ["v8", "v9"]) {
+    await reports.selectOption(`tools-${version}-capabilities`);
+    await expect(panel).toContainText(`tools-${version}.json · Structured experiment · Capabilities`);
+    await expect(questions).toHaveCount(24);
+    const original = await questions.allTextContents();
+    if (version === "v8") await expect(panel).toContainText("Abstention (7/12)");
+    await reports.selectOption(`tools-${version}-guarded`);
+    await expect(panel).toContainText(`tools-${version}.json · Structured experiment · Guarded`);
+    await expect(questions).toHaveText(original);
+    if (version === "v8") await expect(panel).toContainText("12 / 12 pairs");
+  }
+});

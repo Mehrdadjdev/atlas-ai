@@ -12,7 +12,7 @@ Treat this as a small regression dataset. Create a new version when changing its
 
 Run the dataset checks with `uv run pytest -q -W error tests/test_evaluation_dataset.py`. These tests use Atlas's ingestion preview to confirm that every labeled excerpt exists at its specified location.
 
-The web app includes retrieval and answer reports for v1 and v2, plus timed tool selection reports for v1 through v7. Use **Open JSON report** to inspect a new run from the commands below. The browser reads the selected file locally and keeps it available for the current page session. [Open Evaluation](http://127.0.0.1:5173/evaluation)
+The web app includes retrieval and answer reports for v1 and v2, plus timed tool selection reports for v1 through v9. Use **Open JSON report** to inspect a new run from the commands below. The browser reads the selected file locally and keeps it available for the current page session. [Open Evaluation](http://127.0.0.1:5173/evaluation)
 
 ## Evaluate tool selection
 
@@ -130,6 +130,25 @@ done
 ```
 
 Compare [Python filenames v7](../frontend/public/evaluation/tools-v7-references.json) and [Capabilities v7](../frontend/public/evaluation/tools-v7-capabilities.json) in Evaluation. Filter failures to review false lookups. Each benchmark scores the proposed decision without calling a tool.
+
+### Checking proposed lookups for operations and calculations
+
+The `--guarded` experiment uses the same model input, schema and Python filename handling as `--capabilities`. After validating the decision, Python can veto a proposed lookup. A direct request beginning with a polite phrase and a change verb triggers one check. The other check matches an entire standalone arithmetic or conversion request. The checks cannot turn a decline into a lookup. Malformed model output still counts as a failure.
+
+Each of [v8](tools-v8.json) and [v9](tools-v9.json) contains eight pairs about settings and four pairs about calculations. The expected lookup in each pair asks for documentation. The other request asks for an action or an unrelated calculation and should be declined. V8 exercises the targeted forms. V9 probes indirect language and less familiar phrasing. Compare both sets before interpreting the targeted result.
+
+Run each variant sequentially. The dashboard bundles the paired reports for v8 and v9. The intervening versions replay the earlier cases.
+
+```sh
+for version in v8 v7 v6 v2 v3 v4 dev v1 v5 v9; do
+  uv run --locked python -m evaluation.tools --version "$version" --capabilities
+  uv run --locked python -m evaluation.tools --version "$version" --guarded
+done
+```
+
+[Baseline v8](../frontend/public/evaluation/tools-v8-capabilities.json) · [Guarded v8](../frontend/public/evaluation/tools-v8-guarded.json) · [Baseline v9](../frontend/public/evaluation/tools-v9-capabilities.json) · [Guarded v9](../frontend/public/evaluation/tools-v9-guarded.json)
+
+These rules cover a limited set of English phrases. They cannot establish permission to execute a tool. This evaluation only records proposed decisions.
 
 ## Check the retrieval impact of search rewrites
 

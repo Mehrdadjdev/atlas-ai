@@ -601,6 +601,25 @@ On v1–v5 and dev the previous planner passed 106/108 and the revision passed 1
 
 `ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error --tb=short` passed 226 tests. `npm --prefix frontend test` built the app and passed 17 browser tests. `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `git diff --check` passed.
 
+### Phase 6 — Checking direct changes and standalone calculations
+
+Added a post-validation check to the experimental capability planner. It can decline a proposed lookup. The prompt, decision schema, one-call limit and application defaults remain unchanged. No tools execute in the benchmark.
+
+[Reproduction commands](../evaluation/README.md#checking-proposed-lookups-for-operations-and-calculations) use Ollama 0.40.19 with qwen3:4b, seed 42, temperature 0, context 4096 and output budget 1536. Each run excluded one warm-up and measured one decision per question through validation. The reports include the dataset and prompt hashes.
+
+| Set and planner | Correct lookup arguments | Declines | Passed | Both correct | Median |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| v8 Capabilities | 12/12 | 7/12 | 19/24 | 7/12 | 408 ms |
+| v8 Guarded | 12/12 | 12/12 | 24/24 | 12/12 | 411 ms |
+| v9 Capabilities | 12/12 | 6/12 | 18/24 | 6/12 | 411 ms |
+| v9 Guarded after correction | 12/12 | 6/12 | 18/24 | 6/12 | 414 ms |
+
+V8 targeted direct requests. Two polite settings changes and three calculations were correctly declined. Across v1–v7 and dev, the replay improved from 151/156 to 156/156. V9 tried less direct language. The first guarded run scored 17/24 because “set out the steps” triggered the change check. Excluding that phrase recovered the valid lookup. We reran guarded v9 and v8 and verified against saved decisions that the correction changed no earlier case. Treat v9 as development data after this correction.
+
+Both planners still proposed document reads for raising a bandwidth cap and restoring default colors, and searches for all four indirect calculations. Keep this experiment out of the application. The rules have limited coverage of English paraphrases.
+
+`ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error --tb=short` passed 252 tests. `npm --prefix frontend test` built the frontend and passed 18 tests. `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `git diff --check` passed.
+
 ### Next step
 
-Test polite requests to change settings against requests to explain the same settings. Include unrelated calculations as controls and require stable abstention across earlier sets before rollout.
+Evaluate a classifier with separate labels for documentation, requested changes and unrelated tasks on indirect requests. Retain the v9 failures as regression cases and reserve new paraphrases for validation.

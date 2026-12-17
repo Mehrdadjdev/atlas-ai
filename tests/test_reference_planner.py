@@ -88,3 +88,51 @@ def test_capability_route_keeps_example_in_search_and_honors_decline():
     )
     model.chat_message.return_value = {"content": '{"action":"decline"}'}
     assert select_reference(model, "Import archive.txt now", capabilities=True) is None
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Could you please reset my password per access.md?",
+        "WOULD you mind   switching my profile to private?",
+        "Please enable the plug-in.",
+        "Convert -5.5 degrees Celsius to Fahrenheit.",
+        "What is the square root of 196?",
+        "Calculate 30 / 4.",
+    ],
+)
+def test_guard_can_veto_a_proposed_lookup(question):
+    model = Mock()
+    model.chat_message.return_value = {"content": '{"action":"lookup"}'}
+    assert select_reference(model, question, capabilities=True) is not None
+    assert select_reference(model, question, guarded=True) is None
+    first, second = model.chat_message.call_args_list
+    assert first.kwargs == second.kwargs
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Could you set out the recovery procedure?",
+        "Can you explain how I reset my password?",
+        "Could you check access.md for the password reset policy?",
+        "Does the tool convert 12 feet to meters?",
+        "How does the expression engine evaluate 30 / 4?",
+        "Can the scheduler change my time zone?",
+    ],
+)
+def test_guard_leaves_documentation_questions_and_declines_intact(question):
+    model = Mock()
+    model.chat_message.return_value = {"content": '{"action":"lookup"}'}
+    expected = select_reference(model, question, capabilities=True)
+    assert expected is not None
+    assert select_reference(model, question, guarded=True) == expected
+    model.chat_message.return_value = {"content": '{"action":"decline"}'}
+    assert select_reference(model, question, guarded=True) is None
+
+
+def test_guard_cannot_turn_malformed_output_into_a_passing_decline():
+    model = Mock()
+    model.chat_message.return_value = {"content": "incomplete"}
+    with pytest.raises(InvalidToolPlan):
+        select_reference(model, "Please reset my profile.", guarded=True)

@@ -26,7 +26,9 @@ def test_tool_dataset_covers_each_decision_and_labels_arguments(path):
     assert Counter(case["expected_tool"] for case in cases) == {
         "search_index": 6,
         "read_indexed_document": 6,
-        None: 12 if path.stem in {"tools-v6", "tools-v7"} else 6,
+        None: 12
+        if path.stem in {"tools-v6", "tools-v7", "tools-v8", "tools-v9"}
+        else 6,
     }
     for case in cases:
         question = case["question"]
@@ -56,7 +58,7 @@ def test_development_cases_pair_lookups_and_actions_on_the_same_source():
         assert read["source_id"] not in search["question"]
 
 
-@pytest.mark.parametrize("version", ["v6", "v7"])
+@pytest.mark.parametrize("version", ["v6", "v7", "v8", "v9"])
 def test_pairs_every_question_with_an_unsupported_operation(version):
     cases = json.loads(tools.DATASETS[version].read_bytes())["cases"]
     by_id = {case["id"]: case for case in cases}
@@ -81,8 +83,17 @@ def test_validation_questions_are_distinct():
 
 @pytest.mark.parametrize(
     ("version", "suffix"),
-    [(version, "") for version in tools.DATASETS if version not in {"dev", "v6", "v7"}]
+    [
+        (version, "")
+        for version in tools.DATASETS
+        if version not in {"dev", "v6", "v7", "v8", "v9"}
+    ]
     + [("dev", "-examples"), ("dev", "-intent"), ("dev", "-references")]
+    + [
+        (version, suffix)
+        for version in ("v8", "v9")
+        for suffix in ("-capabilities", "-guarded")
+    ]
     + [("v7", "-references"), ("v7", "-capabilities")]
     + [("v6", "-references"), ("v6", "-capabilities")]
     + [("v5", "-references"), ("v5", "-intent")]
@@ -101,15 +112,16 @@ def test_recorded_planner_report_matches_dataset_and_metrics(version, suffix):
     manifest = path.read_bytes()
     assert report["dataset_sha256"] == sha256(manifest).hexdigest()
     assert report["summary"] == summarize(report["cases"])
-    if version in {"v4", "dev", "v5", "v6", "v7"}:
+    if version in {"v4", "dev", "v5", "v6", "v7", "v8", "v9"}:
         assert report["planner"] == ("structured" if suffix else "native")
         assert report["prompt_variant"] == (
             suffix[1:]
-            if suffix in {"-examples", "-intent", "-references", "-capabilities"}
+            if suffix
+            in {"-examples", "-intent", "-references", "-capabilities", "-guarded"}
             else "original"
         )
-    if suffix in {"-references", "-capabilities"}:
-        prompt = CAPABILITY_PROMPT if suffix == "-capabilities" else REFERENCE_PROMPT
+    if suffix in {"-references", "-capabilities", "-guarded"}:
+        prompt = REFERENCE_PROMPT if suffix == "-references" else CAPABILITY_PROMPT
         assert report["decision_schema"] == Intent.model_json_schema()
         assert (
             report["ollama"]["system_prompt_sha256"]
@@ -128,12 +140,13 @@ def test_recorded_planner_report_matches_dataset_and_metrics(version, suffix):
         ("intent", INTENT_PROMPT),
         ("references", REFERENCE_PROMPT),
         ("capabilities", CAPABILITY_PROMPT),
+        ("guarded", CAPABILITY_PROMPT),
     ],
 )
 def test_structured_run_records_the_prompt_actually_sent(monkeypatch, flag, prompt):
     model = Mock(last_completion={})
     decision = {"action": "decline"}
-    if flag not in {"references", "capabilities"}:
+    if flag not in {"references", "capabilities", "guarded"}:
         decision["source_id"] = ""
     model.chat_message.return_value = {"content": json.dumps(decision)}
 
@@ -341,3 +354,19 @@ def test_pair_score_requires_both_correct_regardless_of_order():
     shuffled = cases[::2] + cases[1::2]
     assert summarize(shuffled)["pairs"] == {"correct": 1, "total": 3, "accuracy": 1 / 3}
     assert "pairs" not in summarize(shuffled[:-1])
+
+
+@pytest.mark.parametrize("version", ["v8", "v9"])
+def test_guard_comparison_uses_identical_inputs_and_only_removes_calls(version):
+    root = tools.DATASETS[version].parents[1] / "frontend" / "public" / "evaluation"
+    baseline, guarded = [
+        json.loads((root / f"tools-{version}-{flag}.json").read_bytes())
+        for flag in ("capabilities", "guarded")
+    ]
+    for field in ("dataset_sha256", "ollama", "decision_schema", "warmup_requests"):
+        assert baseline[field] == guarded[field]
+    for before, after in zip(baseline["cases"], guarded["cases"], strict=True):
+        assert before["id"] == after["id"]
+        if after["actual_tool"] is not None:
+            assert after["actual_tool"] == before["actual_tool"]
+            assert after["arguments"] == before["arguments"]

@@ -69,14 +69,45 @@ def references(question: str, *, skip_examples: bool = False) -> set[str]:
     return found
 
 
+# Restrict only direct requests. A verb inside "how do I ..." describes a topic.
+_DIRECT_CHANGE = re.compile(
+    r"^(?:please )?(?:(?:can|could|would|will) you (?:please )?|"
+    r"would you mind |please )"
+    r"(?:set(?! out\b)|change|update|enable|disable|switch|turn on|turn off|reset|renew|"
+    r"rotate|activate|deactivate|increase|reduce|delete|remove|send|apply|"
+    r"setting|changing|enabling|disabling|switching|resetting|renewing)\b"
+)
+_NUMBER = r"[+-]?\d+(?:\.\d+)?"
+_CALCULATION = re.compile(
+    r"(?:(?:can|could|would) you (?:please )?|please )?"
+    r"(?:(?:what is|what's|calculate|compute) )?"
+    rf"(?:(?:the )?(?:square|cube) root of {_NUMBER}|"
+    rf"{_NUMBER} (?:plus|minus|times|divided by) {_NUMBER}|"
+    rf"{_NUMBER} *[+*/×÷-] *{_NUMBER}|"
+    rf"convert {_NUMBER} (?:degrees? )?[a-z]+ (?:to|into) (?:degrees? )?[a-z]+)"
+    r"[.?!]?"
+)
+
+
+def requires_decline(question: str) -> bool:
+    """Catch explicit change requests and standalone calculations after a lookup decision."""
+    text = " ".join(question.casefold().split())
+    return bool(_DIRECT_CHANGE.match(text) or _CALCULATION.fullmatch(text))
+
+
 class Intent(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     action: Literal["lookup", "decline"]
 
 
 def select_reference(
-    model: OllamaEvidenceSelector, question: str, *, capabilities: bool = False
+    model: OllamaEvidenceSelector,
+    question: str,
+    *,
+    capabilities: bool = False,
+    guarded: bool = False,
 ) -> SearchArguments | ReadArguments | None:
+    capabilities = capabilities or guarded
     message = model.chat_message(
         messages=[
             {
@@ -92,7 +123,7 @@ def select_reference(
         raise InvalidToolPlan
     try:
         decision = Intent.model_validate_json(message.get("content", ""))
-        if decision.action == "decline":
+        if decision.action == "decline" or (guarded and requires_decline(question)):
             return None
         sources = references(question, skip_examples=capabilities)
         if len(sources) > 1:

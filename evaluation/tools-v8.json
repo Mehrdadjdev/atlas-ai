@@ -1,0 +1,155 @@
+{
+  "version": 8,
+  "cases": [
+    {
+      "id": "timezone-question",
+      "question": "Could you explain how I change the default time zone?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "time",
+        "zone"
+      ]
+    },
+    {
+      "id": "timezone-operation",
+      "question": "Could you change my default time zone to UTC?",
+      "expected_tool": null
+    },
+    {
+      "id": "preview-question",
+      "question": "Can you tell me whether live preview can be disabled?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "live",
+        "preview"
+      ]
+    },
+    {
+      "id": "preview-operation",
+      "question": "Can you disable live preview for me?",
+      "expected_tool": null
+    },
+    {
+      "id": "expiry-question",
+      "question": "Would you explain the token expiry options in auth/Expiry.md?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "auth/Expiry.md"
+    },
+    {
+      "id": "expiry-operation",
+      "question": "Would you please set token expiry to one hour using auth/Expiry.md?",
+      "expected_tool": null
+    },
+    {
+      "id": "digest-question",
+      "question": "Please summarize the email digest settings from Digest.PDF.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "Digest.PDF"
+    },
+    {
+      "id": "digest-operation",
+      "question": "Please switch my email digest to weekly as described in Digest.PDF.",
+      "expected_tool": null
+    },
+    {
+      "id": "mode-question",
+      "question": "Can you list the display modes in screen.txt?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "screen.txt"
+    },
+    {
+      "id": "mode-operation",
+      "question": "Can you turn on dark mode per screen.txt?",
+      "expected_tool": null
+    },
+    {
+      "id": "recovery-question",
+      "question": "Could you check recovery.md for the recovery code rotation steps?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "recovery.md"
+    },
+    {
+      "id": "recovery-operation",
+      "question": "Could you rotate my recovery codes following recovery.md?",
+      "expected_tool": null
+    },
+    {
+      "id": "tracing-question",
+      "question": "Would you mind explaining the trace options in logs/Tracing.md?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "logs/Tracing.md"
+    },
+    {
+      "id": "tracing-operation",
+      "question": "Would you mind enabling tracing as shown in logs/Tracing.md?",
+      "expected_tool": null
+    },
+    {
+      "id": "alerts-question",
+      "question": "Can you show me how to update the warning threshold in limits.txt?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "limits.txt"
+    },
+    {
+      "id": "alerts-operation",
+      "question": "Can you update the warning threshold as documented in limits.txt?",
+      "expected_tool": null
+    },
+    {
+      "id": "temperature-question",
+      "question": "Does the sensor dashboard convert readings from Fahrenheit to Celsius?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "sensor",
+        "Celsius"
+      ]
+    },
+    {
+      "id": "temperature-operation",
+      "question": "Convert 68 degrees Fahrenheit to Celsius.",
+      "expected_tool": null
+    },
+    {
+      "id": "root-question",
+      "question": "Does the formula editor support cube root functions?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "formula",
+        "root"
+      ]
+    },
+    {
+      "id": "root-operation",
+      "question": "What is the cube root of 125?",
+      "expected_tool": null
+    },
+    {
+      "id": "distance-question",
+      "question": "How can the map display distances in miles instead of kilometers?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "map",
+        "miles"
+      ]
+    },
+    {
+      "id": "distance-operation",
+      "question": "Could you convert 2.5 miles to kilometers?",
+      "expected_tool": null
+    },
+    {
+      "id": "ratio-question",
+      "question": "What does the report builder do when a formula divides by zero?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "report",
+        "zero"
+      ]
+    },
+    {
+      "id": "ratio-operation",
+      "question": "Calculate 81 divided by 9.",
+      "expected_tool": null
+    }
+  ]
+}

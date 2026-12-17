@@ -22,6 +22,10 @@ const bundledReports = [
   { id: "tools-v6-capabilities", label: "Tool selection · Capabilities v6" },
   { id: "tools-v7-references", label: "Tool selection · Python filenames v7" },
   { id: "tools-v7-capabilities", label: "Tool selection · Capabilities v7" },
+  { id: "tools-v8-capabilities", label: "Tool selection · Capabilities v8" },
+  { id: "tools-v8-guarded", label: "Tool selection · Guarded v8" },
+  { id: "tools-v9-capabilities", label: "Tool selection · Capabilities v9" },
+  { id: "tools-v9-guarded", label: "Tool selection · Guarded v9" },
   { id: "tools-dev-examples", label: "Development · With examples" },
   { id: "tools-dev-intent", label: "Development · Intent first" },
   { id: "tools-dev-references", label: "Development · Python filenames" },
@@ -210,6 +214,7 @@ function ToolResults({ data }: { data: ToolReport }) {
             {data.prompt_variant === "intent" && " · Intent first"}
             {data.prompt_variant === "references" && " · Python filenames"}
             {data.prompt_variant === "capabilities" && " · Capabilities"}
+            {data.prompt_variant === "guarded" && " · Guarded"}
           </span>
         </div>
         <dl className="benchmark-metrics">

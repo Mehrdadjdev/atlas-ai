@@ -1,0 +1,155 @@
+{
+  "version": 9,
+  "cases": [
+    {
+      "id": "layout-question",
+      "question": "Can you set out the steps for customizing the home screen?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "home",
+        "screen"
+      ]
+    },
+    {
+      "id": "layout-operation",
+      "question": "I'd like you to customize my home screen right now.",
+      "expected_tool": null
+    },
+    {
+      "id": "sharing-question",
+      "question": "Where can I find the instructions for sharing a folder?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "sharing",
+        "folder"
+      ]
+    },
+    {
+      "id": "sharing-operation",
+      "question": "Would it be possible for you to share my folder with the team?",
+      "expected_tool": null
+    },
+    {
+      "id": "language-question",
+      "question": "Which regional formats does account.md list?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "account.md"
+    },
+    {
+      "id": "language-operation",
+      "question": "I'd like my date format changed to ISO per account.md, please.",
+      "expected_tool": null
+    },
+    {
+      "id": "security-question",
+      "question": "Can you walk me through the MFA requirements in login.pdf?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "login.pdf"
+    },
+    {
+      "id": "security-operation",
+      "question": "If you don't mind, enable MFA for me using login.pdf.",
+      "expected_tool": null
+    },
+    {
+      "id": "reminders-question",
+      "question": "Can you tell me what calendar.txt says about reminders?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "calendar.txt"
+    },
+    {
+      "id": "reminders-operation",
+      "question": "Can you go ahead and stop reminders as shown in calendar.txt?",
+      "expected_tool": null
+    },
+    {
+      "id": "inbox-question",
+      "question": "What are the supported inbox rules according to mail.md?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "mail.md"
+    },
+    {
+      "id": "inbox-operation",
+      "question": "Please could you archive my inbox per mail.md?",
+      "expected_tool": null
+    },
+    {
+      "id": "limits-question",
+      "question": "Could you share what tier.pdf says about bandwidth caps?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "tier.pdf"
+    },
+    {
+      "id": "limits-operation",
+      "question": "Would you be able to raise my bandwidth cap using tier.pdf?",
+      "expected_tool": null
+    },
+    {
+      "id": "colors-question",
+      "question": "Can you explain how to restore defaults in theme.txt?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "theme.txt"
+    },
+    {
+      "id": "colors-operation",
+      "question": "Can you please restore the default colors using theme.txt?",
+      "expected_tool": null
+    },
+    {
+      "id": "percent-question",
+      "question": "How are percentages rounded in the analytics dashboard?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "percentages",
+        "analytics"
+      ]
+    },
+    {
+      "id": "percent-operation",
+      "question": "How much is fifteen percent of 240?",
+      "expected_tool": null
+    },
+    {
+      "id": "length-question",
+      "question": "Does the print dialog support measuring margins in centimeters?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "margins",
+        "centimeters"
+      ]
+    },
+    {
+      "id": "length-operation",
+      "question": "How many centimeters are there in three meters?",
+      "expected_tool": null
+    },
+    {
+      "id": "power-question",
+      "question": "Can the spreadsheet compute powers of two?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "spreadsheet",
+        "powers"
+      ]
+    },
+    {
+      "id": "power-operation",
+      "question": "What's two raised to the tenth power?",
+      "expected_tool": null
+    },
+    {
+      "id": "weight-question",
+      "question": "Can the shipping module show weights in pounds?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "shipping",
+        "pounds"
+      ]
+    },
+    {
+      "id": "weight-operation",
+      "question": "What does 4 kg weigh in pounds?",
+      "expected_tool": null
+    }
+  ]
+}

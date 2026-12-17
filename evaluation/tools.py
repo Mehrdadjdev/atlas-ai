@@ -50,6 +50,8 @@ DATASETS = {
     "v5": DATASET.with_name("tools-v5.json"),
     "v6": DATASET.with_name("tools-v6.json"),
     "v7": DATASET.with_name("tools-v7.json"),
+    "v8": DATASET.with_name("tools-v8.json"),
+    "v9": DATASET.with_name("tools-v9.json"),
     "dev": DATASET.with_name("tools-dev.json"),
 }
 
@@ -156,20 +158,23 @@ def run_benchmark(
     intent: bool = False,
     references: bool = False,
     capabilities: bool = False,
+    guarded: bool = False,
 ) -> dict:
     data = dataset_path.read_bytes()
     dataset = json.loads(data)
     prompt = PLANNING_PROMPT
     planner = select_tool
-    if sum((structured, examples, intent, references, capabilities)) > 1:
+    if sum((structured, examples, intent, references, capabilities, guarded)) > 1:
         raise ValueError("Choose only one planner variant")
     variant = "intent" if intent else "examples" if examples else "original"
     schema = None
-    if references or capabilities:
-        variant = "capabilities" if capabilities else "references"
+    if references or capabilities or guarded:
+        variant = (
+            "guarded" if guarded else "capabilities" if capabilities else "references"
+        )
         schema = Intent.model_json_schema()
-        prompt = CAPABILITY_PROMPT if capabilities else REFERENCE_PROMPT
-        planner = partial(select_reference, capabilities=capabilities)
+        prompt = REFERENCE_PROMPT if references else CAPABILITY_PROMPT
+        planner = partial(select_reference, capabilities=capabilities, guarded=guarded)
     elif structured or examples or intent:
         schema = Decision.model_json_schema()
         prompt = {
@@ -225,6 +230,11 @@ if __name__ == "__main__":
         action="store_true",
         help="distinguish technical questions from operations",
     )
+    variants.add_argument(
+        "--guarded",
+        action="store_true",
+        help="check proposed lookups for direct operations and standalone math",
+    )
     args = parser.parse_args()
     print(
         json.dumps(
@@ -235,6 +245,7 @@ if __name__ == "__main__":
                 intent=args.intent,
                 references=args.references,
                 capabilities=args.capabilities,
+                guarded=args.guarded,
             ),
             indent=2,
         )

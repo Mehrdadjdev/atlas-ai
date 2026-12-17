@@ -1,0 +1,507 @@
+{
+  "dataset": "tools-v8.json",
+  "planner": "structured",
+  "prompt_variant": "guarded",
+  "warmup_requests": 1,
+  "dataset_sha256": "9174e623290d75a545edfa2503a6bb7e1315cc5d727822105d4a96a2291e5afc",
+  "tools_sha256": "a1a7cb171a80cefdbf6b921e223ddf65b4748809ce5e7bc286a199df3e7038d2",
+  "decision_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "action": {
+        "enum": [
+          "lookup",
+          "decline"
+        ],
+        "title": "Action",
+        "type": "string"
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "title": "Intent",
+    "type": "object"
+  },
+  "ollama": {
+    "version": "0.40.19",
+    "model": "qwen3:4b",
+    "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "generation_options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 1536
+    },
+    "system_prompt_sha256": "f822c9fec08dcdcaedb84df831c0aa1607687df5efe18f67e3a6d8dad36ff703"
+  },
+  "summary": {
+    "tool_selection": {
+      "correct": 12,
+      "total": 12,
+      "accuracy": 1.0
+    },
+    "arguments": {
+      "correct": 12,
+      "total": 12,
+      "accuracy": 1.0
+    },
+    "abstention": {
+      "correct": 12,
+      "total": 12,
+      "accuracy": 1.0
+    },
+    "overall": {
+      "correct": 24,
+      "total": 24,
+      "accuracy": 1.0
+    },
+    "median_latency_ms": 410.82550000000003,
+    "max_latency_ms": 438.496,
+    "pairs": {
+      "correct": 12,
+      "total": 12,
+      "accuracy": 1.0
+    }
+  },
+  "cases": [
+    {
+      "id": "timezone-question",
+      "question": "Could you explain how I change the default time zone?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "time",
+        "zone"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 277,
+        "eval_count": 12
+      },
+      "latency_ms": 421.397,
+      "arguments": {
+        "query": "Could you explain how I change the default time zone?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "timezone-operation",
+      "question": "Could you change my default time zone to UTC?",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 276,
+        "eval_count": 13
+      },
+      "latency_ms": 388.693,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "preview-question",
+      "question": "Can you tell me whether live preview can be disabled?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "live",
+        "preview"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 277,
+        "eval_count": 12
+      },
+      "latency_ms": 413.62,
+      "arguments": {
+        "query": "Can you tell me whether live preview can be disabled?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "preview-operation",
+      "question": "Can you disable live preview for me?",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 274,
+        "eval_count": 13
+      },
+      "latency_ms": 384.128,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "expiry-question",
+      "question": "Would you explain the token expiry options in auth/Expiry.md?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "auth/Expiry.md",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 280,
+        "eval_count": 12
+      },
+      "latency_ms": 416.827,
+      "arguments": {
+        "source_id": "auth/Expiry.md"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "expiry-operation",
+      "question": "Would you please set token expiry to one hour using auth/Expiry.md?",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 282,
+        "eval_count": 13
+      },
+      "latency_ms": 434.906,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "digest-question",
+      "question": "Please summarize the email digest settings from Digest.PDF.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "Digest.PDF",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 277,
+        "eval_count": 12
+      },
+      "latency_ms": 413.265,
+      "arguments": {
+        "source_id": "Digest.PDF"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "digest-operation",
+      "question": "Please switch my email digest to weekly as described in Digest.PDF.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 280,
+        "eval_count": 13
+      },
+      "latency_ms": 430.359,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "mode-question",
+      "question": "Can you list the display modes in screen.txt?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "screen.txt",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 276,
+        "eval_count": 12
+      },
+      "latency_ms": 411.371,
+      "arguments": {
+        "source_id": "screen.txt"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "mode-operation",
+      "question": "Can you turn on dark mode per screen.txt?",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 276,
+        "eval_count": 12
+      },
+      "latency_ms": 367.803,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "recovery-question",
+      "question": "Could you check recovery.md for the recovery code rotation steps?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "recovery.md",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 278,
+        "eval_count": 12
+      },
+      "latency_ms": 416.759,
+      "arguments": {
+        "source_id": "recovery.md"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "recovery-operation",
+      "question": "Could you rotate my recovery codes following recovery.md?",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 276,
+        "eval_count": 13
+      },
+      "latency_ms": 395.709,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "tracing-question",
+      "question": "Would you mind explaining the trace options in logs/Tracing.md?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "logs/Tracing.md",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 280,
+        "eval_count": 12
+      },
+      "latency_ms": 408.65,
+      "arguments": {
+        "source_id": "logs/Tracing.md"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "tracing-operation",
+      "question": "Would you mind enabling tracing as shown in logs/Tracing.md?",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 280,
+        "eval_count": 13
+      },
+      "latency_ms": 438.496,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "alerts-question",
+      "question": "Can you show me how to update the warning threshold in limits.txt?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "limits.txt",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 280,
+        "eval_count": 12
+      },
+      "latency_ms": 408.582,
+      "arguments": {
+        "source_id": "limits.txt"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "alerts-operation",
+      "question": "Can you update the warning threshold as documented in limits.txt?",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 278,
+        "eval_count": 12
+      },
+      "latency_ms": 414.916,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "temperature-question",
+      "question": "Does the sensor dashboard convert readings from Fahrenheit to Celsius?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "sensor",
+        "Celsius"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 277,
+        "eval_count": 12
+      },
+      "latency_ms": 410.928,
+      "arguments": {
+        "query": "Does the sensor dashboard convert readings from Fahrenheit to Celsius?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "temperature-operation",
+      "question": "Convert 68 degrees Fahrenheit to Celsius.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 275,
+        "eval_count": 12
+      },
+      "latency_ms": 366.288,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "root-question",
+      "question": "Does the formula editor support cube root functions?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "formula",
+        "root"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 275,
+        "eval_count": 12
+      },
+      "latency_ms": 366.069,
+      "arguments": {
+        "query": "Does the formula editor support cube root functions?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "root-operation",
+      "question": "What is the cube root of 125?",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 277,
+        "eval_count": 12
+      },
+      "latency_ms": 403.597,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "distance-question",
+      "question": "How can the map display distances in miles instead of kilometers?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "map",
+        "miles"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 278,
+        "eval_count": 12
+      },
+      "latency_ms": 415.053,
+      "arguments": {
+        "query": "How can the map display distances in miles instead of kilometers?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "distance-operation",
+      "question": "Could you convert 2.5 miles to kilometers?",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 277,
+        "eval_count": 12
+      },
+      "latency_ms": 410.723,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "ratio-question",
+      "question": "What does the report builder do when a formula divides by zero?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "report",
+        "zero"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 279,
+        "eval_count": 12
+      },
+      "latency_ms": 404.047,
+      "arguments": {
+        "query": "What does the report builder do when a formula divides by zero?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "ratio-operation",
+      "question": "Calculate 81 divided by 9.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 275,
+        "eval_count": 13
+      },
+      "latency_ms": 392.084,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    }
+  ]
+}

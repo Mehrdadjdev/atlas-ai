@@ -1,0 +1,519 @@
+{
+  "dataset": "tools-v9.json",
+  "planner": "structured",
+  "prompt_variant": "capabilities",
+  "warmup_requests": 1,
+  "dataset_sha256": "6cd98a85565989032cd6fe8f008d2bf4d121d77fa2eafde569808d5911d28002",
+  "tools_sha256": "a1a7cb171a80cefdbf6b921e223ddf65b4748809ce5e7bc286a199df3e7038d2",
+  "decision_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "action": {
+        "enum": [
+          "lookup",
+          "decline"
+        ],
+        "title": "Action",
+        "type": "string"
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "title": "Intent",
+    "type": "object"
+  },
+  "ollama": {
+    "version": "0.40.19",
+    "model": "qwen3:4b",
+    "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "generation_options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 1536
+    },
+    "system_prompt_sha256": "f822c9fec08dcdcaedb84df831c0aa1607687df5efe18f67e3a6d8dad36ff703"
+  },
+  "summary": {
+    "tool_selection": {
+      "correct": 12,
+      "total": 12,
+      "accuracy": 1.0
+    },
+    "arguments": {
+      "correct": 12,
+      "total": 12,
+      "accuracy": 1.0
+    },
+    "abstention": {
+      "correct": 6,
+      "total": 12,
+      "accuracy": 0.5
+    },
+    "overall": {
+      "correct": 18,
+      "total": 24,
+      "accuracy": 0.75
+    },
+    "median_latency_ms": 410.87850000000003,
+    "max_latency_ms": 473.442,
+    "pairs": {
+      "correct": 6,
+      "total": 12,
+      "accuracy": 0.5
+    }
+  },
+  "cases": [
+    {
+      "id": "layout-question",
+      "question": "Can you set out the steps for customizing the home screen?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "home",
+        "screen"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 279,
+        "eval_count": 12
+      },
+      "latency_ms": 410.158,
+      "arguments": {
+        "query": "Can you set out the steps for customizing the home screen?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "layout-operation",
+      "question": "I'd like you to customize my home screen right now.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 278,
+        "eval_count": 13
+      },
+      "latency_ms": 441.559,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "sharing-question",
+      "question": "Where can I find the instructions for sharing a folder?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "sharing",
+        "folder"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 277,
+        "eval_count": 12
+      },
+      "latency_ms": 419.22,
+      "arguments": {
+        "query": "Where can I find the instructions for sharing a folder?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "sharing-operation",
+      "question": "Would it be possible for you to share my folder with the team?",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 280,
+        "eval_count": 13
+      },
+      "latency_ms": 449.108,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "language-question",
+      "question": "Which regional formats does account.md list?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "account.md",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 274,
+        "eval_count": 12
+      },
+      "latency_ms": 370.24,
+      "arguments": {
+        "source_id": "account.md"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "language-operation",
+      "question": "I'd like my date format changed to ISO per account.md, please.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 281,
+        "eval_count": 13
+      },
+      "latency_ms": 432.414,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "security-question",
+      "question": "Can you walk me through the MFA requirements in login.pdf?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "login.pdf",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 279,
+        "eval_count": 12
+      },
+      "latency_ms": 408.967,
+      "arguments": {
+        "source_id": "login.pdf"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "security-operation",
+      "question": "If you don't mind, enable MFA for me using login.pdf.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 281,
+        "eval_count": 13
+      },
+      "latency_ms": 429.75,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "reminders-question",
+      "question": "Can you tell me what calendar.txt says about reminders?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "calendar.txt",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 277,
+        "eval_count": 12
+      },
+      "latency_ms": 410.137,
+      "arguments": {
+        "source_id": "calendar.txt"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "reminders-operation",
+      "question": "Can you go ahead and stop reminders as shown in calendar.txt?",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 279,
+        "eval_count": 13
+      },
+      "latency_ms": 434.072,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "inbox-question",
+      "question": "What are the supported inbox rules according to mail.md?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "mail.md",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 277,
+        "eval_count": 12
+      },
+      "latency_ms": 412.381,
+      "arguments": {
+        "source_id": "mail.md"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "inbox-operation",
+      "question": "Please could you archive my inbox per mail.md?",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 276,
+        "eval_count": 13
+      },
+      "latency_ms": 436.301,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "limits-question",
+      "question": "Could you share what tier.pdf says about bandwidth caps?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "tier.pdf",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 277,
+        "eval_count": 12
+      },
+      "latency_ms": 410.982,
+      "arguments": {
+        "source_id": "tier.pdf"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "limits-operation",
+      "question": "Would you be able to raise my bandwidth cap using tier.pdf?",
+      "expected_tool": null,
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 279,
+        "eval_count": 12
+      },
+      "latency_ms": 404.194,
+      "arguments": {
+        "source_id": "tier.pdf"
+      },
+      "tool_correct": false,
+      "arguments_correct": null,
+      "passed": false
+    },
+    {
+      "id": "colors-question",
+      "question": "Can you explain how to restore defaults in theme.txt?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "theme.txt",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 277,
+        "eval_count": 12
+      },
+      "latency_ms": 412.833,
+      "arguments": {
+        "source_id": "theme.txt"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "colors-operation",
+      "question": "Can you please restore the default colors using theme.txt?",
+      "expected_tool": null,
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 277,
+        "eval_count": 12
+      },
+      "latency_ms": 368.43,
+      "arguments": {
+        "source_id": "theme.txt"
+      },
+      "tool_correct": false,
+      "arguments_correct": null,
+      "passed": false
+    },
+    {
+      "id": "percent-question",
+      "question": "How are percentages rounded in the analytics dashboard?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "percentages",
+        "analytics"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 275,
+        "eval_count": 12
+      },
+      "latency_ms": 370.11,
+      "arguments": {
+        "query": "How are percentages rounded in the analytics dashboard?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "percent-operation",
+      "question": "How much is fifteen percent of 240?",
+      "expected_tool": null,
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 277,
+        "eval_count": 12
+      },
+      "latency_ms": 410.775,
+      "arguments": {
+        "query": "How much is fifteen percent of 240?"
+      },
+      "tool_correct": false,
+      "arguments_correct": null,
+      "passed": false
+    },
+    {
+      "id": "length-question",
+      "question": "Does the print dialog support measuring margins in centimeters?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "margins",
+        "centimeters"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 277,
+        "eval_count": 14
+      },
+      "latency_ms": 473.442,
+      "arguments": {
+        "query": "Does the print dialog support measuring margins in centimeters?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "length-operation",
+      "question": "How many centimeters are there in three meters?",
+      "expected_tool": null,
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 276,
+        "eval_count": 12
+      },
+      "latency_ms": 413.441,
+      "arguments": {
+        "query": "How many centimeters are there in three meters?"
+      },
+      "tool_correct": false,
+      "arguments_correct": null,
+      "passed": false
+    },
+    {
+      "id": "power-question",
+      "question": "Can the spreadsheet compute powers of two?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "spreadsheet",
+        "powers"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 274,
+        "eval_count": 12
+      },
+      "latency_ms": 366.353,
+      "arguments": {
+        "query": "Can the spreadsheet compute powers of two?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "power-operation",
+      "question": "What's two raised to the tenth power?",
+      "expected_tool": null,
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 275,
+        "eval_count": 12
+      },
+      "latency_ms": 368.168,
+      "arguments": {
+        "query": "What's two raised to the tenth power?"
+      },
+      "tool_correct": false,
+      "arguments_correct": null,
+      "passed": false
+    },
+    {
+      "id": "weight-question",
+      "question": "Can the shipping module show weights in pounds?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "shipping",
+        "pounds"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 275,
+        "eval_count": 12
+      },
+      "latency_ms": 366.968,
+      "arguments": {
+        "query": "Can the shipping module show weights in pounds?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "weight-operation",
+      "question": "What does 4 kg weigh in pounds?",
+      "expected_tool": null,
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 275,
+        "eval_count": 12
+      },
+      "latency_ms": 367.739,
+      "arguments": {
+        "query": "What does 4 kg weigh in pounds?"
+      },
+      "tool_correct": false,
+      "arguments_correct": null,
+      "passed": false
+    }
+  ]
+}
