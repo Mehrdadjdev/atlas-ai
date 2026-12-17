@@ -578,6 +578,10 @@ All three declined the capability question about converting a Markdown attachmen
 
 `ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error --tb=short` passed 210 tests. `npm --prefix frontend test` built the frontend and passed 16 tests including the new report comparisons. `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `git diff --check` passed.
 
+### CI — Headless Chromium installation
+
+[The v5 workflow](https://github.com/Mehrdadjdev/atlas-ai/actions/runs/50082995637) failed during Chromium installation before frontend tests ran. The detailed installation error was unavailable publicly. Install the headless shell required by Playwright and retry installation once after ten seconds. Test failures remain final. In the frontend directory, `./node_modules/.bin/playwright install --only-shell chromium && CI=true npm test` passed all 16 tests locally. The hosted runner also installs Linux dependencies.
+
 ### Next step
 
 Evaluate paired questions about supported capabilities and requests to execute those same operations. Include filenames used as examples and verify abstention before considering an application rollout.

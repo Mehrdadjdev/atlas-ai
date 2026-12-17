@@ -68,8 +68,13 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Install headless Chromium
+        run: |
+          if ! npx playwright install --with-deps --only-shell chromium; then
+            echo "::warning::Chromium installation failed. Retrying once in 10 seconds."
+            sleep 10
+            npx playwright install --with-deps --only-shell chromium
+          fi
 
       - name: Build and test the question and citation flows
         run: npm test
