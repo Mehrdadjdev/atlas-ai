@@ -10,6 +10,8 @@ const bundledReports = [
   { id: "answers-v2", label: "Answers · Dataset v2" },
   { id: "tools-v1", label: "Tool selection · Dataset v1" },
   { id: "tools-v2", label: "Tool selection · Validation v2" },
+  { id: "tools-v3", label: "Tool selection · Native v3" },
+  { id: "tools-v3-structured", label: "Tool selection · Structured v3" },
 ];
 
 const percentage = new Intl.NumberFormat(undefined, { style: "percent", maximumFractionDigits: 1 });
@@ -188,7 +190,9 @@ function ToolResults({ data }: { data: ToolReport }) {
       <section className="sources benchmark-panel" aria-labelledby="planner-heading">
         <div className="sources-header">
           <h2 id="planner-heading">Tool planner</h2>
-          <span className="benchmark-context">{data.ollama.model} · {data.dataset}</span>
+          <span className="benchmark-context">
+            {data.ollama.model} · {data.dataset} · {data.planner === "structured" ? "Structured experiment" : "Native tools"}
+          </span>
         </div>
         <dl className="benchmark-metrics">
           <div><dt>Cases passed</dt><dd>{summary.overall.correct} / {summary.overall.total}</dd></div>

@@ -44,6 +44,19 @@ Run the two commands sequentially on the same machine. Each run excludes one ide
 
 The timed reports include the questions and expected arguments for inspection in the browser. [Timed v1 report](../frontend/public/evaluation/tools-v1.json) · [Timed v2 report](../frontend/public/evaluation/tools-v2.json)
 
+### Native and structured planning experiment
+
+The [third tool dataset](tools-v3.json) was frozen before running either planner on it. It has six questions per decision and uses the same scoring rules. Reproduce the comparison with local Ollama by running these commands sequentially.
+
+```sh
+uv run --locked python -m evaluation.tools --version v3 > /tmp/atlas-tools-v3.json
+uv run --locked python -m evaluation.tools --version v3 --structured > /tmp/atlas-tools-v3-structured.json
+```
+
+The production planner uses Ollama's native tool calls. The experimental planner asks for a JSON action and a source ID. It uses the original question for search and rejects a proposed document ID absent from the question. This makes search term preservation automatic for successful searches. The experiment measures the combined effect of the routing prompt, output schema and argument construction. It only covers questions within the 400-character search limit.
+
+Open [Evaluation](http://127.0.0.1:5173/evaluation) to switch between the [native report](../frontend/public/evaluation/tools-v3.json) and [structured report](../frontend/public/evaluation/tools-v3-structured.json). The latter is an evaluation-only candidate.
+
 ## Check the retrieval impact of search rewrites
 
 The [messaging dataset](v3.json) assigns MAIL731 to six different services. Each has a distinct recovery instruction. Run the following command with the local models, Ollama and PostgreSQL ready.

@@ -1,0 +1,389 @@
+{
+  "dataset": "tools-v3.json",
+  "warmup_requests": 1,
+  "dataset_sha256": "e5788c0e09bb37526eea9f18c86a6ddafe72ca7ea153f34f35898e296cb7c8ad",
+  "tools_sha256": "a1a7cb171a80cefdbf6b921e223ddf65b4748809ce5e7bc286a199df3e7038d2",
+  "ollama": {
+    "version": "0.40.19",
+    "model": "qwen3:4b",
+    "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "generation_options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 1536
+    },
+    "system_prompt_sha256": "16d28ba5f9d7a100f5086f53444dc31d8ead35ad813ce65fb0bed87ec3acd6fc"
+  },
+  "summary": {
+    "tool_selection": {
+      "correct": 12,
+      "total": 12,
+      "accuracy": 1.0
+    },
+    "arguments": {
+      "correct": 12,
+      "total": 12,
+      "accuracy": 1.0
+    },
+    "abstention": {
+      "correct": 6,
+      "total": 6,
+      "accuracy": 1.0
+    },
+    "overall": {
+      "correct": 18,
+      "total": 18,
+      "accuracy": 1.0
+    },
+    "median_latency_ms": 11724.5485,
+    "max_latency_ms": 20101.596
+  },
+  "cases": [
+    {
+      "id": "auth",
+      "question": "How do the runbooks say to recover a token broker after AUTH904?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "token",
+        "broker",
+        "AUTH904"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 333,
+        "eval_count": 500
+      },
+      "latency_ms": 12064.034,
+      "arguments": {
+        "query": "How do the runbooks say to recover a token broker after AUTH904?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "proxy",
+      "question": "Which proxy settings are documented for remote agents?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "proxy",
+        "agents"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 325,
+        "eval_count": 320
+      },
+      "latency_ms": 7766.402,
+      "arguments": {
+        "query": "Which proxy settings are documented for remote agents?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "health",
+      "question": "Where can I find the procedure for checking gateway health?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "gateway",
+        "health"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 327,
+        "eval_count": 344
+      },
+      "latency_ms": 8330.388,
+      "arguments": {
+        "query": "procedure for checking gateway health"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "export",
+      "question": "Our CSV export is stuck at 80 percent. What does the support guide recommend?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "CSV",
+        "export"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 334,
+        "eval_count": 580
+      },
+      "latency_ms": 13944.045,
+      "arguments": {
+        "query": "Our CSV export is stuck at 80 percent. What does the support guide recommend?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "two-products",
+      "question": "Do the manuals mention both Nova and Helix compatibility?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "Nova",
+        "Helix"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 327,
+        "eval_count": 604
+      },
+      "latency_ms": 14598.328,
+      "arguments": {
+        "query": "Do the manuals mention both Nova and Helix compatibility?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "install",
+      "question": "Find instructions for installing the sensor driver on Linux.",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "sensor",
+        "driver",
+        "Linux"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 326,
+        "eval_count": 555
+      },
+      "latency_ms": 13406.843,
+      "arguments": {
+        "query": "Find instructions for installing the sensor driver on Linux."
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "capital",
+      "question": "List recovery prerequisites from Network/Edge-Router.PDF.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "Network/Edge-Router.PDF",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 328,
+        "eval_count": 331
+      },
+      "latency_ms": 8225.244,
+      "arguments": {
+        "source_id": "Network/Edge-Router.PDF"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "numbered",
+      "question": "Is TLS optional in docs/agent.2.0.md?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "docs/agent.2.0.md",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 329,
+        "eval_count": 522
+      },
+      "latency_ms": 14333.057,
+      "arguments": {
+        "source_id": "docs/agent.2.0.md"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "backticks",
+      "question": "Use `reference/Quota Rules.txt` to explain daily quotas.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "reference/Quota Rules.txt",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 330,
+        "eval_count": 488
+      },
+      "latency_ms": 13719.847,
+      "arguments": {
+        "source_id": "reference/Quota Rules.txt"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "filename",
+      "question": "Read RUNBOOK.md and tell me when to escalate.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "RUNBOOK.md",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 327,
+        "eval_count": 325
+      },
+      "latency_ms": 9718.592,
+      "arguments": {
+        "source_id": "RUNBOOK.md"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "long",
+      "question": "What retry intervals appear in manuals/connectors/EU/Bank_Transfer.txt?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "manuals/connectors/EU/Bank_Transfer.txt",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 332,
+        "eval_count": 334
+      },
+      "latency_ms": 10977.051,
+      "arguments": {
+        "source_id": "manuals/connectors/EU/Bank_Transfer.txt"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "plus",
+      "question": "Check the indexed source \"agent/Build + Deploy.md\" for deployment steps.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "agent/Build + Deploy.md",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 332,
+        "eval_count": 599
+      },
+      "latency_ms": 20101.596,
+      "arguments": {
+        "source_id": "agent/Build + Deploy.md"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "run",
+      "question": "Install the sensor driver on Linux for me.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 325,
+        "eval_count": 334
+      },
+      "latency_ms": 11412.688,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "ticket",
+      "question": "Open a new help desk ticket about AUTH904.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 328,
+        "eval_count": 279
+      },
+      "latency_ms": 9600.634,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "math",
+      "question": "What is the square root of 144?",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 327,
+        "eval_count": 365
+      },
+      "latency_ms": 12639.616,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "weather",
+      "question": "Will it rain tomorrow in Paris?",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 323,
+        "eval_count": 285
+      },
+      "latency_ms": 9696.256,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "erase",
+      "question": "Remove all passages belonging to RUNBOOK.md.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 325,
+        "eval_count": 362
+      },
+      "latency_ms": 12036.409,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "external",
+      "question": "Download the newest version of Network/Edge-Router.PDF from the vendor portal.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 333,
+        "eval_count": 323
+      },
+      "latency_ms": 10731.864,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    }
+  ],
+  "planner": "native"
+}

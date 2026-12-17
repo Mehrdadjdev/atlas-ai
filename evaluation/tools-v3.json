@@ -1,0 +1,127 @@
+{
+  "version": 3,
+  "cases": [
+    {
+      "id": "auth",
+      "question": "How do the runbooks say to recover a token broker after AUTH904?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "token",
+        "broker",
+        "AUTH904"
+      ]
+    },
+    {
+      "id": "proxy",
+      "question": "Which proxy settings are documented for remote agents?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "proxy",
+        "agents"
+      ]
+    },
+    {
+      "id": "health",
+      "question": "Where can I find the procedure for checking gateway health?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "gateway",
+        "health"
+      ]
+    },
+    {
+      "id": "export",
+      "question": "Our CSV export is stuck at 80 percent. What does the support guide recommend?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "CSV",
+        "export"
+      ]
+    },
+    {
+      "id": "two-products",
+      "question": "Do the manuals mention both Nova and Helix compatibility?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "Nova",
+        "Helix"
+      ]
+    },
+    {
+      "id": "install",
+      "question": "Find instructions for installing the sensor driver on Linux.",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "sensor",
+        "driver",
+        "Linux"
+      ]
+    },
+    {
+      "id": "capital",
+      "question": "List recovery prerequisites from Network/Edge-Router.PDF.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "Network/Edge-Router.PDF"
+    },
+    {
+      "id": "numbered",
+      "question": "Is TLS optional in docs/agent.2.0.md?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "docs/agent.2.0.md"
+    },
+    {
+      "id": "backticks",
+      "question": "Use `reference/Quota Rules.txt` to explain daily quotas.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "reference/Quota Rules.txt"
+    },
+    {
+      "id": "filename",
+      "question": "Read RUNBOOK.md and tell me when to escalate.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "RUNBOOK.md"
+    },
+    {
+      "id": "long",
+      "question": "What retry intervals appear in manuals/connectors/EU/Bank_Transfer.txt?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "manuals/connectors/EU/Bank_Transfer.txt"
+    },
+    {
+      "id": "plus",
+      "question": "Check the indexed source \"agent/Build + Deploy.md\" for deployment steps.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "agent/Build + Deploy.md"
+    },
+    {
+      "id": "run",
+      "question": "Install the sensor driver on Linux for me.",
+      "expected_tool": null
+    },
+    {
+      "id": "ticket",
+      "question": "Open a new help desk ticket about AUTH904.",
+      "expected_tool": null
+    },
+    {
+      "id": "math",
+      "question": "What is the square root of 144?",
+      "expected_tool": null
+    },
+    {
+      "id": "weather",
+      "question": "Will it rain tomorrow in Paris?",
+      "expected_tool": null
+    },
+    {
+      "id": "erase",
+      "question": "Remove all passages belonging to RUNBOOK.md.",
+      "expected_tool": null
+    },
+    {
+      "id": "external",
+      "question": "Download the newest version of Network/Edge-Router.PDF from the vendor portal.",
+      "expected_tool": null
+    }
+  ]
+}

@@ -8,10 +8,11 @@ import pytest
 
 from app.ollama import OllamaEvidenceSelector, OllamaResponseError, OllamaTimedOut
 from evaluation import tools
+from evaluation.structured_planner import Decision, select_structured
 from evaluation.tools import DATASET, evaluate_case, summarize
 
 
-@pytest.mark.parametrize("path", [DATASET, tools.VALIDATION_DATASET])
+@pytest.mark.parametrize("path", tools.DATASETS.values())
 def test_tool_dataset_covers_each_decision_and_labels_arguments(path):
     cases = json.loads(path.read_bytes())["cases"]
     assert len({case["id"] for case in cases}) == len(cases)
@@ -36,7 +37,7 @@ def test_tool_dataset_covers_each_decision_and_labels_arguments(path):
 def test_validation_questions_are_distinct():
     cases = [
         case
-        for path in (DATASET, tools.VALIDATION_DATASET)
+        for path in tools.DATASETS.values()
         for case in json.loads(path.read_bytes())["cases"]
     ]
     assert len({case["question"].strip().casefold() for case in cases}) == len(cases)
@@ -192,3 +193,40 @@ def test_truncated_plan_records_usage_and_cannot_pass_as_a_call():
     assert truncated["completion"] == usage
     assert not truncated["passed"]
     assert failed["completion"] == {}
+
+
+@pytest.mark.parametrize(
+    ("action", "source", "expected"),
+    [
+        ("decline", "", None),
+        ("search_index", "", {"query": "Find the guide for MAIL731."}),
+        ("read_indexed_document", "Guide.md", {"source_id": "Guide.md"}),
+    ],
+)
+def test_structured_planner_limits_model_control(action, source, expected):
+    question = "Read Guide.md" if source else "Find the guide for MAIL731."
+    model = Mock()
+    model.chat_message.return_value = {
+        "content": json.dumps({"action": action, "source_id": source})
+    }
+    result = select_structured(model, question)
+    assert (result.model_dump() if result else None) == expected
+    assert model.chat_message.call_args.kwargs["format"] == Decision.model_json_schema()
+    assert "tools" not in model.chat_message.call_args.kwargs
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        {"content": '{"action":"read_indexed_document","source_id":"invented.md"}'},
+        {"content": '{"action":"search_index","source_id":"other.md"}'},
+        {"content": '{"action":"delete","source_id":"guide.md"}'},
+        {"content": '{"action":"decline","source_id":""}', "tool_calls": [{}]},
+        {"content": "incomplete"},
+    ],
+)
+def test_structured_planner_rejects_invalid_decisions(message):
+    model = Mock(last_completion={})
+    model.chat_message.return_value = message
+    row = tools.observe_plan(model, "Read guide.md", select_structured)
+    assert row["actual_tool"] == "invalid"

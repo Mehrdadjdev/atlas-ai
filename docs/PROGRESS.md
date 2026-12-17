@@ -519,6 +519,14 @@ The full question ranked the correct passage first on 6/6 cases. Five searches r
 
 `ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error` passed 159 tests. Ruff lint and formatting passed. Live Chromium verified the failed-case filter and slowest-first ordering in the dashboard.
 
+### 2026-12-17 · Planner comparison
+
+Ran `.venv/bin/python -m evaluation.tools --version v3` and repeated with `--structured` on 18 frozen cases. The native run used the same runner through `run_benchmark` before the CLI gained its v3 option. Both used Qwen3 4B, temperature 0, seed 42, context 4,096 and output budget 1,536 with one excluded warm-up.
+
+The native planner passed 18/18 with median 11.72 s. The experimental structured prompt declined every request, passing only the six abstentions with median 0.62 s. Keep native planning in production. Both reports are available in Evaluation.
+
+`ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error` passed 168 tests. `npm --prefix frontend test` passed 16 tests including the production build. Ruff lint and format passed.
+
 ### Next step
 
-Measure whether a more constrained planner can avoid generation failures and reduce latency without losing correct refusals.
+Review the structured candidate's excessive abstention on a development set before evaluating another candidate.

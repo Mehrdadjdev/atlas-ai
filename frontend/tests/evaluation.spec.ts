@@ -81,3 +81,17 @@ test("inspects timed planner reports and filters failures on mobile", async ({ p
   await expect(reports).toHaveValue("imported");
   await expect(page.getByRole("region", { name: "Tool planner" })).toContainText("tools-v1.json");
 });
+
+test("distinguishes native and experimental planning on the same questions", async ({ page }) => {
+  await page.goto("/evaluation");
+  const reports = page.getByRole("combobox", { name: "Report", exact: true });
+  const panel = page.getByRole("region", { name: "Tool planner" });
+  await reports.selectOption("tools-v3");
+  await expect(panel).toContainText("Native tools");
+  const questions = page.getByRole("region", { name: "Planner decisions" }).locator("summary strong");
+  await expect(questions).toHaveCount(18);
+  const original = await questions.allTextContents();
+  await reports.selectOption("tools-v3-structured");
+  await expect(panel).toContainText("Structured experiment");
+  await expect(questions).toHaveText(original);
+});

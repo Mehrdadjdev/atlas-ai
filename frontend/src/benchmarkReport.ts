@@ -76,6 +76,7 @@ type ToolCase = {
 };
 
 export type ToolReport = {
+  planner?: "native" | "structured";
   dataset: string;
   dataset_sha256: string;
   ollama: { model: string; version: string };
@@ -199,6 +200,7 @@ function isToolReport(value: unknown): value is ToolReport {
   if (!isRecord(value) || !isRecord(value.summary) || !isRecord(value.ollama)) return false;
   const summary = value.summary;
   return typeof value.dataset === "string" && typeof value.dataset_sha256 === "string" &&
+    (value.planner === undefined || value.planner === "native" || value.planner === "structured") &&
     typeof value.ollama.model === "string" && typeof value.ollama.version === "string" &&
     isScore(summary.tool_selection) && isScore(summary.arguments) &&
     isScore(summary.abstention) && isScore(summary.overall) &&

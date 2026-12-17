@@ -25,17 +25,23 @@ from app.tool_workflow import (
     select_tool,
 )
 from evaluation.answers import ollama_metadata
+from evaluation.structured_planner import PROMPT, Decision, select_structured
 
 DATASET = Path(__file__).with_name("tools-v1.json")
 VALIDATION_DATASET = DATASET.with_name("tools-v2.json")
+DATASETS = {
+    "v1": DATASET,
+    "v2": VALIDATION_DATASET,
+    "v3": DATASET.with_name("tools-v3.json"),
+}
 
 
-def observe_plan(model, question: str) -> dict:
+def observe_plan(model, question: str, planner=select_tool) -> dict:
     actual = None
     arguments = None
     started = perf_counter()
     try:
-        arguments = select_tool(model, question)
+        arguments = planner(model, question)
     except InvalidToolPlan:
         actual = "invalid"
     except OllamaResponseError:
@@ -56,9 +62,9 @@ def observe_plan(model, question: str) -> dict:
     }
 
 
-def evaluate_case(model, case: dict) -> dict:
+def evaluate_case(model, case: dict, planner=select_tool) -> dict:
     expected = case["expected_tool"]
-    plan = observe_plan(model, case["question"])
+    plan = observe_plan(model, case["question"], planner)
     arguments = plan["arguments"]
     correct = plan["actual_tool"] == expected
     argument_match = None
@@ -103,20 +109,25 @@ def summarize(rows: list[dict]) -> dict:
     }
 
 
-def run_benchmark(dataset_path: Path = DATASET) -> dict:
+def run_benchmark(dataset_path: Path = DATASET, *, structured: bool = False) -> dict:
     data = dataset_path.read_bytes()
     dataset = json.loads(data)
-    provider = ollama_metadata(OllamaSettings(), prompt=PLANNING_PROMPT)
+    planner = select_structured if structured else select_tool
+    provider = ollama_metadata(
+        OllamaSettings(), prompt=PROMPT if structured else PLANNING_PROMPT
+    )
     provider["generation_options"] = PLANNING_OPTIONS
     with closing(get_evidence_selector()) as selectors:
         model = next(selectors)
-        select_tool(model, "Find the onboarding guide for new operators.")
-        rows = [evaluate_case(model, case) for case in dataset["cases"]]
+        planner(model, "Find the onboarding guide for new operators.")
+        rows = [evaluate_case(model, case, planner) for case in dataset["cases"]]
     return {
         "dataset": dataset_path.name,
+        "planner": "structured" if structured else "native",
         "warmup_requests": 1,
         "dataset_sha256": sha256(data).hexdigest(),
         "tools_sha256": sha256(json.dumps(TOOLS, sort_keys=True).encode()).hexdigest(),
+        "decision_schema": Decision.model_json_schema() if structured else None,
         "ollama": provider,
         "summary": summarize(rows),
         "cases": rows,
@@ -125,7 +136,15 @@ def run_benchmark(dataset_path: Path = DATASET) -> dict:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", choices=("v1", "v2"), default="v1")
+    parser.add_argument("--version", choices=DATASETS, default="v1")
+    parser.add_argument(
+        "--structured",
+        action="store_true",
+        help="evaluate the experimental JSON router",
+    )
     args = parser.parse_args()
-    dataset_path = VALIDATION_DATASET if args.version == "v2" else DATASET
-    print(json.dumps(run_benchmark(dataset_path), indent=2))
+    print(
+        json.dumps(
+            run_benchmark(DATASETS[args.version], structured=args.structured), indent=2
+        )
+    )
