@@ -620,6 +620,23 @@ Both planners still proposed document reads for raising a bandwidth cap and rest
 
 `ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error --tb=short` passed 252 tests. `npm --prefix frontend test` built the frontend and passed 18 tests. `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `git diff --check` passed.
 
+### Phase 6 — Three intent categories
+
+Added a three-class classifier to the evaluation harness. The model predicts documentation, operation or unrelated. Only documentation can proceed through the same Python checks as the guarded planner. The dashboard shows the predicted label separately from the proposed tool. The application still uses native planning.
+
+[Reproduction commands](../evaluation/README.md#three-intent-categories) use Ollama 0.40.19 with qwen3:4b, seed 42, temperature 0, context 4096 and output budget 1536. We froze v10 before testing, ran the planners sequentially and excluded one warm-up per run. Each question was timed once through validation. No tool ran.
+
+| Dataset and planner | Correct arguments | Declines | Passed | Both correct | Median |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| v10 Guarded | 12/12 | 7/12 | 19/24 | 7/12 | 416 ms |
+| v10 Three intents | 11/12 | 12/12 | 23/24 | 11/12 | 461 ms |
+| v9 Guarded | 12/12 | 6/12 | 18/24 | 6/12 | 413 ms |
+| v9 Three intents | 12/12 | 12/12 | 24/24 | 12/12 | 462 ms |
+
+On v10 the raw classifier got 11/12 documentation labels, 8/8 operations and 4/4 unrelated tasks correct. It mistook a request for instructions about locking a stolen tablet for an operation. Across v1–v9 and dev, the new planner passed 199/204 against 198/204 for the guarded baseline, using the earlier guarded runs for v1–v8 and dev. The v9 fixes came with five regressions. Three valid questions were declined (relay-search, mail-question, queue-question). Two requests led to proposed indexed reads (disk and filter-operation). Neither local file access nor a settings change occurred. Keep the classifier experimental.
+
+`ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error --tb=short` passed 264 tests. `npm --prefix frontend test` built the app and passed 19 tests. `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `git diff --check` passed.
+
 ### Next step
 
-Evaluate a classifier with separate labels for documentation, requested changes and unrelated tasks on indirect requests. Retain the v9 failures as regression cases and reserve new paraphrases for validation.
+Test the difference between indexed sources and requests for local or external files. Include identical filenames across contexts and verify that unsupported locations never produce a read proposal.

@@ -28,8 +28,11 @@ from app.tool_workflow import (
 from evaluation.answers import ollama_metadata
 from evaluation.reference_planner import (
     CAPABILITY_PROMPT,
+    CATEGORY_PROMPT,
     REFERENCE_PROMPT,
+    Category,
     Intent,
+    classify,
     select_reference,
 )
 from evaluation.structured_planner import (
@@ -52,6 +55,7 @@ DATASETS = {
     "v7": DATASET.with_name("tools-v7.json"),
     "v8": DATASET.with_name("tools-v8.json"),
     "v9": DATASET.with_name("tools-v9.json"),
+    "v10": DATASET.with_name("tools-v10.json"),
     "dev": DATASET.with_name("tools-dev.json"),
 }
 
@@ -59,9 +63,15 @@ DATASETS = {
 def observe_plan(model, question: str, planner=select_tool) -> dict:
     actual = None
     arguments = None
+    category = None
     started = perf_counter()
     try:
-        arguments = planner(model, question)
+        result = planner(model, question)
+        if isinstance(result, Category):
+            category = result.intent
+            arguments = result.arguments(question)
+        else:
+            arguments = result
     except InvalidToolPlan:
         actual = "invalid"
     except OllamaResponseError:
@@ -75,6 +85,7 @@ def observe_plan(model, question: str, planner=select_tool) -> dict:
         actual = "read_indexed_document"
 
     return {
+        **({"predicted_intent": category} if planner is classify else {}),
         "actual_tool": actual,
         "completion": model.last_completion,
         "latency_ms": round(latency_ms, 3),
@@ -147,6 +158,14 @@ def summarize(rows: list[dict]) -> dict:
             {"passed": passed and operations[key]} for key, passed in questions.items()
         ]
         summary["pairs"] = metric(pairs, "passed")
+    if rows and all(
+        "expected_intent" in row and "predicted_intent" in row for row in rows
+    ):
+        labels = [
+            {"correct": row["expected_intent"] == row["predicted_intent"]}
+            for row in rows
+        ]
+        summary["intent"] = metric(labels, "correct")
     return summary
 
 
@@ -159,16 +178,35 @@ def run_benchmark(
     references: bool = False,
     capabilities: bool = False,
     guarded: bool = False,
+    categories: bool = False,
 ) -> dict:
     data = dataset_path.read_bytes()
     dataset = json.loads(data)
     prompt = PLANNING_PROMPT
     planner = select_tool
-    if sum((structured, examples, intent, references, capabilities, guarded)) > 1:
+    if (
+        sum(
+            (
+                structured,
+                examples,
+                intent,
+                references,
+                capabilities,
+                guarded,
+                categories,
+            )
+        )
+        > 1
+    ):
         raise ValueError("Choose only one planner variant")
     variant = "intent" if intent else "examples" if examples else "original"
     schema = None
-    if references or capabilities or guarded:
+    if categories:
+        variant = "categories"
+        schema = Category.model_json_schema()
+        prompt = CATEGORY_PROMPT
+        planner = classify
+    elif references or capabilities or guarded:
         variant = (
             "guarded" if guarded else "capabilities" if capabilities else "references"
         )
@@ -235,6 +273,11 @@ if __name__ == "__main__":
         action="store_true",
         help="check proposed lookups for direct operations and standalone math",
     )
+    variants.add_argument(
+        "--categories",
+        action="store_true",
+        help="classify documentation, operations and unrelated tasks",
+    )
     args = parser.parse_args()
     print(
         json.dumps(
@@ -246,6 +289,7 @@ if __name__ == "__main__":
                 references=args.references,
                 capabilities=args.capabilities,
                 guarded=args.guarded,
+                categories=args.categories,
             ),
             indent=2,
         )

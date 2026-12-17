@@ -8,7 +8,13 @@ import pytest
 
 from app.ollama import OllamaEvidenceSelector, OllamaResponseError, OllamaTimedOut
 from evaluation import tools
-from evaluation.reference_planner import CAPABILITY_PROMPT, REFERENCE_PROMPT, Intent
+from evaluation.reference_planner import (
+    CAPABILITY_PROMPT,
+    CATEGORY_PROMPT,
+    REFERENCE_PROMPT,
+    Category,
+    Intent,
+)
 from evaluation.structured_planner import (
     EXAMPLE_PROMPT,
     INTENT_PROMPT,
@@ -27,7 +33,7 @@ def test_tool_dataset_covers_each_decision_and_labels_arguments(path):
         "search_index": 6,
         "read_indexed_document": 6,
         None: 12
-        if path.stem in {"tools-v6", "tools-v7", "tools-v8", "tools-v9"}
+        if path.stem in {"tools-v6", "tools-v7", "tools-v8", "tools-v9", "tools-v10"}
         else 6,
     }
     for case in cases:
@@ -58,7 +64,7 @@ def test_development_cases_pair_lookups_and_actions_on_the_same_source():
         assert read["source_id"] not in search["question"]
 
 
-@pytest.mark.parametrize("version", ["v6", "v7", "v8", "v9"])
+@pytest.mark.parametrize("version", ["v6", "v7", "v8", "v9", "v10"])
 def test_pairs_every_question_with_an_unsupported_operation(version):
     cases = json.loads(tools.DATASETS[version].read_bytes())["cases"]
     by_id = {case["id"]: case for case in cases}
@@ -86,7 +92,7 @@ def test_validation_questions_are_distinct():
     [
         (version, "")
         for version in tools.DATASETS
-        if version not in {"dev", "v6", "v7", "v8", "v9"}
+        if version not in {"dev", "v6", "v7", "v8", "v9", "v10"}
     ]
     + [("dev", "-examples"), ("dev", "-intent"), ("dev", "-references")]
     + [
@@ -94,6 +100,7 @@ def test_validation_questions_are_distinct():
         for version in ("v8", "v9")
         for suffix in ("-capabilities", "-guarded")
     ]
+    + [("v10", "-guarded"), ("v10", "-categories"), ("v9", "-categories")]
     + [("v7", "-references"), ("v7", "-capabilities")]
     + [("v6", "-references"), ("v6", "-capabilities")]
     + [("v5", "-references"), ("v5", "-intent")]
@@ -112,13 +119,26 @@ def test_recorded_planner_report_matches_dataset_and_metrics(version, suffix):
     manifest = path.read_bytes()
     assert report["dataset_sha256"] == sha256(manifest).hexdigest()
     assert report["summary"] == summarize(report["cases"])
-    if version in {"v4", "dev", "v5", "v6", "v7", "v8", "v9"}:
+    if version in {"v4", "dev", "v5", "v6", "v7", "v8", "v9", "v10"}:
         assert report["planner"] == ("structured" if suffix else "native")
         assert report["prompt_variant"] == (
             suffix[1:]
             if suffix
-            in {"-examples", "-intent", "-references", "-capabilities", "-guarded"}
+            in {
+                "-examples",
+                "-intent",
+                "-references",
+                "-capabilities",
+                "-guarded",
+                "-categories",
+            }
             else "original"
+        )
+    if suffix == "-categories":
+        assert report["decision_schema"] == Category.model_json_schema()
+        assert (
+            report["ollama"]["system_prompt_sha256"]
+            == sha256(CATEGORY_PROMPT.encode()).hexdigest()
         )
     if suffix in {"-references", "-capabilities", "-guarded"}:
         prompt = REFERENCE_PROMPT if suffix == "-references" else CAPABILITY_PROMPT
@@ -141,12 +161,15 @@ def test_recorded_planner_report_matches_dataset_and_metrics(version, suffix):
         ("references", REFERENCE_PROMPT),
         ("capabilities", CAPABILITY_PROMPT),
         ("guarded", CAPABILITY_PROMPT),
+        ("categories", CATEGORY_PROMPT),
     ],
 )
 def test_structured_run_records_the_prompt_actually_sent(monkeypatch, flag, prompt):
     model = Mock(last_completion={})
     decision = {"action": "decline"}
-    if flag not in {"references", "capabilities", "guarded"}:
+    if flag == "categories":
+        decision = {"intent": "unrelated"}
+    elif flag not in {"references", "capabilities", "guarded"}:
         decision["source_id"] = ""
     model.chat_message.return_value = {"content": json.dumps(decision)}
 
@@ -370,3 +393,55 @@ def test_guard_comparison_uses_identical_inputs_and_only_removes_calls(version):
         if after["actual_tool"] is not None:
             assert after["actual_tool"] == before["actual_tool"]
             assert after["arguments"] == before["arguments"]
+
+
+def test_categories_score_the_reason_separately_from_abstention():
+    cases = json.loads(tools.DATASETS["v10"].read_bytes())["cases"]
+    assert Counter(row["expected_intent"] for row in cases) == {
+        "documentation": 12,
+        "operation": 8,
+        "unrelated": 4,
+    }
+    for case in cases:
+        assert (case["expected_intent"] == "documentation") == (
+            case["expected_tool"] is not None
+        )
+    model = Mock(last_completion={})
+    model.chat_message.return_value = {"content": '{"intent":"unrelated"}'}
+    case = next(row for row in cases if row["expected_intent"] == "operation")
+    row = evaluate_case(model, case, tools.classify)
+    assert row["passed"]
+    assert summarize([row])["intent"]["correct"] == 0
+    assert model.chat_message.call_count == 1
+    assert model.chat_message.call_args.kwargs["format"] == Category.model_json_schema()
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        {"content": '{"intent":"decline"}'},
+        {"content": '{"intent":"operation","source_id":"invented.md"}'},
+        {"content": '{"intent":"unrelated"}', "tool_calls": [{}]},
+    ],
+)
+def test_bad_categories_count_as_failures(message):
+    model = Mock(last_completion={})
+    model.chat_message.return_value = message
+    case = {
+        "question": "Send the manual",
+        "expected_tool": None,
+        "expected_intent": "operation",
+    }
+    row = evaluate_case(model, case, tools.classify)
+    assert row["actual_tool"] == "invalid"
+    assert row["predicted_intent"] is None
+    assert not row["passed"]
+    assert summarize([row])["intent"]["correct"] == 0
+
+
+def test_documentation_category_preserves_the_existing_limits():
+    category = Category(intent="documentation")
+    assert category.arguments("Can you change my profile per profile.md?") is None
+    assert category.arguments("Compare A.md with B.md.") is None
+    assert category.arguments("Read A.md").source_id == "A.md"
+    assert category.arguments("How do I update?").query == "How do I update?"

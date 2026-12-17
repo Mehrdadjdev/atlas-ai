@@ -12,7 +12,7 @@ Treat this as a small regression dataset. Create a new version when changing its
 
 Run the dataset checks with `uv run pytest -q -W error tests/test_evaluation_dataset.py`. These tests use Atlas's ingestion preview to confirm that every labeled excerpt exists at its specified location.
 
-The web app includes retrieval and answer reports for v1 and v2, plus timed tool selection reports for v1 through v9. Use **Open JSON report** to inspect a new run from the commands below. The browser reads the selected file locally and keeps it available for the current page session. [Open Evaluation](http://127.0.0.1:5173/evaluation)
+The web app includes retrieval and answer reports for v1 and v2, plus timed tool selection reports for v1 through v10. Use **Open JSON report** to inspect a new run from the commands below. The browser reads the selected file locally and keeps it available for the current page session. [Open Evaluation](http://127.0.0.1:5173/evaluation)
 
 ## Evaluate tool selection
 
@@ -149,6 +149,24 @@ done
 [Baseline v8](../frontend/public/evaluation/tools-v8-capabilities.json) · [Guarded v8](../frontend/public/evaluation/tools-v8-guarded.json) · [Baseline v9](../frontend/public/evaluation/tools-v9-capabilities.json) · [Guarded v9](../frontend/public/evaluation/tools-v9-guarded.json)
 
 These rules cover a limited set of English phrases. They cannot establish permission to execute a tool. This evaluation only records proposed decisions.
+
+### Three intent categories
+
+The experimental `--categories` planner classifies each request as `documentation`, `operation` or `unrelated`. Only documentation can lead to a proposed lookup. The existing Python checks still apply and multiple source IDs still cause abstention. The model supplies no arguments. The benchmark never executes the proposed tool.
+
+The [v10 dataset](tools-v10.json) labels all 24 cases before running either planner. It contains 12 documentation questions, eight requests for operations and four unrelated tasks. The **Correct intent** metric compares the raw model category with that label. A wrong reason can yield a correct abstention. Missing or invalid decisions count against intent accuracy. The binary baseline and older datasets lack one side of the comparison and omit this metric.
+
+Use [Guarded v10](../frontend/public/evaluation/tools-v10-guarded.json) and [Three intents v10](../frontend/public/evaluation/tools-v10-categories.json) in the dashboard. Expand a case to compare the expected and predicted intent. For [Three intents v9](../frontend/public/evaluation/tools-v9-categories.json), only the prediction is available. The prompt and schema both changed. Their combined effect is measured here.
+
+```sh
+for version in v10 v9; do
+  uv run --locked python -m evaluation.tools --version "$version" --guarded
+  uv run --locked python -m evaluation.tools --version "$version" --categories
+done
+for version in v8 v7 v6 v2 v3 v4 dev v1 v5; do
+  uv run --locked python -m evaluation.tools --version "$version" --categories
+done
+```
 
 ## Check the retrieval impact of search rewrites
 

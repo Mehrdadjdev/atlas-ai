@@ -26,6 +26,9 @@ const bundledReports = [
   { id: "tools-v8-guarded", label: "Tool selection · Guarded v8" },
   { id: "tools-v9-capabilities", label: "Tool selection · Capabilities v9" },
   { id: "tools-v9-guarded", label: "Tool selection · Guarded v9" },
+  { id: "tools-v9-categories", label: "Tool selection · Three intents v9" },
+  { id: "tools-v10-guarded", label: "Tool selection · Guarded v10" },
+  { id: "tools-v10-categories", label: "Tool selection · Three intents v10" },
   { id: "tools-dev-examples", label: "Development · With examples" },
   { id: "tools-dev-intent", label: "Development · Intent first" },
   { id: "tools-dev-references", label: "Development · Python filenames" },
@@ -215,6 +218,7 @@ function ToolResults({ data }: { data: ToolReport }) {
             {data.prompt_variant === "references" && " · Python filenames"}
             {data.prompt_variant === "capabilities" && " · Capabilities"}
             {data.prompt_variant === "guarded" && " · Guarded"}
+            {data.prompt_variant === "categories" && " · Three intents"}
           </span>
         </div>
         <dl className="benchmark-metrics">
@@ -222,6 +226,9 @@ function ToolResults({ data }: { data: ToolReport }) {
           {scores.map(([label, score]) => (
             <div key={label}><dt>{label} ({score.correct}/{score.total})</dt><dd>{rate(score.accuracy)}</dd></div>
           ))}
+          {summary.intent && (
+            <div><dt>Correct intent</dt><dd>{summary.intent.correct} / {summary.intent.total}</dd></div>
+          )}
           {summary.pairs && (
             <div><dt>Both requests correct</dt><dd>{summary.pairs.correct} / {summary.pairs.total} pairs</dd></div>
           )}
@@ -259,6 +266,8 @@ function ToolResults({ data }: { data: ToolReport }) {
                   <dl className="case-outcome">
                     <div><dt>Expected</dt><dd>{row.expected_tool ?? "No call"}</dd></div>
                     <div><dt>Actual</dt><dd>{row.actual_tool ?? "No call"}</dd></div>
+                    {row.expected_intent && <div><dt>Expected intent</dt><dd>{row.expected_intent}</dd></div>}
+                    {row.predicted_intent !== undefined && <div><dt>Model intent</dt><dd>{row.predicted_intent ?? "Unavailable"}</dd></div>}
                     {row.required_terms && <div><dt>Required terms</dt><dd>{row.required_terms.join(", ")}</dd></div>}
                     {row.source_id && <div><dt>Expected ID</dt><dd>{row.source_id}</dd></div>}
                     {row.arguments && <div><dt>Tool input</dt><dd>{row.arguments.query ?? row.arguments.source_id}</dd></div>}

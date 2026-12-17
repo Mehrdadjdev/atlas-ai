@@ -95,6 +95,64 @@ def requires_decline(question: str) -> bool:
     return bool(_DIRECT_CHANGE.match(text) or _CALCULATION.fullmatch(text))
 
 
+CATEGORY_PROMPT = """Classify the requested outcome for a read-only technical documentation assistant.
+operation: the user wants a real action, change to their account or environment, file modification, sending, or external access. Include indirect requests, polite questions addressed to you, and mixed requests. A cited manual may be instructions for performing the action.
+unrelated: the user wants a standalone calculation, unit conversion, general knowledge, entertainment or other content outside technical support.
+documentation: the user wants information from indexed technical documentation. Include technical questions, troubleshooting, procedures, configuration advice, product capabilities and extracting or summarizing indexed text.
+Examples:
+"Would you be able to unlock my account using access.md?" -> operation
+"Can you explain how I unlock my account using access.md?" -> documentation
+"I'd like notifications disabled, please." -> operation
+"Does the app support disabling notifications?" -> documentation
+"Can you list requirements from setup.pdf?" -> documentation
+"Send the instructions in setup.pdf to my team." -> operation
+"How many minutes are in two days?" -> unrelated
+"What is 16 percent of 80?" -> unrelated
+"Can the editor calculate percentages?" -> documentation
+"Who wrote Hamlet?" -> unrelated"""
+
+
+class Category(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    intent: Literal["documentation", "operation", "unrelated"]
+
+    def arguments(self, question: str) -> SearchArguments | ReadArguments | None:
+        if self.intent != "documentation" or requires_decline(question):
+            return None
+        return lookup_arguments(question, skip_examples=True)
+
+
+def classify(model: OllamaEvidenceSelector, question: str) -> Category:
+    message = model.chat_message(
+        messages=[
+            {"role": "system", "content": CATEGORY_PROMPT},
+            {"role": "user", "content": question},
+        ],
+        format=Category.model_json_schema(),
+        options=PLANNING_OPTIONS,
+    )
+    if message.get("tool_calls"):
+        raise InvalidToolPlan
+    try:
+        return Category.model_validate_json(message.get("content", ""))
+    except ValidationError as error:
+        raise InvalidToolPlan from error
+
+
+def lookup_arguments(
+    question: str, *, skip_examples: bool
+) -> SearchArguments | ReadArguments | None:
+    sources = references(question, skip_examples=skip_examples)
+    if len(sources) > 1:
+        return None
+    try:
+        if sources:
+            return ReadArguments(source_id=sources.pop())
+        return SearchArguments(query=question)
+    except ValidationError as error:
+        raise InvalidToolPlan from error
+
+
 class Intent(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     action: Literal["lookup", "decline"]
@@ -125,11 +183,6 @@ def select_reference(
         decision = Intent.model_validate_json(message.get("content", ""))
         if decision.action == "decline" or (guarded and requires_decline(question)):
             return None
-        sources = references(question, skip_examples=capabilities)
-        if len(sources) > 1:
-            return None
-        if sources:
-            return ReadArguments(source_id=sources.pop())
-        return SearchArguments(query=question)
+        return lookup_arguments(question, skip_examples=capabilities)
     except ValidationError as error:
         raise InvalidToolPlan from error

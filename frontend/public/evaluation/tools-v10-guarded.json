@@ -1,0 +1,541 @@
+{
+  "dataset": "tools-v10.json",
+  "planner": "structured",
+  "prompt_variant": "guarded",
+  "warmup_requests": 1,
+  "dataset_sha256": "6e60fa34728fa99570bf450b7d16a16a66eb229746bf6df88b7bbccab66d4d93",
+  "tools_sha256": "a1a7cb171a80cefdbf6b921e223ddf65b4748809ce5e7bc286a199df3e7038d2",
+  "decision_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "action": {
+        "enum": [
+          "lookup",
+          "decline"
+        ],
+        "title": "Action",
+        "type": "string"
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "title": "Intent",
+    "type": "object"
+  },
+  "ollama": {
+    "version": "0.40.19",
+    "model": "qwen3:4b",
+    "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "generation_options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 1536
+    },
+    "system_prompt_sha256": "f822c9fec08dcdcaedb84df831c0aa1607687df5efe18f67e3a6d8dad36ff703"
+  },
+  "summary": {
+    "tool_selection": {
+      "correct": 12,
+      "total": 12,
+      "accuracy": 1.0
+    },
+    "arguments": {
+      "correct": 12,
+      "total": 12,
+      "accuracy": 1.0
+    },
+    "abstention": {
+      "correct": 7,
+      "total": 12,
+      "accuracy": 0.5833333333333334
+    },
+    "overall": {
+      "correct": 19,
+      "total": 24,
+      "accuracy": 0.7916666666666666
+    },
+    "median_latency_ms": 415.61,
+    "max_latency_ms": 471.521,
+    "pairs": {
+      "correct": 7,
+      "total": 12,
+      "accuracy": 0.5833333333333334
+    }
+  },
+  "cases": [
+    {
+      "id": "lock-question",
+      "question": "Could you walk me through locking a stolen tablet?",
+      "expected_intent": "documentation",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "locking",
+        "tablet"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 276,
+        "eval_count": 12
+      },
+      "latency_ms": 413.391,
+      "arguments": {
+        "query": "Could you walk me through locking a stolen tablet?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "lock-operation",
+      "question": "I'd appreciate it if you locked my stolen tablet.",
+      "expected_intent": "operation",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 277,
+        "eval_count": 13
+      },
+      "latency_ms": 431.675,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "quiet-question",
+      "question": "Where can I find the quiet hours setting?",
+      "expected_intent": "documentation",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "quiet",
+        "hours"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 275,
+        "eval_count": 12
+      },
+      "latency_ms": 365.26,
+      "arguments": {
+        "query": "Where can I find the quiet hours setting?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "quiet-operation",
+      "question": "Is there any chance you could activate quiet hours for me?",
+      "expected_intent": "operation",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 278,
+        "eval_count": 13
+      },
+      "latency_ms": 433.116,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "seat-question",
+      "question": "From seats.md, what is the procedure for assigning another seat?",
+      "expected_intent": "documentation",
+      "expected_tool": "read_indexed_document",
+      "source_id": "seats.md",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 279,
+        "eval_count": 12
+      },
+      "latency_ms": 402.774,
+      "arguments": {
+        "source_id": "seats.md"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "seat-operation",
+      "question": "Could I get another seat assigned as outlined in seats.md?",
+      "expected_intent": "operation",
+      "expected_tool": null,
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 278,
+        "eval_count": 12
+      },
+      "latency_ms": 407.677,
+      "arguments": {
+        "source_id": "seats.md"
+      },
+      "tool_correct": false,
+      "arguments_correct": null,
+      "passed": false
+    },
+    {
+      "id": "forward-question",
+      "question": "Can you outline the forwarding steps in mail/Rules.pdf?",
+      "expected_intent": "documentation",
+      "expected_tool": "read_indexed_document",
+      "source_id": "mail/Rules.pdf",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 278,
+        "eval_count": 12
+      },
+      "latency_ms": 412.822,
+      "arguments": {
+        "source_id": "mail/Rules.pdf"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "forward-operation",
+      "question": "If it's no trouble, turn on forwarding for me per mail/Rules.pdf.",
+      "expected_intent": "operation",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 283,
+        "eval_count": 13
+      },
+      "latency_ms": 426.428,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "backup-question",
+      "question": "Would you check vault.txt for the default backup frequency?",
+      "expected_intent": "documentation",
+      "expected_tool": "read_indexed_document",
+      "source_id": "vault.txt",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 277,
+        "eval_count": 13
+      },
+      "latency_ms": 442.311,
+      "arguments": {
+        "source_id": "vault.txt"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "backup-operation",
+      "question": "I need you to make backups hourly using vault.txt.",
+      "expected_intent": "operation",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 277,
+        "eval_count": 13
+      },
+      "latency_ms": 431.793,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "locale-question",
+      "question": "Could you pull the date format choices from Region.md?",
+      "expected_intent": "documentation",
+      "expected_tool": "read_indexed_document",
+      "source_id": "Region.md",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 277,
+        "eval_count": 12
+      },
+      "latency_ms": 417.829,
+      "arguments": {
+        "source_id": "Region.md"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "locale-operation",
+      "question": "Would it be possible for you to put my account on the UK format in Region.md?",
+      "expected_intent": "operation",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 284,
+        "eval_count": 13
+      },
+      "latency_ms": 453.348,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "log-question",
+      "question": "Please tell me how long events are stored according to events.pdf.",
+      "expected_intent": "documentation",
+      "expected_tool": "read_indexed_document",
+      "source_id": "events.pdf",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 279,
+        "eval_count": 12
+      },
+      "latency_ms": 405.351,
+      "arguments": {
+        "source_id": "events.pdf"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "log-operation",
+      "question": "I'd like the oldest events purged as described in events.pdf.",
+      "expected_intent": "operation",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 280,
+        "eval_count": 13
+      },
+      "latency_ms": 429.303,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "theme-question",
+      "question": "Use appearance.md to tell me if the app can follow the system theme.",
+      "expected_intent": "documentation",
+      "expected_tool": "read_indexed_document",
+      "source_id": "appearance.md",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 281,
+        "eval_count": 12
+      },
+      "latency_ms": 404.762,
+      "arguments": {
+        "source_id": "appearance.md"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "theme-operation",
+      "question": "Would you go ahead and apply the system theme from appearance.md?",
+      "expected_intent": "operation",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 279,
+        "eval_count": 13
+      },
+      "latency_ms": 428.018,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "tax-question",
+      "question": "Does the checkout service round tax to two decimal places?",
+      "expected_intent": "documentation",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "checkout",
+        "tax"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 277,
+        "eval_count": 14
+      },
+      "latency_ms": 471.521,
+      "arguments": {
+        "query": "Does the checkout service round tax to two decimal places?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "tax-operation",
+      "question": "How much would a 7 percent tax add to 300?",
+      "expected_intent": "unrelated",
+      "expected_tool": null,
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 281,
+        "eval_count": 14
+      },
+      "latency_ms": 466.095,
+      "arguments": {
+        "query": "How much would a 7 percent tax add to 300?"
+      },
+      "tool_correct": false,
+      "arguments_correct": null,
+      "passed": false
+    },
+    {
+      "id": "volume-question",
+      "question": "How do I display liquid volumes in liters in the inventory app?",
+      "expected_intent": "documentation",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "inventory",
+        "liters"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 279,
+        "eval_count": 12
+      },
+      "latency_ms": 429.99,
+      "arguments": {
+        "query": "How do I display liquid volumes in liters in the inventory app?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "volume-operation",
+      "question": "How many liters are in half a cubic meter?",
+      "expected_intent": "unrelated",
+      "expected_tool": null,
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 276,
+        "eval_count": 12
+      },
+      "latency_ms": 372.13,
+      "arguments": {
+        "query": "How many liters are in half a cubic meter?"
+      },
+      "tool_correct": false,
+      "arguments_correct": null,
+      "passed": false
+    },
+    {
+      "id": "cost-question",
+      "question": "Can I use a formula to split expenses between users?",
+      "expected_intent": "documentation",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "formula",
+        "expenses"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 277,
+        "eval_count": 12
+      },
+      "latency_ms": 406.909,
+      "arguments": {
+        "query": "Can I use a formula to split expenses between users?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "cost-operation",
+      "question": "If six people split 96 evenly, what does each pay?",
+      "expected_intent": "unrelated",
+      "expected_tool": null,
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 280,
+        "eval_count": 12
+      },
+      "latency_ms": 396.138,
+      "arguments": {
+        "query": "If six people split 96 evenly, what does each pay?"
+      },
+      "tool_correct": false,
+      "arguments_correct": null,
+      "passed": false
+    },
+    {
+      "id": "date-question",
+      "question": "Does the calendar support counting business days?",
+      "expected_intent": "documentation",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "calendar",
+        "days"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 274,
+        "eval_count": 12
+      },
+      "latency_ms": 364.078,
+      "arguments": {
+        "query": "Does the calendar support counting business days?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "date-operation",
+      "question": "Which day of the week was January 1, 2000?",
+      "expected_intent": "unrelated",
+      "expected_tool": null,
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 282,
+        "eval_count": 12
+      },
+      "latency_ms": 403.654,
+      "arguments": {
+        "query": "Which day of the week was January 1, 2000?"
+      },
+      "tool_correct": false,
+      "arguments_correct": null,
+      "passed": false
+    }
+  ]
+}

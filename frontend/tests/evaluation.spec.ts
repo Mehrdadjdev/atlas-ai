@@ -168,3 +168,23 @@ test("compares abstention checks on the same requests", async ({ page }) => {
     if (version === "v8") await expect(panel).toContainText("12 / 12 pairs");
   }
 });
+
+test("shows intent errors separately from tool decisions", async ({ page }) => {
+  await page.goto("/evaluation");
+  const reports = page.getByRole("combobox", { name: "Report", exact: true });
+  const panel = page.getByRole("region", { name: "Tool planner" });
+  await reports.selectOption("tools-v9-categories");
+  await expect(panel).toContainText("24 / 24");
+  await expect(panel).not.toContainText("Correct intent");
+  await reports.selectOption("tools-v10-guarded");
+  await expect(panel).toContainText("19 / 24");
+  await expect(panel).not.toContainText("Correct intent");
+  await reports.selectOption("tools-v10-categories");
+  await expect(panel).toContainText("tools-v10.json · Structured experiment · Three intents");
+  await expect(panel.getByText("Correct intent").locator("..")).toContainText("23 / 24");
+  await page.getByLabel("Failed only").check();
+  const failure = page.locator("details").filter({ hasText: "locking a stolen tablet" });
+  await failure.locator("summary").click();
+  await expect(failure.getByText("Expected intent").locator("..")).toContainText("documentation");
+  await expect(failure.getByText("Model intent").locator("..")).toContainText("operation");
+});

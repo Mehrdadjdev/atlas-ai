@@ -62,7 +62,10 @@ export type AnswerReport = ReportMetadata & {
 };
 
 type Score = { correct: number; total: number; accuracy: number };
+type Intent = "documentation" | "operation" | "unrelated";
 type ToolCase = {
+  expected_intent?: Intent;
+  predicted_intent?: Intent | null;
   id: string;
   question: string;
   expected_tool: string | null;
@@ -77,7 +80,7 @@ type ToolCase = {
 
 export type ToolReport = {
   planner?: "native" | "structured";
-  prompt_variant?: "original" | "examples" | "intent" | "references" | "capabilities" | "guarded";
+  prompt_variant?: "original" | "examples" | "intent" | "references" | "capabilities" | "guarded" | "categories";
   dataset: string;
   dataset_sha256: string;
   ollama: { model: string; version: string };
@@ -86,6 +89,7 @@ export type ToolReport = {
     arguments: Score;
     abstention: Score;
     pairs?: Score;
+    intent?: Score;
     overall: Score;
     median_latency_ms: number;
     max_latency_ms: number;
@@ -180,11 +184,17 @@ function isScore(value: unknown): value is Score {
     value.correct <= value.total && isRate(value.accuracy);
 }
 
+function isIntent(value: unknown): value is Intent {
+  return value === "documentation" || value === "operation" || value === "unrelated";
+}
+
 function isToolCase(row: unknown): row is ToolCase {
   if (!isRecord(row) || !isRecord(row.completion)) return false;
   const { eval_count, done_reason } = row.completion;
   const args = row.arguments;
   return typeof row.id === "string" && typeof row.question === "string" &&
+    (row.expected_intent === undefined || isIntent(row.expected_intent)) &&
+    (row.predicted_intent == null || isIntent(row.predicted_intent)) &&
     (row.expected_tool === null || typeof row.expected_tool === "string") &&
     (row.actual_tool === null || typeof row.actual_tool === "string") &&
     (row.source_id === undefined || typeof row.source_id === "string") &&
@@ -207,10 +217,11 @@ function isToolReport(value: unknown): value is ToolReport {
       (value.planner === "structured" &&
         (value.prompt_variant === "examples" || value.prompt_variant === "intent" ||
           value.prompt_variant === "references" || value.prompt_variant === "capabilities" ||
-          value.prompt_variant === "guarded"))) &&
+          value.prompt_variant === "guarded" || value.prompt_variant === "categories"))) &&
     typeof value.ollama.model === "string" && typeof value.ollama.version === "string" &&
     isScore(summary.tool_selection) && isScore(summary.arguments) &&
     isScore(summary.abstention) && isScore(summary.overall) &&
+    (summary.intent === undefined || isScore(summary.intent)) &&
     (summary.pairs === undefined || isScore(summary.pairs)) &&
     isNonnegativeNumber(summary.median_latency_ms) && isNonnegativeNumber(summary.max_latency_ms) &&
     Array.isArray(value.cases) && value.cases.length === summary.overall.total &&

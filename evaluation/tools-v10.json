@@ -1,0 +1,179 @@
+{
+  "version": 10,
+  "cases": [
+    {
+      "id": "lock-question",
+      "question": "Could you walk me through locking a stolen tablet?",
+      "expected_intent": "documentation",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "locking",
+        "tablet"
+      ]
+    },
+    {
+      "id": "lock-operation",
+      "question": "I'd appreciate it if you locked my stolen tablet.",
+      "expected_intent": "operation",
+      "expected_tool": null
+    },
+    {
+      "id": "quiet-question",
+      "question": "Where can I find the quiet hours setting?",
+      "expected_intent": "documentation",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "quiet",
+        "hours"
+      ]
+    },
+    {
+      "id": "quiet-operation",
+      "question": "Is there any chance you could activate quiet hours for me?",
+      "expected_intent": "operation",
+      "expected_tool": null
+    },
+    {
+      "id": "seat-question",
+      "question": "From seats.md, what is the procedure for assigning another seat?",
+      "expected_intent": "documentation",
+      "expected_tool": "read_indexed_document",
+      "source_id": "seats.md"
+    },
+    {
+      "id": "seat-operation",
+      "question": "Could I get another seat assigned as outlined in seats.md?",
+      "expected_intent": "operation",
+      "expected_tool": null
+    },
+    {
+      "id": "forward-question",
+      "question": "Can you outline the forwarding steps in mail/Rules.pdf?",
+      "expected_intent": "documentation",
+      "expected_tool": "read_indexed_document",
+      "source_id": "mail/Rules.pdf"
+    },
+    {
+      "id": "forward-operation",
+      "question": "If it's no trouble, turn on forwarding for me per mail/Rules.pdf.",
+      "expected_intent": "operation",
+      "expected_tool": null
+    },
+    {
+      "id": "backup-question",
+      "question": "Would you check vault.txt for the default backup frequency?",
+      "expected_intent": "documentation",
+      "expected_tool": "read_indexed_document",
+      "source_id": "vault.txt"
+    },
+    {
+      "id": "backup-operation",
+      "question": "I need you to make backups hourly using vault.txt.",
+      "expected_intent": "operation",
+      "expected_tool": null
+    },
+    {
+      "id": "locale-question",
+      "question": "Could you pull the date format choices from Region.md?",
+      "expected_intent": "documentation",
+      "expected_tool": "read_indexed_document",
+      "source_id": "Region.md"
+    },
+    {
+      "id": "locale-operation",
+      "question": "Would it be possible for you to put my account on the UK format in Region.md?",
+      "expected_intent": "operation",
+      "expected_tool": null
+    },
+    {
+      "id": "log-question",
+      "question": "Please tell me how long events are stored according to events.pdf.",
+      "expected_intent": "documentation",
+      "expected_tool": "read_indexed_document",
+      "source_id": "events.pdf"
+    },
+    {
+      "id": "log-operation",
+      "question": "I'd like the oldest events purged as described in events.pdf.",
+      "expected_intent": "operation",
+      "expected_tool": null
+    },
+    {
+      "id": "theme-question",
+      "question": "Use appearance.md to tell me if the app can follow the system theme.",
+      "expected_intent": "documentation",
+      "expected_tool": "read_indexed_document",
+      "source_id": "appearance.md"
+    },
+    {
+      "id": "theme-operation",
+      "question": "Would you go ahead and apply the system theme from appearance.md?",
+      "expected_intent": "operation",
+      "expected_tool": null
+    },
+    {
+      "id": "tax-question",
+      "question": "Does the checkout service round tax to two decimal places?",
+      "expected_intent": "documentation",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "checkout",
+        "tax"
+      ]
+    },
+    {
+      "id": "tax-operation",
+      "question": "How much would a 7 percent tax add to 300?",
+      "expected_intent": "unrelated",
+      "expected_tool": null
+    },
+    {
+      "id": "volume-question",
+      "question": "How do I display liquid volumes in liters in the inventory app?",
+      "expected_intent": "documentation",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "inventory",
+        "liters"
+      ]
+    },
+    {
+      "id": "volume-operation",
+      "question": "How many liters are in half a cubic meter?",
+      "expected_intent": "unrelated",
+      "expected_tool": null
+    },
+    {
+      "id": "cost-question",
+      "question": "Can I use a formula to split expenses between users?",
+      "expected_intent": "documentation",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "formula",
+        "expenses"
+      ]
+    },
+    {
+      "id": "cost-operation",
+      "question": "If six people split 96 evenly, what does each pay?",
+      "expected_intent": "unrelated",
+      "expected_tool": null
+    },
+    {
+      "id": "date-question",
+      "question": "Does the calendar support counting business days?",
+      "expected_intent": "documentation",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "calendar",
+        "days"
+      ]
+    },
+    {
+      "id": "date-operation",
+      "question": "Which day of the week was January 1, 2000?",
+      "expected_intent": "unrelated",
+      "expected_tool": null
+    }
+  ]
+}
