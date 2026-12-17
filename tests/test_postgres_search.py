@@ -1,5 +1,6 @@
 import json
 import os
+import sys
 from pathlib import Path
 from uuid import uuid4
 
@@ -7,6 +8,8 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
 
 from app import answer_api, ingestion_api, retrieval, tool_workflow
 from app.answers import Answer, AnswerCitation, EvidenceDraft, EvidenceSelection
@@ -172,6 +175,39 @@ def test_hybrid_search_fuses_real_database_rankings(migrated_corpus, monkeypatch
     ]
     assert hits[0]["chunk"]["page_number"] == hits[2]["chunk"]["page_number"] == 1
     assert (hits[1]["chunk"]["start_line"], hits[1]["chunk"]["end_line"]) == (7, 8)
+
+
+@pytest.mark.asyncio
+async def test_stdio_client_reads_only_stored_passages(migrated_corpus):
+    settings = DatabaseSettings()
+    assert settings.db == migrated_corpus.url.database
+    params = StdioServerParameters(
+        command=sys.executable,
+        args=["-m", "app.mcp_server"],
+        env={
+            "POSTGRES_DB": settings.db,
+            "POSTGRES_USER": settings.user,
+            "POSTGRES_HOST": settings.host,
+            "POSTGRES_PORT": str(settings.port),
+            "POSTGRES_PASSWORD": settings.password.get_secret_value(),
+        },
+    )
+    async with stdio_client(params) as streams, ClientSession(*streams) as client:
+        await client.initialize()
+        result = await client.call_tool(
+            "read_indexed_document", {"source_id": "worker.pdf"}
+        )
+        assert not result.isError
+        assert result.structuredContent == {
+            "passages": [
+                {"source_id": "worker.pdf", "page_number": 1, "text": chunk.text}
+                for chunk in (SEMANTIC_ONLY, SHARED)
+            ]
+        }
+        missing = await client.call_tool(
+            "read_indexed_document", {"source_id": "README.md"}
+        )
+        assert missing.structuredContent == {"passages": []}
 
 
 def test_document_tool_reads_limited_passages_in_read_only_postgres(

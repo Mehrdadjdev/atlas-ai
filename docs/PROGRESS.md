@@ -503,6 +503,14 @@ The relay search preserved MAIL731 but omitted the required words “mail relay�
 
 The dashboard displays each decision, argument, latency and token count. The v2 report was joined to its frozen labels by case ID for display. Tests check both report hashes, case labels and aggregate scores. `ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error` passed including the new benchmark checks. `npm --prefix frontend test` built the app and passed 15 tests, including filtering, sorting and importing timed reports at 360 px. Ruff checks passed.
 
+### 2026-12-17 · Local MCP server
+
+The [local server](../README.md#connect-a-local-mcp-client) exposes the two indexed document tools over standard input and output using MCP 1.30.0. LangGraph and MCP share Pydantic validation, read-only PostgreSQL queries and the four-passage limit. A connected client can call tools repeatedly across the shared index. Each response includes original source coordinates.
+
+- `ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error` passed 149 tests. The suite checks discovery, validation, database error handling and an MCP subprocess reading a PDF from a disposable database. Reading a repository filename absent from that database returned zero passages.
+- A live SDK client launched `.venv/bin/python -m app.mcp_server` and discovered both tools. Search for ATLAS402 and direct lookup of `demo/worker-recovery.md` each returned four passages including line 3.
+- `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `git diff --check` passed.
+
 ### Next step
 
-Expose the same two read-only document tools through local MCP and check the protocol with a client.
+Evaluate whether omitted component names affect retrieval when two components share the same error code.

@@ -39,6 +39,11 @@ class ToolFunction(BaseModel):
     name: Literal["search_index", "read_indexed_document"]
     arguments: dict
 
+    def validated_arguments(self) -> SearchArguments | ReadArguments:
+        if self.name == "search_index":
+            return SearchArguments.model_validate(self.arguments)
+        return ReadArguments.model_validate(self.arguments)
+
 
 class ToolCall(BaseModel):
     function: ToolFunction
@@ -112,11 +117,7 @@ def select_tool(
 
     try:
         call = ToolCall.model_validate(calls[0]).function
-        return (
-            SearchArguments.model_validate(call.arguments)
-            if call.name == "search_index"
-            else ReadArguments.model_validate(call.arguments)
-        )
+        return call.validated_arguments()
     except ValidationError as error:
         raise InvalidToolPlan from error
 
@@ -132,9 +133,10 @@ def route_plan(state: ToolState) -> Literal["execute", "__end__"]:
     return "execute" if "arguments" in state else END
 
 
-def execute(state: ToolState, runtime: Runtime[ToolContext]) -> dict:
-    arguments = state["arguments"]
-    read_only = runtime.context.engine.execution_options(postgresql_readonly=True)
+def run_document_tool(
+    engine: Engine, arguments: SearchArguments | ReadArguments
+) -> tuple[list[TextChunk | PdfChunk], ToolTrace]:
+    read_only = engine.execution_options(postgresql_readonly=True)
     if isinstance(arguments, SearchArguments):
         name = "search_index"
         tool_input = arguments.query
@@ -151,10 +153,12 @@ def execute(state: ToolState, runtime: Runtime[ToolContext]) -> dict:
             read_only, tool_input, limit=ANSWER_PASSAGE_LIMIT
         )
 
-    return {
-        "passages": passages,
-        "trace": ToolTrace(name=name, input=tool_input, passages=len(passages)),
-    }
+    return passages, ToolTrace(name=name, input=tool_input, passages=len(passages))
+
+
+def execute(state: ToolState, runtime: Runtime[ToolContext]) -> dict:
+    passages, trace = run_document_tool(runtime.context.engine, state["arguments"])
+    return {"passages": passages, "trace": trace}
 
 
 def verify(state: ToolState, runtime: Runtime[ToolContext]) -> dict:

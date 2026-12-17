@@ -25,6 +25,20 @@ The [LangGraph workflow](app/tool_workflow.py) compiles once and starts with fre
 
 The local Vite server forwards answer, document, and tool requests to FastAPI on port 8000. Run the frontend checks with `npx --prefix frontend playwright install chromium` and `npm --prefix frontend test`. The tests build the app and open a separate preview server.
 
+## Connect a local MCP client
+
+The Model Context Protocol (MCP) server gives a client direct access to the shared Atlas document index. The client launches a child process and exchanges requests through standard input and output. Start PostgreSQL, apply the migrations, cache the embedding and reranking models, and index the sample worker document first.
+
+Configure a trusted local client with the repository root as its working directory. Use the command below, or split it into the executable `uv` and the remaining arguments in the client's server settings.
+
+```sh
+uv run --locked --extra embeddings python -m app.mcp_server
+```
+
+The client can discover two read-only tools. Try `search_index` with `{"query":"ATLAS402 import queue"}` or `read_indexed_document` with `{"source_id":"demo/worker-recovery.md"}`. Each call returns up to four stored passages with the source ID and original line range or PDF page. The source ID is a database key. A missing ID returns an empty list.
+
+Atlas uses the same argument validation and read-only database queries as the Tools screen. The client controls how often it calls the server and how it uses the returned text. LangGraph's one-call limit applies to questions submitted through `POST /tools/answer`. An MCP client can issue multiple requests and can read from any document in the shared index. Keep client access limited to applications trusted with those documents.
+
 ## Try the ingestion preview
 
 Start Atlas AI from the repository root.
