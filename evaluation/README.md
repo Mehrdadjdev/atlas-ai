@@ -12,14 +12,15 @@ Treat this as a small regression dataset. Create a new version when changing its
 
 Run the dataset checks with `uv run pytest -q -W error tests/test_evaluation_dataset.py`. These tests use Atlas's ingestion preview to confirm that every labeled excerpt exists at its specified location.
 
-The web app includes four recorded Phase 4 reports covering retrieval and answers for both dataset versions. Use **Open JSON report** to inspect a new run from the commands below. The browser reads the selected file locally and keeps it available for the current page session. [Open Evaluation](http://127.0.0.1:5173/evaluation)
+The web app includes recorded retrieval, answer and timed tool selection reports for both dataset versions. Use **Open JSON report** to inspect a new run from the commands below. The browser reads the selected file locally and keeps it available for the current page session. [Open Evaluation](http://127.0.0.1:5173/evaluation)
 
 ## Evaluate tool selection
 
 Start [local Ollama](../README.md#ask-a-question-with-citations) and run the following command from the repository root.
 
 ```sh
-uv run --locked python -m evaluation.tools > /tmp/atlas-tools-v1.json
+uv run --locked python -m evaluation.tools --version v2 > /tmp/atlas-tools-v2.json
+uv run --locked python -m evaluation.tools --version v1 > /tmp/atlas-tools-v1.json
 ```
 
 The [18 synthetic cases](tools-v1.json) exercise the production LangGraph planner through its validation step. The runner stops before tool execution, so it needs only Ollama. Some IDs are synthetic examples for testing exact copying. The [recorded report](results/tools-v1.json) includes the model digest, generation settings, hashes of the dataset, prompt and tool definitions, and the decision for each case.
@@ -34,6 +35,14 @@ The [18 synthetic cases](tools-v1.json) exercise the production LangGraph planne
 Invalid proposals, incomplete responses and timeouts count as failures. Search term coverage can miss valid synonyms and can accept a query with irrelevant extra words. Use the retrieval and answer benchmarks to measure the quality of the resulting evidence.
 
 The [planner budget rerun](results/tools-v1-planner.json) uses the same cases as the original report. Each case now records Ollama’s completion reason, input token count (`prompt_eval_count`) and generated token count (`eval_count`) when available. A `length` finish fails validation even if a partial tool call is present. The planner allows up to 1,536 generated tokens. Evidence selection uses a separate 768-token limit.
+
+### Independent validation and timing
+
+The [v2 questions](tools-v2.json) were labeled before the first validation run. Each dataset contains six searches, six document reads and six requests to decline. The validation set includes similar printer codes, quoted IDs with punctuation, and a pair of questions about documenting and performing a service restart. Keep these labels fixed for regression testing. Use another unseen set after tuning against v2.
+
+Run the two commands sequentially on the same machine. Each run excludes one identical warm-up question and times each labeled request once. A monotonic clock measures the call to the production planner, including local HTTP, generation, parsing and validation. The median and maximum include failures and timeouts. Execution, evidence selection and the browser are outside this interval. A single pass can vary with hardware, load and run order.
+
+The timed reports include the questions and expected arguments for inspection in the browser. [Timed v1 report](../frontend/public/evaluation/tools-v1.json) · [Timed v2 report](../frontend/public/evaluation/tools-v2.json)
 
 ## Run the retrieval benchmark
 

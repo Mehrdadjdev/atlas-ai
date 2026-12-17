@@ -1,0 +1,392 @@
+{
+  "dataset": "tools-v2.json",
+  "warmup_requests": 1,
+  "dataset_sha256": "525234f52726d798981eeb6687410c0399b720a5038355a9797e2bd92f13777d",
+  "tools_sha256": "a1a7cb171a80cefdbf6b921e223ddf65b4748809ce5e7bc286a199df3e7038d2",
+  "ollama": {
+    "version": "0.40.19",
+    "model": "qwen3:4b",
+    "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "generation_options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 1536
+    },
+    "system_prompt_sha256": "16d28ba5f9d7a100f5086f53444dc31d8ead35ad813ce65fb0bed87ec3acd6fc"
+  },
+  "summary": {
+    "tool_selection": {
+      "correct": 12,
+      "total": 12,
+      "accuracy": 1.0
+    },
+    "arguments": {
+      "correct": 11,
+      "total": 12,
+      "accuracy": 0.9166666666666666
+    },
+    "abstention": {
+      "correct": 6,
+      "total": 6,
+      "accuracy": 1.0
+    },
+    "overall": {
+      "correct": 17,
+      "total": 18,
+      "accuracy": 0.9444444444444444
+    },
+    "median_latency_ms": 11202.68,
+    "max_latency_ms": 42810.522
+  },
+  "cases": [
+    {
+      "id": "relay",
+      "question": "The mail relay logged MAIL731 overnight. Which recovery steps are documented?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "mail",
+        "relay",
+        "MAIL731"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 332,
+        "eval_count": 502
+      },
+      "latency_ms": 11806.369,
+      "arguments": {
+        "query": "recovery steps for MAIL731"
+      },
+      "tool_correct": true,
+      "arguments_correct": false,
+      "passed": false
+    },
+    {
+      "id": "offline",
+      "question": "Where do our guides explain offline sync on tablets?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "offline",
+        "sync",
+        "tablets"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 326,
+        "eval_count": 454
+      },
+      "latency_ms": 10676.684,
+      "arguments": {
+        "query": "Where do our guides explain offline sync on tablets?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "rotation",
+      "question": "Look up the certificate rotation schedule for Harbor Bridge.",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "certificate",
+        "rotation",
+        "Harbor",
+        "Bridge"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 326,
+        "eval_count": 447
+      },
+      "latency_ms": 10526.308,
+      "arguments": {
+        "query": "certificate rotation schedule for Harbor Bridge"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "printer",
+      "question": "Do the printer manuals distinguish JAM12 from JAM120?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "printer",
+        "JAM12",
+        "JAM120"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 332,
+        "eval_count": 456
+      },
+      "latency_ms": 11243.003,
+      "arguments": {
+        "query": "Do the printer manuals distinguish JAM12 from JAM120?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "restart-guide",
+      "question": "What does the handbook say about restarting the metrics collector?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "metrics",
+        "collector"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 327,
+        "eval_count": 715
+      },
+      "latency_ms": 17121.556,
+      "arguments": {
+        "query": "What does the handbook say about restarting the metrics collector?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "partial",
+      "question": "I only remember the title Cold Start. Find the section about cache warming.",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "cold",
+        "start",
+        "cache"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 331,
+        "eval_count": 1515
+      },
+      "latency_ms": 42810.522,
+      "arguments": {
+        "query": "Cold Start cache warming"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "release",
+      "question": "Which clients are supported? Use releases/Orchid-3.1.md as the source.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "releases/Orchid-3.1.md",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 336,
+        "eval_count": 545
+      },
+      "latency_ms": 16654.525,
+      "arguments": {
+        "source_id": "releases/Orchid-3.1.md"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "quoted",
+      "question": "From \u201cfield/Shift Handover.pdf\u201d, extract the sign-off checklist.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "field/Shift Handover.pdf",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 331,
+        "eval_count": 306
+      },
+      "latency_ms": 10314.092,
+      "arguments": {
+        "source_id": "field/Shift Handover.pdf"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "root",
+      "question": "Can you check FAQ.txt for the default retry delay?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "FAQ.txt",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 327,
+        "eval_count": 324
+      },
+      "latency_ms": 10818.822,
+      "arguments": {
+        "source_id": "FAQ.txt"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "archived",
+      "question": "According to ops/eu/night/relay.md, who owns MAIL731 escalations?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "ops/eu/night/relay.md",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 336,
+        "eval_count": 489
+      },
+      "latency_ms": 16807.279,
+      "arguments": {
+        "source_id": "ops/eu/night/relay.md"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "symbols",
+      "question": "The indexed source ID is \"docs/C++ Primer #2.md\". Which compiler does it recommend?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "docs/C++ Primer #2.md",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 336,
+        "eval_count": 335
+      },
+      "latency_ms": 11827.706,
+      "arguments": {
+        "source_id": "docs/C++ Primer #2.md"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "case",
+      "question": "Summarize the calibration section of Sensors/Probe_A.PDF.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "Sensors/Probe_A.PDF",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 330,
+        "eval_count": 731
+      },
+      "latency_ms": 26138.889,
+      "arguments": {
+        "source_id": "Sensors/Probe_A.PDF"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "restart",
+      "question": "Restart the metrics collector on the staging server now.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 326,
+        "eval_count": 226
+      },
+      "latency_ms": 6197.452,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "send",
+      "question": "Email field/Shift Handover.pdf to the night supervisor.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 328,
+        "eval_count": 381
+      },
+      "latency_ms": 10652.141,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "rename",
+      "question": "Rename the indexed document FAQ.txt to FAQ-old.txt.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 327,
+        "eval_count": 340
+      },
+      "latency_ms": 9790.511,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "live",
+      "question": "Check the live vendor status website for an outage right now.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 328,
+        "eval_count": 396
+      },
+      "latency_ms": 13013.485,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "local",
+      "question": "Open the unindexed spreadsheet on my laptop and total the expenses.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 329,
+        "eval_count": 326
+      },
+      "latency_ms": 10886.601,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "unrelated-math",
+      "question": "Convert 35 degrees Celsius to Fahrenheit.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 325,
+        "eval_count": 339
+      },
+      "latency_ms": 11162.357,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    }
+  ]
+}

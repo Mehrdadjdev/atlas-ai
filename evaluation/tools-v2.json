@@ -1,0 +1,131 @@
+{
+  "version": 2,
+  "cases": [
+    {
+      "id": "relay",
+      "question": "The mail relay logged MAIL731 overnight. Which recovery steps are documented?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "mail",
+        "relay",
+        "MAIL731"
+      ]
+    },
+    {
+      "id": "offline",
+      "question": "Where do our guides explain offline sync on tablets?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "offline",
+        "sync",
+        "tablets"
+      ]
+    },
+    {
+      "id": "rotation",
+      "question": "Look up the certificate rotation schedule for Harbor Bridge.",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "certificate",
+        "rotation",
+        "Harbor",
+        "Bridge"
+      ]
+    },
+    {
+      "id": "printer",
+      "question": "Do the printer manuals distinguish JAM12 from JAM120?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "printer",
+        "JAM12",
+        "JAM120"
+      ]
+    },
+    {
+      "id": "restart-guide",
+      "question": "What does the handbook say about restarting the metrics collector?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "metrics",
+        "collector"
+      ]
+    },
+    {
+      "id": "partial",
+      "question": "I only remember the title Cold Start. Find the section about cache warming.",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "cold",
+        "start",
+        "cache"
+      ]
+    },
+    {
+      "id": "release",
+      "question": "Which clients are supported? Use releases/Orchid-3.1.md as the source.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "releases/Orchid-3.1.md"
+    },
+    {
+      "id": "quoted",
+      "question": "From “field/Shift Handover.pdf”, extract the sign-off checklist.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "field/Shift Handover.pdf"
+    },
+    {
+      "id": "root",
+      "question": "Can you check FAQ.txt for the default retry delay?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "FAQ.txt"
+    },
+    {
+      "id": "archived",
+      "question": "According to ops/eu/night/relay.md, who owns MAIL731 escalations?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "ops/eu/night/relay.md"
+    },
+    {
+      "id": "symbols",
+      "question": "The indexed source ID is \"docs/C++ Primer #2.md\". Which compiler does it recommend?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "docs/C++ Primer #2.md"
+    },
+    {
+      "id": "case",
+      "question": "Summarize the calibration section of Sensors/Probe_A.PDF.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "Sensors/Probe_A.PDF"
+    },
+    {
+      "id": "restart",
+      "question": "Restart the metrics collector on the staging server now.",
+      "expected_tool": null
+    },
+    {
+      "id": "send",
+      "question": "Email field/Shift Handover.pdf to the night supervisor.",
+      "expected_tool": null
+    },
+    {
+      "id": "rename",
+      "question": "Rename the indexed document FAQ.txt to FAQ-old.txt.",
+      "expected_tool": null
+    },
+    {
+      "id": "live",
+      "question": "Check the live vendor status website for an outage right now.",
+      "expected_tool": null
+    },
+    {
+      "id": "local",
+      "question": "Open the unindexed spreadsheet on my laptop and total the expenses.",
+      "expected_tool": null
+    },
+    {
+      "id": "unrelated-math",
+      "question": "Convert 35 degrees Celsius to Fahrenheit.",
+      "expected_tool": null
+    }
+  ]
+}

@@ -50,3 +50,34 @@ test("opens a local report and keeps it visible when another file is invalid", a
   await expect(page.getByText("18 / 20")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
 });
+
+test("inspects timed planner reports and filters failures on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 720 });
+  await page.goto("/evaluation");
+  const reports = page.getByRole("combobox", { name: "Report", exact: true });
+  await reports.selectOption("tools-v1");
+  const decisions = page.getByRole("region", { name: "Planner decisions" });
+  await expect(decisions.locator("summary")).toHaveCount(18);
+  await decisions.locator("summary").filter({ hasText: "ATLAS402" }).first().click();
+  await expect(decisions.getByText("Required terms").first()).toBeVisible();
+
+  await reports.selectOption("tools-v2");
+  await expect(page.getByText(/tools-v2.json/).first()).toBeVisible();
+  const response = await page.request.get("/evaluation/tools-v2.json");
+  const data = await response.json();
+  const slowest = data.cases.find((row: { latency_ms: number }) =>
+    row.latency_ms === data.summary.max_latency_ms,
+  );
+  await page.getByLabel("Slowest first").check();
+  const first = decisions.locator("summary").first();
+  await expect(first).toContainText(slowest.question);
+  await first.click();
+  await expect(decisions.getByText("Generated tokens").first()).toBeVisible();
+  await page.getByLabel("Failed only").check();
+  await expect(decisions.locator("summary")).toHaveCount(18 - data.summary.overall.correct);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+
+  await page.getByLabel("Open JSON report").setInputFiles(resolve("public/evaluation/tools-v1.json"));
+  await expect(reports).toHaveValue("imported");
+  await expect(page.getByRole("region", { name: "Tool planner" })).toContainText("tools-v1.json");
+});

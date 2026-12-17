@@ -1,5 +1,6 @@
 import json
 from collections import Counter
+from hashlib import sha256
 from unittest.mock import Mock
 
 import httpx
@@ -10,8 +11,9 @@ from evaluation import tools
 from evaluation.tools import DATASET, evaluate_case, summarize
 
 
-def test_tool_dataset_covers_each_decision_and_labels_arguments():
-    cases = json.loads(DATASET.read_bytes())["cases"]
+@pytest.mark.parametrize("path", [DATASET, tools.VALIDATION_DATASET])
+def test_tool_dataset_covers_each_decision_and_labels_arguments(path):
+    cases = json.loads(path.read_bytes())["cases"]
     assert len({case["id"] for case in cases}) == len(cases)
     assert Counter(case["expected_tool"] for case in cases) == {
         "search_index": 6,
@@ -29,6 +31,27 @@ def test_tool_dataset_covers_each_decision_and_labels_arguments():
             )
         elif case["expected_tool"] == "read_indexed_document":
             assert case["source_id"] in question
+
+
+def test_validation_questions_are_distinct():
+    cases = [
+        case
+        for path in (DATASET, tools.VALIDATION_DATASET)
+        for case in json.loads(path.read_bytes())["cases"]
+    ]
+    assert len({case["question"].strip().casefold() for case in cases}) == len(cases)
+
+
+@pytest.mark.parametrize("path", [DATASET, tools.VALIDATION_DATASET])
+def test_recorded_planner_report_matches_dataset_and_metrics(path):
+    report_path = path.parents[1] / "frontend" / "public" / "evaluation" / path.name
+    report = json.loads(report_path.read_bytes())
+    manifest = path.read_bytes()
+    assert report["dataset_sha256"] == sha256(manifest).hexdigest()
+    assert report["summary"] == summarize(report["cases"])
+    for case, row in zip(json.loads(manifest)["cases"], report["cases"], strict=True):
+        assert case.items() <= row.items()
+        assert row["latency_ms"] > 0
 
 
 def proposal(name, **arguments):
@@ -96,7 +119,7 @@ def test_runner_keeps_failed_responses_in_the_denominator(monkeypatch):
     model = Mock()
     model.last_completion = {}
     model.chat_message.side_effect = [
-        *[{"tool_calls": []} for _ in range(12)],
+        *[{"tool_calls": []} for _ in range(13)],
         OllamaResponseError(),
         OllamaTimedOut(),
         *[{"tool_calls": []} for _ in range(4)],
@@ -117,6 +140,30 @@ def test_runner_keeps_failed_responses_in_the_denominator(monkeypatch):
         "total": 18,
         "accuracy": 4 / 18,
     }
+
+
+def test_validation_latency_excludes_warmup_and_includes_timeouts(monkeypatch):
+    model = Mock(last_completion={})
+    model.chat_message.side_effect = [
+        {"tool_calls": []},
+        OllamaTimedOut(),
+        *[{"tool_calls": []} for _ in range(17)],
+    ]
+
+    def selector():
+        yield model
+
+    ticks = iter([0, 60] + [0, 0.125] * 17)
+    monkeypatch.setattr(tools, "perf_counter", lambda: next(ticks))
+    monkeypatch.setattr(tools, "get_evidence_selector", selector)
+    monkeypatch.setattr(tools, "ollama_metadata", lambda settings, prompt: {})
+    report = tools.run_benchmark(tools.VALIDATION_DATASET)
+    assert report["dataset"] == "tools-v2.json"
+    assert model.chat_message.call_count == 19
+    assert report["cases"][0]["actual_tool"] == "timeout"
+    assert report["cases"][0]["latency_ms"] == 60000
+    assert report["summary"]["median_latency_ms"] == 125
+    assert report["summary"]["max_latency_ms"] == 60000
 
 
 def test_truncated_plan_records_usage_and_cannot_pass_as_a_call():

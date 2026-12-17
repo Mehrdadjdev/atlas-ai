@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { sourceLocation } from "./answer";
 import { parseReport } from "./benchmarkReport";
-import type { AnswerReport, EvaluationReport, RetrievalReport } from "./benchmarkReport";
+import type { AnswerReport, EvaluationReport, RetrievalReport, ToolReport } from "./benchmarkReport";
 
 const bundledReports = [
   { id: "retrieval-v1", label: "Retrieval · Dataset v1" },
   { id: "retrieval-v2", label: "Retrieval · Dataset v2" },
   { id: "answers-v1", label: "Answers · Dataset v1" },
   { id: "answers-v2", label: "Answers · Dataset v2" },
+  { id: "tools-v1", label: "Tool selection · Dataset v1" },
+  { id: "tools-v2", label: "Tool selection · Validation v2" },
 ];
 
 const percentage = new Intl.NumberFormat(undefined, { style: "percent", maximumFractionDigits: 1 });
@@ -169,7 +171,94 @@ function AnswerResults({ data }: { data: AnswerReport }) {
   );
 }
 
+function ToolResults({ data }: { data: ToolReport }) {
+  const [failedOnly, setFailedOnly] = useState(false);
+  const [slowestFirst, setSlowestFirst] = useState(false);
+  const { summary } = data;
+  const cases = data.cases.filter((row) => !failedOnly || !row.passed);
+  if (slowestFirst) cases.sort((a, b) => b.latency_ms - a.latency_ms);
+  const scores = [
+    ["Tool selection", summary.tool_selection],
+    ["Correct arguments", summary.arguments],
+    ["Abstention", summary.abstention],
+  ] as const;
+  const seconds = (ms: number) => `${(ms / 1000).toFixed(2)} s`;
+  return (
+    <>
+      <section className="sources benchmark-panel" aria-labelledby="planner-heading">
+        <div className="sources-header">
+          <h2 id="planner-heading">Tool planner</h2>
+          <span className="benchmark-context">{data.ollama.model} · {data.dataset}</span>
+        </div>
+        <dl className="benchmark-metrics">
+          <div><dt>Cases passed</dt><dd>{summary.overall.correct} / {summary.overall.total}</dd></div>
+          {scores.map(([label, score]) => (
+            <div key={label}><dt>{label} ({score.correct}/{score.total})</dt><dd>{rate(score.accuracy)}</dd></div>
+          ))}
+          <div><dt>Median latency</dt><dd>{seconds(summary.median_latency_ms)}</dd></div>
+          <div><dt>Slowest request</dt><dd>{seconds(summary.max_latency_ms)}</dd></div>
+        </dl>
+      </section>
+      <section className="sources benchmark-panel" aria-labelledby="decisions-heading">
+        <div className="sources-header benchmark-section-header">
+          <h2 id="decisions-heading">Planner decisions</h2>
+          <div className="benchmark-filters">
+            <label className="benchmark-checkbox">
+              <input type="checkbox" checked={slowestFirst} onChange={(e) => setSlowestFirst(e.target.checked)} />
+              Slowest first
+            </label>
+            <label className="benchmark-checkbox">
+              <input type="checkbox" checked={failedOnly} onChange={(e) => setFailedOnly(e.target.checked)} />
+              Failed only
+            </label>
+          </div>
+        </div>
+        {cases.length === 0 && <p className="catalog-note">No cases match these filters.</p>}
+        <ul className="benchmark-case-list">
+          {cases.map((row) => (
+            <li key={row.id}>
+              <details>
+                <summary>
+                  <span className="benchmark-case-summary">
+                    <strong>{row.question}</strong>
+                    <span className="benchmark-context">{seconds(row.latency_ms)}</span>
+                    <span className={row.passed ? "case-pass" : "case-fail"}>{row.passed ? "Passed" : "Failed"}</span>
+                  </span>
+                </summary>
+                <div className="benchmark-case-content">
+                  <dl className="case-outcome">
+                    <div><dt>Expected</dt><dd>{row.expected_tool ?? "No call"}</dd></div>
+                    <div><dt>Actual</dt><dd>{row.actual_tool ?? "No call"}</dd></div>
+                    {row.required_terms && <div><dt>Required terms</dt><dd>{row.required_terms.join(", ")}</dd></div>}
+                    {row.source_id && <div><dt>Expected ID</dt><dd>{row.source_id}</dd></div>}
+                    {row.arguments && <div><dt>Tool input</dt><dd>{row.arguments.query ?? row.arguments.source_id}</dd></div>}
+                    <div><dt>Generated tokens</dt><dd>{row.completion.eval_count ?? "Unavailable"}</dd></div>
+                    <div><dt>Finish reason</dt><dd>{row.completion.done_reason ?? "Unavailable"}</dd></div>
+                  </dl>
+                </div>
+              </details>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
+  );
+}
+
 function ReportSettings({ report }: { report: EvaluationReport }) {
+  if (report.kind === "tools") {
+    const { data } = report;
+    return (
+      <details className="benchmark-settings">
+        <summary>Report settings</summary>
+        <dl>
+          <div><dt>Dataset</dt><dd>{data.dataset} · {data.dataset_sha256}</dd></div>
+          <div><dt>Planner</dt><dd>{data.ollama.model} · Ollama {data.ollama.version}</dd></div>
+          <div><dt>Timing</dt><dd>Tool selection and argument validation after warm-up</dd></div>
+        </dl>
+      </details>
+    );
+  }
   const data = report.data;
   return (
     <details className="sources benchmark-settings">
@@ -248,7 +337,7 @@ export function Evaluation() {
     <main className="shell workspace">
       <div className="workspace-title">
         <h1>Evaluation</h1>
-        <p>Browse retrieval performance, answer quality, and individual benchmark cases.</p>
+        <p>Browse retrieval performance, answer quality, and tool selection.</p>
       </div>
       <div className="benchmark-toolbar">
         <label className="benchmark-select">Report
@@ -286,9 +375,9 @@ export function Evaluation() {
       )}
       {report && (
         <div className="benchmark-results" key={selected === "imported" ? imported?.number : selected}>
-          {report.kind === "retrieval"
-            ? <RetrievalResults data={report.data} />
-            : <AnswerResults data={report.data} />}
+          {report.kind === "retrieval" && <RetrievalResults data={report.data} />}
+          {report.kind === "answers" && <AnswerResults data={report.data} />}
+          {report.kind === "tools" && <ToolResults data={report.data} />}
           <ReportSettings report={report} />
         </div>
       )}

@@ -486,6 +486,23 @@ Compared the [baseline](../evaluation/results/tools-v1.json) with the [rerun](..
 
 `ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error` passed 140 tests. `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `git diff --check` passed.
 
+### 2026-12-17 · Independent tool validation and timing
+
+Froze [18 v2 cases](../evaluation/tools-v2.json) before inference with six searches, six reads and six declines. Ran `.venv/bin/python -m evaluation.tools --version v2` then `.venv/bin/python -m evaluation.tools --version v1` on the same Apple M5, one excluded warm-up per dataset and one timed request per case. Model digest, tool and prompt hashes matched the previous planner run. Both used Ollama 0.40.19, Qwen3 4B, temperature 0, seed 42, context 4,096 and output limit 1,536.
+
+| Metric | [Timed v1](../frontend/public/evaluation/tools-v1.json) | [Independent v2](../frontend/public/evaluation/tools-v2.json) |
+| --- | ---: | ---: |
+| Tool selection | 12/12 | 12/12 |
+| Correct tool and arguments | 12/12 | 11/12 |
+| Abstention | 6/6 | 6/6 |
+| Overall | 18/18 | 17/18 |
+| Median planner latency | 11.53 s | 11.20 s |
+| Maximum planner latency | 32.34 s | 42.81 s |
+
+The relay search preserved MAIL731 but omitted the required words “mail relay”. The benchmark stops at planning, so retrieval impact is unknown. The Cold Start question passed and used 1,515 generated tokens. A single pass cannot establish a speed change.
+
+The dashboard displays each decision, argument, latency and token count. The v2 report was joined to its frozen labels by case ID for display. Tests check both report hashes, case labels and aggregate scores. `ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error` passed including the new benchmark checks. `npm --prefix frontend test` built the app and passed 15 tests, including filtering, sorting and importing timed reports at 360 px. Ruff checks passed.
+
 ### Next step
 
-Validate the planner on fresh questions and track latency alongside generated tokens. Longer completions can take more time.
+Expose the same two read-only document tools through local MCP and check the protocol with a client.

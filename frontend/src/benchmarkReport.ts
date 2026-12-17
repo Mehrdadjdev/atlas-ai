@@ -61,7 +61,37 @@ export type AnswerReport = ReportMetadata & {
   cases: AnswerCase[];
 };
 
+type Score = { correct: number; total: number; accuracy: number };
+type ToolCase = {
+  id: string;
+  question: string;
+  expected_tool: string | null;
+  actual_tool: string | null;
+  required_terms?: string[];
+  source_id?: string;
+  arguments: { query?: string; source_id?: string } | null;
+  latency_ms: number;
+  passed: boolean;
+  completion: { eval_count?: number | null; done_reason?: string | null };
+};
+
+export type ToolReport = {
+  dataset: string;
+  dataset_sha256: string;
+  ollama: { model: string; version: string };
+  summary: {
+    tool_selection: Score;
+    arguments: Score;
+    abstention: Score;
+    overall: Score;
+    median_latency_ms: number;
+    max_latency_ms: number;
+  };
+  cases: ToolCase[];
+};
+
 export type EvaluationReport =
+  | { kind: "tools"; data: ToolReport }
   | { kind: "retrieval"; data: RetrievalReport }
   | { kind: "answers"; data: AnswerReport };
 
@@ -142,7 +172,43 @@ function isAnswerCase(value: unknown): value is AnswerCase {
   );
 }
 
+function isScore(value: unknown): value is Score {
+  return isRecord(value) && isCount(value.correct) && isPositiveInteger(value.total) &&
+    value.correct <= value.total && isRate(value.accuracy);
+}
+
+function isToolCase(row: unknown): row is ToolCase {
+  if (!isRecord(row) || !isRecord(row.completion)) return false;
+  const { eval_count, done_reason } = row.completion;
+  const args = row.arguments;
+  return typeof row.id === "string" && typeof row.question === "string" &&
+    (row.expected_tool === null || typeof row.expected_tool === "string") &&
+    (row.actual_tool === null || typeof row.actual_tool === "string") &&
+    (row.source_id === undefined || typeof row.source_id === "string") &&
+    (row.required_terms === undefined || (Array.isArray(row.required_terms) &&
+      row.required_terms.every((term) => typeof term === "string"))) &&
+    (args === null || (isRecord(args) &&
+      (args.query === undefined || typeof args.query === "string") &&
+      (args.source_id === undefined || typeof args.source_id === "string"))) &&
+    (eval_count == null || isCount(eval_count)) &&
+    (done_reason == null || typeof done_reason === "string") &&
+    isNonnegativeNumber(row.latency_ms) && typeof row.passed === "boolean";
+}
+
+function isToolReport(value: unknown): value is ToolReport {
+  if (!isRecord(value) || !isRecord(value.summary) || !isRecord(value.ollama)) return false;
+  const summary = value.summary;
+  return typeof value.dataset === "string" && typeof value.dataset_sha256 === "string" &&
+    typeof value.ollama.model === "string" && typeof value.ollama.version === "string" &&
+    isScore(summary.tool_selection) && isScore(summary.arguments) &&
+    isScore(summary.abstention) && isScore(summary.overall) &&
+    isNonnegativeNumber(summary.median_latency_ms) && isNonnegativeNumber(summary.max_latency_ms) &&
+    Array.isArray(value.cases) && value.cases.length === summary.overall.total &&
+    value.cases.every(isToolCase);
+}
+
 export function parseReport(value: unknown): EvaluationReport {
+  if (isToolReport(value)) return { kind: "tools", data: value };
   if (isRecord(value) && hasMetadata(value)) {
     if (
       isPositiveInteger(value.k) &&
@@ -165,5 +231,5 @@ export function parseReport(value: unknown): EvaluationReport {
       return { kind: "answers", data: value as AnswerReport };
     }
   }
-  throw new Error("Choose a JSON report from Atlas’s retrieval or answer benchmark.");
+  throw new Error("Choose a JSON report from Atlas’s retrieval, answer or timed tool benchmark.");
 }
