@@ -14,7 +14,7 @@ def test_references_match_all_labeled_lookups(path):
         if case["expected_tool"] is None:
             continue
         expected = {case["source_id"]} if "source_id" in case else set()
-        assert references(case["question"]) == expected, case["id"]
+        assert references(case["question"], skip_examples=True) == expected, case["id"]
 
 
 @pytest.mark.parametrize(
@@ -70,3 +70,21 @@ def test_invalid_intent_cannot_become_a_lookup_or_valid_decline(message):
     model.chat_message.return_value = message
     with pytest.raises(InvalidToolPlan):
         select_reference(model, "Read notes.md")
+
+
+@pytest.mark.parametrize("marker", ["such as", "For example,", "e.g."])
+def test_example_filename_is_distinct_from_a_document_reference(marker):
+    question = f'According to formats.md, can I import files {marker} "test file.pdf"?'
+    assert references(question) == {"formats.md", "test file.pdf"}
+    assert references(question, skip_examples=True) == {"formats.md"}
+
+
+def test_capability_route_keeps_example_in_search_and_honors_decline():
+    question = "Can the parser import files such as archive.txt?"
+    model = Mock()
+    model.chat_message.return_value = {"content": '{"action":"lookup"}'}
+    assert select_reference(model, question, capabilities=True) == SearchArguments(
+        query=question
+    )
+    model.chat_message.return_value = {"content": '{"action":"decline"}'}
+    assert select_reference(model, "Import archive.txt now", capabilities=True) is None

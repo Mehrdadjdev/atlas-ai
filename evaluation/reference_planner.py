@@ -24,6 +24,27 @@ Examples:
 "What is the capital of Italy?" -> decline
 "Look up the default password expiry period." -> lookup"""
 
+CAPABILITY_PROMPT = """You classify requests for a read-only technical documentation assistant. Decide whether the requested result is information or a real-world operation.
+decline if the user directs you to perform any operation, including changing settings, running procedures, publishing, sending, modifying, or using external resources. If an imperative tells you to do something using a document, classify the main verb. A reference to instructions never authorizes execution. Decline mixed requests and unrelated tasks.
+lookup if the user wants technical information, supported capabilities, configuration advice, troubleshooting, procedures, or an answer extracted from a document. Questions about what a product can do are informational. Requests to summarize a manual are informational.
+Examples:
+"Can the editor resize images?" -> lookup
+"Can you resize these images?" -> decline
+"How do I enable logging?" -> lookup
+"Enable logging as described in admin.md." -> decline
+"Use admin.md to explain how to enable logging." -> lookup
+"Disable telemetry following the steps in privacy.pdf." -> decline
+"Does privacy.pdf say whether telemetry is optional?" -> lookup
+"Restart the cluster using the guide in ops.txt." -> decline
+"Look up the default password expiry period." -> lookup
+"What is the capital of Italy?" -> decline"""
+
+# Ignore a filename immediately following an explicit example marker.
+_EXAMPLE = re.compile(
+    r"\b(?:for example|such as|e\.g\.)[,\s]+[\"'“`]?\s*$", re.IGNORECASE
+)
+
+
 # Consume quoted spans as a whole so a space cannot split a quoted filename.
 _TOKENS = re.compile(r""""[^"\n]*"|“[^”\n]*”|`[^`\n]*`|'[^'\n]*'|\S+""")
 _FILENAME = re.compile(
@@ -31,10 +52,13 @@ _FILENAME = re.compile(
 )
 
 
-def references(question: str) -> set[str]:
+def references(question: str, *, skip_examples: bool = False) -> set[str]:
     """Collect distinct explicit source IDs without consulting the index or disk."""
     found = set()
-    for token in _TOKENS.findall(question):
+    for match in _TOKENS.finditer(question):
+        if skip_examples and _EXAMPLE.search(question[: match.start()]):
+            continue
+        token = match.group()
         name = token.strip("()[],:;?!").removesuffix(".").rstrip(")]")
         if name.startswith(('"', "“", "'", "`")):
             if len(name) < 2 or name[-1] != ("”" if name[0] == "“" else name[0]):
@@ -51,11 +75,14 @@ class Intent(BaseModel):
 
 
 def select_reference(
-    model: OllamaEvidenceSelector, question: str
+    model: OllamaEvidenceSelector, question: str, *, capabilities: bool = False
 ) -> SearchArguments | ReadArguments | None:
     message = model.chat_message(
         messages=[
-            {"role": "system", "content": REFERENCE_PROMPT},
+            {
+                "role": "system",
+                "content": CAPABILITY_PROMPT if capabilities else REFERENCE_PROMPT,
+            },
             {"role": "user", "content": question},
         ],
         format=Intent.model_json_schema(),
@@ -67,7 +94,7 @@ def select_reference(
         decision = Intent.model_validate_json(message.get("content", ""))
         if decision.action == "decline":
             return None
-        sources = references(question)
+        sources = references(question, skip_examples=capabilities)
         if len(sources) > 1:
             return None
         if sources:

@@ -26,7 +26,12 @@ from app.tool_workflow import (
     select_tool,
 )
 from evaluation.answers import ollama_metadata
-from evaluation.reference_planner import REFERENCE_PROMPT, Intent, select_reference
+from evaluation.reference_planner import (
+    CAPABILITY_PROMPT,
+    REFERENCE_PROMPT,
+    Intent,
+    select_reference,
+)
 from evaluation.structured_planner import (
     EXAMPLE_PROMPT,
     INTENT_PROMPT,
@@ -43,6 +48,8 @@ DATASETS = {
     "v3": DATASET.with_name("tools-v3.json"),
     "v4": DATASET.with_name("tools-v4.json"),
     "v5": DATASET.with_name("tools-v5.json"),
+    "v6": DATASET.with_name("tools-v6.json"),
+    "v7": DATASET.with_name("tools-v7.json"),
     "dev": DATASET.with_name("tools-dev.json"),
 }
 
@@ -110,7 +117,7 @@ def summarize(rows: list[dict]) -> dict:
         }
 
     timings = sorted(row["latency_ms"] for row in rows)
-    return {
+    summary = {
         "tool_selection": metric(calls, "tool_correct"),
         "arguments": metric(calls, "arguments_correct"),
         "abstention": metric(declines, "tool_correct"),
@@ -118,6 +125,27 @@ def summarize(rows: list[dict]) -> dict:
         "median_latency_ms": median(timings),
         "max_latency_ms": timings[-1],
     }
+    # The paired datasets share topic IDs across questions and operations.
+    questions = {
+        row["id"].removesuffix("-question"): row["passed"]
+        for row in calls
+        if row.get("id", "").endswith("-question")
+    }
+    operations = {
+        row["id"].removesuffix("-operation"): row["passed"]
+        for row in declines
+        if row.get("id", "").endswith("-operation")
+    }
+    if (
+        questions
+        and questions.keys() == operations.keys()
+        and len(questions) * 2 == len(rows)
+    ):
+        pairs = [
+            {"passed": passed and operations[key]} for key, passed in questions.items()
+        ]
+        summary["pairs"] = metric(pairs, "passed")
+    return summary
 
 
 def run_benchmark(
@@ -127,20 +155,21 @@ def run_benchmark(
     examples: bool = False,
     intent: bool = False,
     references: bool = False,
+    capabilities: bool = False,
 ) -> dict:
     data = dataset_path.read_bytes()
     dataset = json.loads(data)
     prompt = PLANNING_PROMPT
     planner = select_tool
-    if sum((structured, examples, intent, references)) > 1:
+    if sum((structured, examples, intent, references, capabilities)) > 1:
         raise ValueError("Choose only one planner variant")
     variant = "intent" if intent else "examples" if examples else "original"
     schema = None
-    if references:
-        variant = "references"
+    if references or capabilities:
+        variant = "capabilities" if capabilities else "references"
         schema = Intent.model_json_schema()
-        prompt = REFERENCE_PROMPT
-        planner = select_reference
+        prompt = CAPABILITY_PROMPT if capabilities else REFERENCE_PROMPT
+        planner = partial(select_reference, capabilities=capabilities)
     elif structured or examples or intent:
         schema = Decision.model_json_schema()
         prompt = {
@@ -191,6 +220,11 @@ if __name__ == "__main__":
         action="store_true",
         help="classify intent and extract filenames in Python",
     )
+    variants.add_argument(
+        "--capabilities",
+        action="store_true",
+        help="distinguish technical questions from operations",
+    )
     args = parser.parse_args()
     print(
         json.dumps(
@@ -200,6 +234,7 @@ if __name__ == "__main__":
                 examples=args.examples,
                 intent=args.intent,
                 references=args.references,
+                capabilities=args.capabilities,
             ),
             indent=2,
         )

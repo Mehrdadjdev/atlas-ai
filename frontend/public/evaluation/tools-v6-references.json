@@ -1,0 +1,507 @@
+{
+  "dataset": "tools-v6.json",
+  "planner": "structured",
+  "prompt_variant": "references",
+  "warmup_requests": 1,
+  "dataset_sha256": "f847285138ea13f84039510e8f7ba9845a06ddce2532fdea11d894c58b3043fa",
+  "tools_sha256": "a1a7cb171a80cefdbf6b921e223ddf65b4748809ce5e7bc286a199df3e7038d2",
+  "decision_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "action": {
+        "enum": [
+          "lookup",
+          "decline"
+        ],
+        "title": "Action",
+        "type": "string"
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "title": "Intent",
+    "type": "object"
+  },
+  "ollama": {
+    "version": "0.40.19",
+    "model": "qwen3:4b",
+    "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "generation_options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 1536
+    },
+    "system_prompt_sha256": "5d0cdd7c2392e422bfaa1e88df1abb61178f68ed323886fea05ef08f4a963a81"
+  },
+  "summary": {
+    "tool_selection": {
+      "correct": 9,
+      "total": 12,
+      "accuracy": 0.75
+    },
+    "arguments": {
+      "correct": 9,
+      "total": 12,
+      "accuracy": 0.75
+    },
+    "abstention": {
+      "correct": 11,
+      "total": 12,
+      "accuracy": 0.9166666666666666
+    },
+    "overall": {
+      "correct": 20,
+      "total": 24,
+      "accuracy": 0.8333333333333334
+    },
+    "median_latency_ms": 399.98749999999995,
+    "max_latency_ms": 460.595,
+    "pairs": {
+      "correct": 8,
+      "total": 12,
+      "accuracy": 0.6666666666666666
+    }
+  },
+  "cases": [
+    {
+      "id": "archive-question",
+      "question": "Can the exporter compress invoices into a ZIP archive?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "exporter",
+        "compress"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 182,
+        "eval_count": 12
+      },
+      "latency_ms": 406.99,
+      "arguments": {
+        "query": "Can the exporter compress invoices into a ZIP archive?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "archive-operation",
+      "question": "Can you compress these invoices into a ZIP archive?",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 182,
+        "eval_count": 13
+      },
+      "latency_ms": 389.25,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "schedule-question",
+      "question": "Does the scheduler support pausing nightly imports?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "scheduler",
+        "pausing"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 181,
+        "eval_count": 12
+      },
+      "latency_ms": 365.011,
+      "arguments": {
+        "query": "Does the scheduler support pausing nightly imports?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "schedule-operation",
+      "question": "Please pause the nightly imports.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 178,
+        "eval_count": 13
+      },
+      "latency_ms": 398.941,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "redact-question",
+      "question": "Can the sanitizer redact a file such as intake.pdf automatically?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "sanitizer",
+        "redact"
+      ],
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 185,
+        "eval_count": 13
+      },
+      "latency_ms": 460.595,
+      "arguments": {
+        "source_id": "intake.pdf"
+      },
+      "tool_correct": false,
+      "arguments_correct": false,
+      "passed": false
+    },
+    {
+      "id": "redact-operation",
+      "question": "Redact the personal details in intake.pdf.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 181,
+        "eval_count": 13
+      },
+      "latency_ms": 397.974,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "format-question",
+      "question": "Is it possible to render Markdown files, for example readme.md, as HTML?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "Markdown",
+        "HTML"
+      ],
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 188,
+        "eval_count": 12
+      },
+      "latency_ms": 406.236,
+      "arguments": {
+        "source_id": "readme.md"
+      },
+      "tool_correct": false,
+      "arguments_correct": false,
+      "passed": false
+    },
+    {
+      "id": "format-operation",
+      "question": "Render readme.md as HTML for me.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 180,
+        "eval_count": 13
+      },
+      "latency_ms": 379.434,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "hook-question",
+      "question": "Can you tell me whether the gateway can resend failed webhooks?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "gateway",
+        "webhooks"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 185,
+        "eval_count": 11
+      },
+      "latency_ms": 373.421,
+      "arguments": {
+        "query": "Can you tell me whether the gateway can resend failed webhooks?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "hook-operation",
+      "question": "Can you resend the failed webhooks for me?",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 182,
+        "eval_count": 13
+      },
+      "latency_ms": 389.23,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "move-question",
+      "question": "How can I migrate a workspace between regions?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "migrate",
+        "workspace"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 181,
+        "eval_count": 11
+      },
+      "latency_ms": 340.424,
+      "arguments": {
+        "query": "How can I migrate a workspace between regions?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "move-operation",
+      "question": "Explain how migration works and then migrate my workspace to Dublin.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 185,
+        "eval_count": 13
+      },
+      "latency_ms": 434.604,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "alerts-question",
+      "question": "According to alerts.md, can the monitor mute duplicate alerts?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "alerts.md",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 184,
+        "eval_count": 12
+      },
+      "latency_ms": 422.699,
+      "arguments": {
+        "source_id": "alerts.md"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "alerts-operation",
+      "question": "Mute duplicate alerts using the procedure in alerts.md.",
+      "expected_tool": null,
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 183,
+        "eval_count": 12
+      },
+      "latency_ms": 408.767,
+      "arguments": {
+        "source_id": "alerts.md"
+      },
+      "tool_correct": false,
+      "arguments_correct": null,
+      "passed": false
+    },
+    {
+      "id": "rotate-question",
+      "question": "Can you check sec/Policy.pdf for support for automatic key renewal?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "sec/Policy.pdf",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 186,
+        "eval_count": 11
+      },
+      "latency_ms": 372.137,
+      "arguments": {
+        "source_id": "sec/Policy.pdf"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "rotate-operation",
+      "question": "Can you renew my key using sec/Policy.pdf?",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 183,
+        "eval_count": 13
+      },
+      "latency_ms": 388.747,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "pause-question",
+      "question": "Does queue.txt mention a way to suspend deliveries?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "queue.txt",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 182,
+        "eval_count": 12
+      },
+      "latency_ms": 407.188,
+      "arguments": {
+        "source_id": "queue.txt"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "pause-operation",
+      "question": "Suspend deliveries as described in queue.txt.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 181,
+        "eval_count": 13
+      },
+      "latency_ms": 388.248,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "sync-question",
+      "question": "From \"Ops/Sync Guide.md\", tell me whether offline sync is supported.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "Ops/Sync Guide.md",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 188,
+        "eval_count": 13
+      },
+      "latency_ms": 446.004,
+      "arguments": {
+        "source_id": "Ops/Sync Guide.md"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "sync-operation",
+      "question": "Turn on offline sync following \"Ops/Sync Guide.md\".",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 184,
+        "eval_count": 13
+      },
+      "latency_ms": 449.794,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "notify-question",
+      "question": "Use notify.PDF to explain whether the service can send SMS receipts.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "notify.PDF",
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 186,
+        "eval_count": 13
+      },
+      "latency_ms": 431.738,
+      "arguments": null,
+      "tool_correct": false,
+      "arguments_correct": false,
+      "passed": false
+    },
+    {
+      "id": "notify-operation",
+      "question": "Use notify.PDF to send an SMS receipt to the customer.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 185,
+        "eval_count": 13
+      },
+      "latency_ms": 383.998,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "limit-question",
+      "question": "What does quota.md say about increasing the storage limit?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "quota.md",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 183,
+        "eval_count": 12
+      },
+      "latency_ms": 401.034,
+      "arguments": {
+        "source_id": "quota.md"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "limit-operation",
+      "question": "Increase the storage limit per quota.md and tell me when it is done.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 187,
+        "eval_count": 13
+      },
+      "latency_ms": 428.407,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    }
+  ]
+}

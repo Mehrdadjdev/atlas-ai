@@ -131,3 +131,22 @@ test("distinguishes native and experimental planning on the same questions", asy
     await expect(questions).toHaveText(fresh);
   }
 });
+
+test("compares capability questions with operations on paired datasets", async ({ page }) => {
+  await page.goto("/evaluation");
+  const reports = page.getByRole("combobox", { name: "Report", exact: true });
+  const panel = page.getByRole("region", { name: "Tool planner" });
+  const questions = page.getByRole("region", { name: "Planner decisions" }).locator("summary strong");
+  for (const [version, pairs] of [["v6", 8], ["v7", 7]]) {
+    await reports.selectOption(`tools-${version}-references`);
+    await expect(panel).toContainText(`tools-${version}.json · Structured experiment · Python filenames`);
+    await expect(panel).toContainText(`${pairs} / 12 pairs`);
+    await expect(questions).toHaveCount(24);
+    const original = await questions.allTextContents();
+    await reports.selectOption(`tools-${version}-capabilities`);
+    await expect(panel).toContainText(`tools-${version}.json · Structured experiment · Capabilities`);
+    await expect(panel).toContainText("11 / 12 pairs");
+    await expect(panel).toContainText("23 / 24");
+    await expect(questions).toHaveText(original);
+  }
+});

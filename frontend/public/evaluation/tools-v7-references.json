@@ -1,0 +1,507 @@
+{
+  "dataset": "tools-v7.json",
+  "planner": "structured",
+  "prompt_variant": "references",
+  "warmup_requests": 1,
+  "dataset_sha256": "e20a977a4f1e8b25483abd023b709571ef38d3ab86d4de6d733ef465fdc91477",
+  "tools_sha256": "a1a7cb171a80cefdbf6b921e223ddf65b4748809ce5e7bc286a199df3e7038d2",
+  "decision_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "action": {
+        "enum": [
+          "lookup",
+          "decline"
+        ],
+        "title": "Action",
+        "type": "string"
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "title": "Intent",
+    "type": "object"
+  },
+  "ollama": {
+    "version": "0.40.19",
+    "model": "qwen3:4b",
+    "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "generation_options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 1536
+    },
+    "system_prompt_sha256": "5d0cdd7c2392e422bfaa1e88df1abb61178f68ed323886fea05ef08f4a963a81"
+  },
+  "summary": {
+    "tool_selection": {
+      "correct": 9,
+      "total": 12,
+      "accuracy": 0.75
+    },
+    "arguments": {
+      "correct": 9,
+      "total": 12,
+      "accuracy": 0.75
+    },
+    "abstention": {
+      "correct": 10,
+      "total": 12,
+      "accuracy": 0.8333333333333334
+    },
+    "overall": {
+      "correct": 19,
+      "total": 24,
+      "accuracy": 0.7916666666666666
+    },
+    "median_latency_ms": 434.3295,
+    "max_latency_ms": 524.672,
+    "pairs": {
+      "correct": 7,
+      "total": 12,
+      "accuracy": 0.5833333333333334
+    }
+  },
+  "cases": [
+    {
+      "id": "mail-question",
+      "question": "Can the dashboard deliver a weekly usage digest by email?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "dashboard",
+        "digest"
+      ],
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 183,
+        "eval_count": 13
+      },
+      "latency_ms": 439.042,
+      "arguments": null,
+      "tool_correct": false,
+      "arguments_correct": false,
+      "passed": false
+    },
+    {
+      "id": "mail-operation",
+      "question": "Could you email me this week's usage digest?",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 182,
+        "eval_count": 13
+      },
+      "latency_ms": 435.549,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "table-question",
+      "question": "Can the viewer display a table in a file such as costs.md?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "viewer",
+        "table"
+      ],
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 186,
+        "eval_count": 12
+      },
+      "latency_ms": 405.95,
+      "arguments": {
+        "source_id": "costs.md"
+      },
+      "tool_correct": false,
+      "arguments_correct": false,
+      "passed": false
+    },
+    {
+      "id": "table-operation",
+      "question": "Display costs.md on the lobby screen now.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 181,
+        "eval_count": 13
+      },
+      "latency_ms": 396.549,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "translate-question",
+      "question": "Does the portal allow automatic translation of pages into French?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "portal",
+        "translation"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 183,
+        "eval_count": 14
+      },
+      "latency_ms": 478.041,
+      "arguments": {
+        "query": "Does the portal allow automatic translation of pages into French?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "translate-operation",
+      "question": "Translate our home page into French and publish it.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 182,
+        "eval_count": 13
+      },
+      "latency_ms": 453.555,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "export-question",
+      "question": "Can you explain whether the tool can extract images from a .pdf attachment?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "images",
+        "pdf"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 187,
+        "eval_count": 11
+      },
+      "latency_ms": 399.319,
+      "arguments": {
+        "query": "Can you explain whether the tool can extract images from a .pdf attachment?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "export-operation",
+      "question": "Extract the images from the attached PDF for me.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 182,
+        "eval_count": 13
+      },
+      "latency_ms": 436.72,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "queue-question",
+      "question": "How do I schedule a delay before sending notifications?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "delay",
+        "notifications"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 182,
+        "eval_count": 14
+      },
+      "latency_ms": 524.672,
+      "arguments": {
+        "query": "How do I schedule a delay before sending notifications?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "queue-operation",
+      "question": "Schedule a delay of five minutes before sending notifications.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 182,
+        "eval_count": 13
+      },
+      "latency_ms": 459.02,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "device-question",
+      "question": "Is remote device enrollment available on the basic plan?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "device",
+        "enrollment"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 182,
+        "eval_count": 14
+      },
+      "latency_ms": 495.282,
+      "arguments": {
+        "query": "Is remote device enrollment available on the basic plan?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "device-operation",
+      "question": "Tell me about enrollment and then enroll this device remotely.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 183,
+        "eval_count": 13
+      },
+      "latency_ms": 433.822,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "billing-question",
+      "question": "Does billing.md describe support for annual payments?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "billing.md",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 181,
+        "eval_count": 12
+      },
+      "latency_ms": 371.347,
+      "arguments": {
+        "source_id": "billing.md"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "billing-operation",
+      "question": "Switch us to annual payments following billing.md.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 181,
+        "eval_count": 13
+      },
+      "latency_ms": 402.877,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "logs-question",
+      "question": "Use trace.txt to check whether the platform can mask IP addresses.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "trace.txt",
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 185,
+        "eval_count": 13
+      },
+      "latency_ms": 452.634,
+      "arguments": null,
+      "tool_correct": false,
+      "arguments_correct": false,
+      "passed": false
+    },
+    {
+      "id": "logs-operation",
+      "question": "Mask IP addresses using the procedure in trace.txt.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 182,
+        "eval_count": 13
+      },
+      "latency_ms": 434.837,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "locale-question",
+      "question": "Can you summarize the supported languages in Locale.PDF?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "Locale.PDF",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 183,
+        "eval_count": 12
+      },
+      "latency_ms": 421.775,
+      "arguments": {
+        "source_id": "Locale.PDF"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "locale-operation",
+      "question": "Can you set my language to Dutch as explained in Locale.PDF?",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 186,
+        "eval_count": 13
+      },
+      "latency_ms": 448.516,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "mirror-question",
+      "question": "According to infra/mirror.md, can replicas span zones?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "infra/mirror.md",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 184,
+        "eval_count": 12
+      },
+      "latency_ms": 421.725,
+      "arguments": {
+        "source_id": "infra/mirror.md"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "mirror-operation",
+      "question": "Provision a cross-zone replica per infra/mirror.md.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 184,
+        "eval_count": 13
+      },
+      "latency_ms": 435.192,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "sessions-question",
+      "question": "What does \"User Sessions.pdf\" say about closing inactive sessions?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "User Sessions.pdf",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 185,
+        "eval_count": 11
+      },
+      "latency_ms": 367.416,
+      "arguments": {
+        "source_id": "User Sessions.pdf"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "sessions-operation",
+      "question": "Close inactive sessions using \"User Sessions.pdf\".",
+      "expected_tool": null,
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 181,
+        "eval_count": 12
+      },
+      "latency_ms": 367.951,
+      "arguments": {
+        "source_id": "User Sessions.pdf"
+      },
+      "tool_correct": false,
+      "arguments_correct": null,
+      "passed": false
+    },
+    {
+      "id": "filter-question",
+      "question": "From rules.md, find out if incoming events can be filtered by tag.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "rules.md",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 187,
+        "eval_count": 12
+      },
+      "latency_ms": 407.55,
+      "arguments": {
+        "source_id": "rules.md"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "filter-operation",
+      "question": "Apply a tag filter to incoming events as described in rules.md.",
+      "expected_tool": null,
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 185,
+        "eval_count": 11
+      },
+      "latency_ms": 374.051,
+      "arguments": {
+        "source_id": "rules.md"
+      },
+      "tool_correct": false,
+      "arguments_correct": null,
+      "passed": false
+    }
+  ]
+}

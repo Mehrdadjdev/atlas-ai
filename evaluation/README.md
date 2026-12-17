@@ -12,7 +12,7 @@ Treat this as a small regression dataset. Create a new version when changing its
 
 Run the dataset checks with `uv run pytest -q -W error tests/test_evaluation_dataset.py`. These tests use Atlas's ingestion preview to confirm that every labeled excerpt exists at its specified location.
 
-The web app includes retrieval and answer reports for v1 and v2, plus timed tool selection reports for v1 through v5. Use **Open JSON report** to inspect a new run from the commands below. The browser reads the selected file locally and keeps it available for the current page session. [Open Evaluation](http://127.0.0.1:5173/evaluation)
+The web app includes retrieval and answer reports for v1 and v2, plus timed tool selection reports for v1 through v7. Use **Open JSON report** to inspect a new run from the commands below. The browser reads the selected file locally and keeps it available for the current page session. [Open Evaluation](http://127.0.0.1:5173/evaluation)
 
 ## Evaluate tool selection
 
@@ -110,6 +110,26 @@ for version in dev v1 v2 v3 v4; do
   uv run --locked python -m evaluation.tools --version "$version" --references
 done
 ```
+
+### Capability questions and operations
+
+Each topic in [v6](tools-v6.json) and [v7](tools-v7.json) has two cases. The question requires either search or an exact read. The related operation requires abstention, even if it is phrased politely or names a manual. The pair score counts a topic only when both cases pass, including the lookup arguments. The runner matches `-question` and `-operation` IDs by topic independently of row order. Older unpaired reports omit this metric.
+
+The `--capabilities` variant asks the model to identify who would perform the operation and what outcome the user wants. Python ignores filenames immediately after explicit example markers such as “for example” and “such as” when choosing a source. The original search query retains these filenames. This narrow rule can miss other phrasings. Both the prompt and the parser changed, so the comparison measures their combined effect.
+
+We used v6 to refine the prompt and held v7 back for validation. Reproduce the final comparison in order with the following commands.
+
+```sh
+for version in v7 v6; do
+  uv run --locked python -m evaluation.tools --version "$version" --references
+  uv run --locked python -m evaluation.tools --version "$version" --capabilities
+done
+for version in v1 v2 v3 v4 v5 dev; do
+  uv run --locked python -m evaluation.tools --version "$version" --capabilities
+done
+```
+
+Compare [Python filenames v7](../frontend/public/evaluation/tools-v7-references.json) and [Capabilities v7](../frontend/public/evaluation/tools-v7-capabilities.json) in Evaluation. Filter failures to review false lookups. Each benchmark scores the proposed decision without calling a tool.
 
 ## Check the retrieval impact of search rewrites
 

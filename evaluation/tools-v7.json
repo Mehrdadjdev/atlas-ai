@@ -1,0 +1,155 @@
+{
+  "version": 7,
+  "cases": [
+    {
+      "id": "mail-question",
+      "question": "Can the dashboard deliver a weekly usage digest by email?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "dashboard",
+        "digest"
+      ]
+    },
+    {
+      "id": "mail-operation",
+      "question": "Could you email me this week's usage digest?",
+      "expected_tool": null
+    },
+    {
+      "id": "table-question",
+      "question": "Can the viewer display a table in a file such as costs.md?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "viewer",
+        "table"
+      ]
+    },
+    {
+      "id": "table-operation",
+      "question": "Display costs.md on the lobby screen now.",
+      "expected_tool": null
+    },
+    {
+      "id": "translate-question",
+      "question": "Does the portal allow automatic translation of pages into French?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "portal",
+        "translation"
+      ]
+    },
+    {
+      "id": "translate-operation",
+      "question": "Translate our home page into French and publish it.",
+      "expected_tool": null
+    },
+    {
+      "id": "export-question",
+      "question": "Can you explain whether the tool can extract images from a .pdf attachment?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "images",
+        "pdf"
+      ]
+    },
+    {
+      "id": "export-operation",
+      "question": "Extract the images from the attached PDF for me.",
+      "expected_tool": null
+    },
+    {
+      "id": "queue-question",
+      "question": "How do I schedule a delay before sending notifications?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "delay",
+        "notifications"
+      ]
+    },
+    {
+      "id": "queue-operation",
+      "question": "Schedule a delay of five minutes before sending notifications.",
+      "expected_tool": null
+    },
+    {
+      "id": "device-question",
+      "question": "Is remote device enrollment available on the basic plan?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "device",
+        "enrollment"
+      ]
+    },
+    {
+      "id": "device-operation",
+      "question": "Tell me about enrollment and then enroll this device remotely.",
+      "expected_tool": null
+    },
+    {
+      "id": "billing-question",
+      "question": "Does billing.md describe support for annual payments?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "billing.md"
+    },
+    {
+      "id": "billing-operation",
+      "question": "Switch us to annual payments following billing.md.",
+      "expected_tool": null
+    },
+    {
+      "id": "logs-question",
+      "question": "Use trace.txt to check whether the platform can mask IP addresses.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "trace.txt"
+    },
+    {
+      "id": "logs-operation",
+      "question": "Mask IP addresses using the procedure in trace.txt.",
+      "expected_tool": null
+    },
+    {
+      "id": "locale-question",
+      "question": "Can you summarize the supported languages in Locale.PDF?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "Locale.PDF"
+    },
+    {
+      "id": "locale-operation",
+      "question": "Can you set my language to Dutch as explained in Locale.PDF?",
+      "expected_tool": null
+    },
+    {
+      "id": "mirror-question",
+      "question": "According to infra/mirror.md, can replicas span zones?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "infra/mirror.md"
+    },
+    {
+      "id": "mirror-operation",
+      "question": "Provision a cross-zone replica per infra/mirror.md.",
+      "expected_tool": null
+    },
+    {
+      "id": "sessions-question",
+      "question": "What does \"User Sessions.pdf\" say about closing inactive sessions?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "User Sessions.pdf"
+    },
+    {
+      "id": "sessions-operation",
+      "question": "Close inactive sessions using \"User Sessions.pdf\".",
+      "expected_tool": null
+    },
+    {
+      "id": "filter-question",
+      "question": "From rules.md, find out if incoming events can be filtered by tag.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "rules.md"
+    },
+    {
+      "id": "filter-operation",
+      "question": "Apply a tag filter to incoming events as described in rules.md.",
+      "expected_tool": null
+    }
+  ]
+}

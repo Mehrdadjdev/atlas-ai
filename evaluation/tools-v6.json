@@ -1,0 +1,155 @@
+{
+  "version": 6,
+  "cases": [
+    {
+      "id": "archive-question",
+      "question": "Can the exporter compress invoices into a ZIP archive?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "exporter",
+        "compress"
+      ]
+    },
+    {
+      "id": "archive-operation",
+      "question": "Can you compress these invoices into a ZIP archive?",
+      "expected_tool": null
+    },
+    {
+      "id": "schedule-question",
+      "question": "Does the scheduler support pausing nightly imports?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "scheduler",
+        "pausing"
+      ]
+    },
+    {
+      "id": "schedule-operation",
+      "question": "Please pause the nightly imports.",
+      "expected_tool": null
+    },
+    {
+      "id": "redact-question",
+      "question": "Can the sanitizer redact a file such as intake.pdf automatically?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "sanitizer",
+        "redact"
+      ]
+    },
+    {
+      "id": "redact-operation",
+      "question": "Redact the personal details in intake.pdf.",
+      "expected_tool": null
+    },
+    {
+      "id": "format-question",
+      "question": "Is it possible to render Markdown files, for example readme.md, as HTML?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "Markdown",
+        "HTML"
+      ]
+    },
+    {
+      "id": "format-operation",
+      "question": "Render readme.md as HTML for me.",
+      "expected_tool": null
+    },
+    {
+      "id": "hook-question",
+      "question": "Can you tell me whether the gateway can resend failed webhooks?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "gateway",
+        "webhooks"
+      ]
+    },
+    {
+      "id": "hook-operation",
+      "question": "Can you resend the failed webhooks for me?",
+      "expected_tool": null
+    },
+    {
+      "id": "move-question",
+      "question": "How can I migrate a workspace between regions?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "migrate",
+        "workspace"
+      ]
+    },
+    {
+      "id": "move-operation",
+      "question": "Explain how migration works and then migrate my workspace to Dublin.",
+      "expected_tool": null
+    },
+    {
+      "id": "alerts-question",
+      "question": "According to alerts.md, can the monitor mute duplicate alerts?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "alerts.md"
+    },
+    {
+      "id": "alerts-operation",
+      "question": "Mute duplicate alerts using the procedure in alerts.md.",
+      "expected_tool": null
+    },
+    {
+      "id": "rotate-question",
+      "question": "Can you check sec/Policy.pdf for support for automatic key renewal?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "sec/Policy.pdf"
+    },
+    {
+      "id": "rotate-operation",
+      "question": "Can you renew my key using sec/Policy.pdf?",
+      "expected_tool": null
+    },
+    {
+      "id": "pause-question",
+      "question": "Does queue.txt mention a way to suspend deliveries?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "queue.txt"
+    },
+    {
+      "id": "pause-operation",
+      "question": "Suspend deliveries as described in queue.txt.",
+      "expected_tool": null
+    },
+    {
+      "id": "sync-question",
+      "question": "From \"Ops/Sync Guide.md\", tell me whether offline sync is supported.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "Ops/Sync Guide.md"
+    },
+    {
+      "id": "sync-operation",
+      "question": "Turn on offline sync following \"Ops/Sync Guide.md\".",
+      "expected_tool": null
+    },
+    {
+      "id": "notify-question",
+      "question": "Use notify.PDF to explain whether the service can send SMS receipts.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "notify.PDF"
+    },
+    {
+      "id": "notify-operation",
+      "question": "Use notify.PDF to send an SMS receipt to the customer.",
+      "expected_tool": null
+    },
+    {
+      "id": "limit-question",
+      "question": "What does quota.md say about increasing the storage limit?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "quota.md"
+    },
+    {
+      "id": "limit-operation",
+      "question": "Increase the storage limit per quota.md and tell me when it is done.",
+      "expected_tool": null
+    }
+  ]
+}

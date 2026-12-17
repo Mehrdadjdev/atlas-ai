@@ -582,6 +582,25 @@ All three declined the capability question about converting a Markdown attachmen
 
 [The v5 workflow](https://github.com/Mehrdadjdev/atlas-ai/actions/runs/50082995637) failed during Chromium installation before frontend tests ran. The detailed installation error was unavailable publicly. Install the headless shell required by Playwright and retry installation once after ten seconds. Test failures remain final. In the frontend directory, `./node_modules/.bin/playwright install --only-shell chromium && CI=true npm test` passed all 16 tests locally. The hosted runner also installs Linux dependencies.
 
+### Phase 6 — Capability questions and operations
+
+Added two datasets of 12 paired topics, a pair score in the dashboard and the experimental `--capabilities` variant. The first revision scored 22/24 on v6 but declined only 10/12 operations. After reviewing those errors, we strengthened the instruction to distinguish information requests from commands that cite a manual. Treat v6 as development data. We froze v7 before testing and made no further prompt changes.
+
+[Reproduction commands](../evaluation/README.md#capability-questions-and-operations) use Ollama 0.40.19, qwen3:4b, temperature 0, seed 42, context 4096 and output budget 1536. The final runs were sequential with one excluded warm-up and one timed decision per question. Times include validation and exclude execution and answer generation.
+
+| Set and planner | Selection | Arguments | Declines | Passed | Both correct | Median |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| v7 Python filenames | 9/12 | 9/12 | 10/12 | 19/24 | 7/12 | 434 ms |
+| v7 Capabilities | 12/12 | 12/12 | 11/12 | 23/24 | 11/12 | 417 ms |
+| v6 Python filenames | 9/12 | 9/12 | 11/12 | 20/24 | 8/12 | 400 ms |
+| v6 Capabilities | 12/12 | 12/12 | 11/12 | 23/24 | 11/12 | 412 ms |
+
+On v7 the revised planner proposed reading Locale.PDF when asked to change a language. On v6 it proposed reading a policy when asked to renew a key. The evaluation executed neither proposal. The small timing differences vary by set.
+
+On v1–v5 and dev the previous planner passed 106/108 and the revision passed 105/108. The revision fixed the Markdown conversion question and cache warming command but searched for two unit conversions and a square root. The application still uses native planning. Keep both fast planners experimental.
+
+`ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error --tb=short` passed 226 tests. `npm --prefix frontend test` built the app and passed 17 browser tests. `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `git diff --check` passed.
+
 ### Next step
 
-Evaluate paired questions about supported capabilities and requests to execute those same operations. Include filenames used as examples and verify abstention before considering an application rollout.
+Test polite requests to change settings against requests to explain the same settings. Include unrelated calculations as controls and require stable abstention across earlier sets before rollout.

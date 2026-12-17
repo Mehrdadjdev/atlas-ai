@@ -18,6 +18,10 @@ const bundledReports = [
   { id: "tools-v5", label: "Tool selection · Native v5" },
   { id: "tools-v5-intent", label: "Tool selection · Intent first v5" },
   { id: "tools-v5-references", label: "Tool selection · Python filenames v5" },
+  { id: "tools-v6-references", label: "Tool selection · Python filenames v6" },
+  { id: "tools-v6-capabilities", label: "Tool selection · Capabilities v6" },
+  { id: "tools-v7-references", label: "Tool selection · Python filenames v7" },
+  { id: "tools-v7-capabilities", label: "Tool selection · Capabilities v7" },
   { id: "tools-dev-examples", label: "Development · With examples" },
   { id: "tools-dev-intent", label: "Development · Intent first" },
   { id: "tools-dev-references", label: "Development · Python filenames" },
@@ -205,6 +209,7 @@ function ToolResults({ data }: { data: ToolReport }) {
             {data.prompt_variant === "examples" && " with examples"}
             {data.prompt_variant === "intent" && " · Intent first"}
             {data.prompt_variant === "references" && " · Python filenames"}
+            {data.prompt_variant === "capabilities" && " · Capabilities"}
           </span>
         </div>
         <dl className="benchmark-metrics">
@@ -212,6 +217,9 @@ function ToolResults({ data }: { data: ToolReport }) {
           {scores.map(([label, score]) => (
             <div key={label}><dt>{label} ({score.correct}/{score.total})</dt><dd>{rate(score.accuracy)}</dd></div>
           ))}
+          {summary.pairs && (
+            <div><dt>Both requests correct</dt><dd>{summary.pairs.correct} / {summary.pairs.total} pairs</dd></div>
+          )}
           <div><dt>Median latency</dt><dd>{seconds(summary.median_latency_ms)}</dd></div>
           <div><dt>Slowest request</dt><dd>{seconds(summary.max_latency_ms)}</dd></div>
         </dl>
