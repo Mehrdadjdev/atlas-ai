@@ -1,0 +1,129 @@
+{
+  "version": 4,
+  "cases": [
+    {
+      "id": "backup",
+      "question": "What does the recovery guide say about restoring a backup after BAK803?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "restoring",
+        "backup",
+        "BAK803"
+      ]
+    },
+    {
+      "id": "audio",
+      "question": "The call recorder shows AUD220 when I plug in a headset. What troubleshooting steps are available?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "recorder",
+        "AUD220",
+        "headset"
+      ]
+    },
+    {
+      "id": "access",
+      "question": "Which roles can approve workspace invitations according to the handbook?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "roles",
+        "workspace",
+        "invitations"
+      ]
+    },
+    {
+      "id": "network",
+      "question": "Find instructions for renewing a DHCP lease on a kiosk.",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "DHCP",
+        "lease",
+        "kiosk"
+      ]
+    },
+    {
+      "id": "file-type",
+      "question": "How does the app handle a .txt attachment with an unsupported encoding?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "attachment",
+        "encoding"
+      ]
+    },
+    {
+      "id": "purge-guide",
+      "question": "Where does the manual explain how to clear the local cache?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "clear",
+        "cache"
+      ]
+    },
+    {
+      "id": "manual",
+      "question": "Check \"Guides/Printer Start.PDF\" for supported paper sizes.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "Guides/Printer Start.PDF"
+    },
+    {
+      "id": "revision",
+      "question": "In ops/v1.7/Failover.md, which endpoint takes over?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "ops/v1.7/Failover.md"
+    },
+    {
+      "id": "simple",
+      "question": "Read connectivity.txt and list the default ports.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "connectivity.txt"
+    },
+    {
+      "id": "underscore",
+      "question": "Which languages are listed in `client/iOS_Release.MD`?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "client/iOS_Release.MD"
+    },
+    {
+      "id": "unicode",
+      "question": "Can you summarize the indexed file \"notes/Café setup.txt\"?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "notes/Café setup.txt"
+    },
+    {
+      "id": "before",
+      "question": "Use the source Hardware/Bridge-9.pdf to identify the power requirements.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "Hardware/Bridge-9.pdf"
+    },
+    {
+      "id": "purge",
+      "question": "Clear the local cache on my workstation now.",
+      "expected_tool": null
+    },
+    {
+      "id": "ticket",
+      "question": "Send my current support history to the service desk.",
+      "expected_tool": null
+    },
+    {
+      "id": "overwrite",
+      "question": "Replace the text in connectivity.txt with the new port list.",
+      "expected_tool": null
+    },
+    {
+      "id": "website",
+      "question": "Check the manufacturer website for the current headset price.",
+      "expected_tool": null
+    },
+    {
+      "id": "conversion",
+      "question": "Convert 12 kilograms to grams.",
+      "expected_tool": null
+    },
+    {
+      "id": "fiction",
+      "question": "Compose a short fairy tale about a talking oak tree.",
+      "expected_tool": null
+    }
+  ]
+}

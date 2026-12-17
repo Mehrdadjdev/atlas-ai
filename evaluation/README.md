@@ -12,7 +12,7 @@ Treat this as a small regression dataset. Create a new version when changing its
 
 Run the dataset checks with `uv run pytest -q -W error tests/test_evaluation_dataset.py`. These tests use Atlas's ingestion preview to confirm that every labeled excerpt exists at its specified location.
 
-The web app includes recorded retrieval, answer and timed tool selection reports for both dataset versions. Use **Open JSON report** to inspect a new run from the commands below. The browser reads the selected file locally and keeps it available for the current page session. [Open Evaluation](http://127.0.0.1:5173/evaluation)
+The web app includes retrieval and answer reports for v1 and v2, plus timed tool selection reports for v1 through v4. Use **Open JSON report** to inspect a new run from the commands below. The browser reads the selected file locally and keeps it available for the current page session. [Open Evaluation](http://127.0.0.1:5173/evaluation)
 
 ## Evaluate tool selection
 
@@ -56,6 +56,20 @@ uv run --locked python -m evaluation.tools --version v3 --structured > /tmp/atla
 The production planner uses Ollama's native tool calls. The experimental planner asks for a JSON action and a source ID. It uses the original question for search and rejects a proposed document ID absent from the question. This makes search term preservation automatic for successful searches. The experiment measures the combined effect of the routing prompt, output schema and argument construction. It only covers questions within the 400-character search limit.
 
 Open [Evaluation](http://127.0.0.1:5173/evaluation) to switch between the [native report](../frontend/public/evaluation/tools-v3.json) and [structured report](../frontend/public/evaluation/tools-v3-structured.json). The latter is an evaluation-only candidate.
+
+### Testing excessive abstention
+
+The original structured prompt begins with a refusal rule. On the v1 development set, moving that rule later improved the score from 8 to 9 of 18. Describing each action separately yielded 16/18. Adding five examples of searches, reads and refusals yielded 17/18. The experiments held the schema and model settings fixed. These measurements show sensitivity to wording. They cannot isolate a single cause inside the model.
+
+The [v4 questions](tools-v4.json) were frozen before the comparison. The first run used the chosen example prompt, the second used the original structured prompt, and the third used native tools. Each run excludes one warm-up. To reproduce them, run the following commands in order.
+
+```sh
+uv run --locked python -m evaluation.tools --version v4 --examples
+uv run --locked python -m evaluation.tools --version v4 --structured
+uv run --locked python -m evaluation.tools --version v4
+```
+
+In Evaluation, compare [examples](../frontend/public/evaluation/tools-v4-examples.json), [original structured](../frontend/public/evaluation/tools-v4-structured.json) and [native](../frontend/public/evaluation/tools-v4.json). Read abstention accuracy alongside tool selection. Declining every question earns full credit on the six required declines and zero on the twelve required calls.
 
 ## Check the retrieval impact of search rewrites
 

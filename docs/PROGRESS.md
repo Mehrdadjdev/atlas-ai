@@ -527,6 +527,26 @@ The native planner passed 18/18 with median 11.72 s. The experimental structured
 
 `ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error` passed 168 tests. `npm --prefix frontend test` passed 16 tests including the production build. Ruff lint and format passed.
 
+The [hosted checks for the v3 comparison](https://github.com/Mehrdadjdev/atlas-ai/actions/runs/50071738550) passed.
+
+### 2026-12-17 · Structured planner prompt experiment
+
+On v1, the original structured prompt passed 8/18 and declined 15 requests. Moving refusal guidance later yielded 9/18. Explicit action definitions yielded 16/18 and adding examples yielded 17/18. Selected the last candidate before running [v4](../evaluation/tools-v4.json). The development results support prompt sensitivity. The final candidate changes both wording and examples.
+
+Ran `.venv/bin/python -m evaluation.tools --version v4` with `--examples`, then `--structured`, then neither flag. Verified the dataset, model and prompt hashes. Each run used Qwen3 4B, temperature 0, seed 42, context 4,096 and output budget 1,536, one excluded warm-up and one measurement per case. [Dashboard reports and commands](../evaluation/README.md#testing-excessive-abstention)
+
+| Planner | Selection | Arguments | Declines | Overall | Median | Maximum |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Native | 12/12 | 12/12 | 6/6 | 18/18 | 13.43 s | 51.77 s |
+| Original structured | 0/12 | 0/12 | 6/6 | 6/18 | 0.53 s | 0.74 s |
+| Structured with examples | 12/12 | 12/12 | 6/6 | 18/18 | 0.54 s | 0.88 s |
+
+The native DHCP request generated 1,383 tokens and finished normally. The structured candidate copies search questions, so keyword preservation is automatic. This timing covers planning through validation only.
+
+Replayed `run_benchmark(DATASETS[version], examples=True)` on v1, v2 and v3. Scores were 17/18, 16/18 and 17/18. The router chose search for three exact reads (markdown, symbols and numbered) and returned an invalid decision for rotation. Keep the candidate evaluation-only. Native planning passed 71/72 across the saved sets and the candidate passed 68/72. These include development cases.
+
+`ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error` passed 176 tests. `npm --prefix frontend test` built the app and passed 16 tests, including switching among all three v4 reports. Ruff lint, formatting and whitespace checks passed.
+
 ### Next step
 
-Review the structured candidate's excessive abstention on a development set before evaluating another candidate.
+Investigate the exact-read errors with a development set covering source IDs and requests that mention filenames but require abstention.

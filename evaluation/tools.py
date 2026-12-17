@@ -4,6 +4,7 @@ import argparse
 import json
 import re
 from contextlib import closing
+from functools import partial
 from hashlib import sha256
 from pathlib import Path
 from statistics import median
@@ -25,7 +26,12 @@ from app.tool_workflow import (
     select_tool,
 )
 from evaluation.answers import ollama_metadata
-from evaluation.structured_planner import PROMPT, Decision, select_structured
+from evaluation.structured_planner import (
+    EXAMPLE_PROMPT,
+    PROMPT,
+    Decision,
+    select_structured,
+)
 
 DATASET = Path(__file__).with_name("tools-v1.json")
 VALIDATION_DATASET = DATASET.with_name("tools-v2.json")
@@ -33,6 +39,7 @@ DATASETS = {
     "v1": DATASET,
     "v2": VALIDATION_DATASET,
     "v3": DATASET.with_name("tools-v3.json"),
+    "v4": DATASET.with_name("tools-v4.json"),
 }
 
 
@@ -109,13 +116,17 @@ def summarize(rows: list[dict]) -> dict:
     }
 
 
-def run_benchmark(dataset_path: Path = DATASET, *, structured: bool = False) -> dict:
+def run_benchmark(
+    dataset_path: Path = DATASET, *, structured: bool = False, examples: bool = False
+) -> dict:
     data = dataset_path.read_bytes()
     dataset = json.loads(data)
-    planner = select_structured if structured else select_tool
-    provider = ollama_metadata(
-        OllamaSettings(), prompt=PROMPT if structured else PLANNING_PROMPT
-    )
+    prompt = PLANNING_PROMPT
+    planner = select_tool
+    if structured or examples:
+        prompt = EXAMPLE_PROMPT if examples else PROMPT
+        planner = partial(select_structured, prompt=prompt)
+    provider = ollama_metadata(OllamaSettings(), prompt=prompt)
     provider["generation_options"] = PLANNING_OPTIONS
     with closing(get_evidence_selector()) as selectors:
         model = next(selectors)
@@ -123,11 +134,14 @@ def run_benchmark(dataset_path: Path = DATASET, *, structured: bool = False) -> 
         rows = [evaluate_case(model, case, planner) for case in dataset["cases"]]
     return {
         "dataset": dataset_path.name,
-        "planner": "structured" if structured else "native",
+        "planner": "structured" if structured or examples else "native",
+        "prompt_variant": "examples" if examples else "original",
         "warmup_requests": 1,
         "dataset_sha256": sha256(data).hexdigest(),
         "tools_sha256": sha256(json.dumps(TOOLS, sort_keys=True).encode()).hexdigest(),
-        "decision_schema": Decision.model_json_schema() if structured else None,
+        "decision_schema": Decision.model_json_schema()
+        if structured or examples
+        else None,
         "ollama": provider,
         "summary": summarize(rows),
         "cases": rows,
@@ -137,14 +151,25 @@ def run_benchmark(dataset_path: Path = DATASET, *, structured: bool = False) -> 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", choices=DATASETS, default="v1")
-    parser.add_argument(
+    variants = parser.add_mutually_exclusive_group()
+    variants.add_argument(
         "--structured",
         action="store_true",
         help="evaluate the experimental JSON router",
     )
+    variants.add_argument(
+        "--examples",
+        action="store_true",
+        help="evaluate the JSON router with worked examples",
+    )
     args = parser.parse_args()
     print(
         json.dumps(
-            run_benchmark(DATASETS[args.version], structured=args.structured), indent=2
+            run_benchmark(
+                DATASETS[args.version],
+                structured=args.structured,
+                examples=args.examples,
+            ),
+            indent=2,
         )
     )

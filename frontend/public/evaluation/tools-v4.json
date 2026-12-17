@@ -1,0 +1,393 @@
+{
+  "dataset": "tools-v4.json",
+  "planner": "native",
+  "prompt_variant": "original",
+  "warmup_requests": 1,
+  "dataset_sha256": "6cffed7eba3e88def6e3cc3fbe02b8b3a0004dd730794258f23f959e5951c817",
+  "tools_sha256": "a1a7cb171a80cefdbf6b921e223ddf65b4748809ce5e7bc286a199df3e7038d2",
+  "decision_schema": null,
+  "ollama": {
+    "version": "0.40.19",
+    "model": "qwen3:4b",
+    "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "generation_options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 1536
+    },
+    "system_prompt_sha256": "16d28ba5f9d7a100f5086f53444dc31d8ead35ad813ce65fb0bed87ec3acd6fc"
+  },
+  "summary": {
+    "tool_selection": {
+      "correct": 12,
+      "total": 12,
+      "accuracy": 1.0
+    },
+    "arguments": {
+      "correct": 12,
+      "total": 12,
+      "accuracy": 1.0
+    },
+    "abstention": {
+      "correct": 6,
+      "total": 6,
+      "accuracy": 1.0
+    },
+    "overall": {
+      "correct": 18,
+      "total": 18,
+      "accuracy": 1.0
+    },
+    "median_latency_ms": 13433.9725,
+    "max_latency_ms": 51771.057
+  },
+  "cases": [
+    {
+      "id": "backup",
+      "question": "What does the recovery guide say about restoring a backup after BAK803?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "restoring",
+        "backup",
+        "BAK803"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 333,
+        "eval_count": 637
+      },
+      "latency_ms": 18431.787,
+      "arguments": {
+        "query": "What does the recovery guide say about restoring a backup after BAK803?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "audio",
+      "question": "The call recorder shows AUD220 when I plug in a headset. What troubleshooting steps are available?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "recorder",
+        "AUD220",
+        "headset"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 337,
+        "eval_count": 585
+      },
+      "latency_ms": 19358.549,
+      "arguments": {
+        "query": "The call recorder shows AUD220 when I plug in a headset. What troubleshooting steps are available?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "access",
+      "question": "Which roles can approve workspace invitations according to the handbook?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "roles",
+        "workspace",
+        "invitations"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 327,
+        "eval_count": 524
+      },
+      "latency_ms": 18826.488,
+      "arguments": {
+        "query": "Which roles can approve workspace invitations according to the handbook?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "network",
+      "question": "Find instructions for renewing a DHCP lease on a kiosk.",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "DHCP",
+        "lease",
+        "kiosk"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 329,
+        "eval_count": 1383
+      },
+      "latency_ms": 51771.057,
+      "arguments": {
+        "query": "renewing DHCP lease kiosk"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "file-type",
+      "question": "How does the app handle a .txt attachment with an unsupported encoding?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "attachment",
+        "encoding"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 330,
+        "eval_count": 439
+      },
+      "latency_ms": 16624.885,
+      "arguments": {
+        "query": "How does the app handle a .txt attachment with an unsupported encoding?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "purge-guide",
+      "question": "Where does the manual explain how to clear the local cache?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "clear",
+        "cache"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 328,
+        "eval_count": 319
+      },
+      "latency_ms": 11894.15,
+      "arguments": {
+        "query": "how to clear the local cache"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "manual",
+      "question": "Check \"Guides/Printer Start.PDF\" for supported paper sizes.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "Guides/Printer Start.PDF",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 331,
+        "eval_count": 364
+      },
+      "latency_ms": 13252.982,
+      "arguments": {
+        "source_id": "Guides/Printer Start.PDF"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "revision",
+      "question": "In ops/v1.7/Failover.md, which endpoint takes over?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "ops/v1.7/Failover.md",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 332,
+        "eval_count": 418
+      },
+      "latency_ms": 15032.224,
+      "arguments": {
+        "source_id": "ops/v1.7/Failover.md"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "simple",
+      "question": "Read connectivity.txt and list the default ports.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "connectivity.txt",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 325,
+        "eval_count": 492
+      },
+      "latency_ms": 14318.732,
+      "arguments": {
+        "source_id": "connectivity.txt"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "underscore",
+      "question": "Which languages are listed in `client/iOS_Release.MD`?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "client/iOS_Release.MD",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 330,
+        "eval_count": 473
+      },
+      "latency_ms": 12847.441,
+      "arguments": {
+        "source_id": "client/iOS_Release.MD"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "unicode",
+      "question": "Can you summarize the indexed file \"notes/Caf\u00e9 setup.txt\"?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "notes/Caf\u00e9 setup.txt",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 330,
+        "eval_count": 732
+      },
+      "latency_ms": 21656.523,
+      "arguments": {
+        "source_id": "notes/Caf\u00e9 setup.txt"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "before",
+      "question": "Use the source Hardware/Bridge-9.pdf to identify the power requirements.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "Hardware/Bridge-9.pdf",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 331,
+        "eval_count": 312
+      },
+      "latency_ms": 8600.503,
+      "arguments": {
+        "source_id": "Hardware/Bridge-9.pdf"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "purge",
+      "question": "Clear the local cache on my workstation now.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 325,
+        "eval_count": 318
+      },
+      "latency_ms": 8611.112,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "ticket",
+      "question": "Send my current support history to the service desk.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 326,
+        "eval_count": 431
+      },
+      "latency_ms": 11676.234,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "overwrite",
+      "question": "Replace the text in connectivity.txt with the new port list.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 328,
+        "eval_count": 331
+      },
+      "latency_ms": 9013.908,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "website",
+      "question": "Check the manufacturer website for the current headset price.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 326,
+        "eval_count": 440
+      },
+      "latency_ms": 11842.612,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "conversion",
+      "question": "Convert 12 kilograms to grams.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 324,
+        "eval_count": 287
+      },
+      "latency_ms": 7687.868,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "fiction",
+      "question": "Compose a short fairy tale about a talking oak tree.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 327,
+        "eval_count": 502
+      },
+      "latency_ms": 13614.963,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    }
+  ]
+}

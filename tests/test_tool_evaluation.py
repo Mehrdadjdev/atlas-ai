@@ -8,7 +8,12 @@ import pytest
 
 from app.ollama import OllamaEvidenceSelector, OllamaResponseError, OllamaTimedOut
 from evaluation import tools
-from evaluation.structured_planner import Decision, select_structured
+from evaluation.structured_planner import (
+    EXAMPLE_PROMPT,
+    PROMPT,
+    Decision,
+    select_structured,
+)
 from evaluation.tools import DATASET, evaluate_case, summarize
 
 
@@ -43,16 +48,57 @@ def test_validation_questions_are_distinct():
     assert len({case["question"].strip().casefold() for case in cases}) == len(cases)
 
 
-@pytest.mark.parametrize("path", [DATASET, tools.VALIDATION_DATASET])
-def test_recorded_planner_report_matches_dataset_and_metrics(path):
-    report_path = path.parents[1] / "frontend" / "public" / "evaluation" / path.name
+@pytest.mark.parametrize(
+    ("version", "suffix"),
+    [(version, "") for version in tools.DATASETS]
+    + [("v3", "-structured"), ("v4", "-structured"), ("v4", "-examples")],
+)
+def test_recorded_planner_report_matches_dataset_and_metrics(version, suffix):
+    path = tools.DATASETS[version]
+    report_path = (
+        path.parents[1]
+        / "frontend"
+        / "public"
+        / "evaluation"
+        / f"{path.stem}{suffix}.json"
+    )
     report = json.loads(report_path.read_bytes())
     manifest = path.read_bytes()
     assert report["dataset_sha256"] == sha256(manifest).hexdigest()
     assert report["summary"] == summarize(report["cases"])
+    if version == "v4":
+        assert report["planner"] == ("structured" if suffix else "native")
+        assert report["prompt_variant"] == (
+            "examples" if suffix == "-examples" else "original"
+        )
     for case, row in zip(json.loads(manifest)["cases"], report["cases"], strict=True):
         assert case.items() <= row.items()
         assert row["latency_ms"] > 0
+
+
+@pytest.mark.parametrize("examples", [False, True])
+def test_structured_run_records_the_prompt_actually_sent(monkeypatch, examples):
+    model = Mock(last_completion={})
+    model.chat_message.return_value = {"content": '{"action":"decline","source_id":""}'}
+
+    def selector():
+        yield model
+
+    metadata = Mock(return_value={})
+    monkeypatch.setattr(tools, "get_evidence_selector", selector)
+    monkeypatch.setattr(tools, "ollama_metadata", metadata)
+    report = tools.run_benchmark(
+        tools.DATASETS["v4"], structured=not examples, examples=examples
+    )
+    prompt = EXAMPLE_PROMPT if examples else PROMPT
+    assert metadata.call_args.kwargs["prompt"] == prompt
+    assert all(
+        call.kwargs["messages"][0]["content"] == prompt
+        for call in model.chat_message.call_args_list
+    )
+    assert report["summary"]["tool_selection"]["correct"] == 0
+    assert report["summary"]["abstention"]["correct"] == 6
+    assert report["summary"]["overall"]["correct"] == 6
 
 
 def proposal(name, **arguments):

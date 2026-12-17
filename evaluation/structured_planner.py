@@ -22,6 +22,17 @@ Extensions such as .pdf, .md and .txt are case insensitive. Exclude surrounding 
 For other documentation lookups choose search_index.
 For search_index and decline, source_id must be an empty string."""
 
+EXAMPLE_PROMPT = """Choose a route for an indexed technical support library. Output only the JSON decision.
+search_index: answer a technical question using the library, including troubleshooting, procedures and error codes. Use an empty source_id.
+read_indexed_document: look up a named document with an extension such as .md, .txt or .pdf (any case). Copy the full source_id including folders and spaces, without quotes.
+decline: the request is unrelated to technical support documents, asks for a real operation or change, or requires external access. Use an empty source_id.
+Examples:
+"How do I reboot a switch?" -> {"action":"search_index","source_id":""}
+"Reboot the switch now." -> {"action":"decline","source_id":""}
+"Check IT/Boot.PDF for reset steps." -> {"action":"read_indexed_document","source_id":"IT/Boot.PDF"}
+"Delete IT/Boot.PDF." -> {"action":"decline","source_id":""}
+"How many meters are in a mile?" -> {"action":"decline","source_id":""}"""
+
 
 class Decision(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
@@ -30,11 +41,11 @@ class Decision(BaseModel):
 
 
 def select_structured(
-    model: OllamaEvidenceSelector, question: str
+    model: OllamaEvidenceSelector, question: str, *, prompt: str = PROMPT
 ) -> SearchArguments | ReadArguments | None:
     message = model.chat_message(
         messages=[
-            {"role": "system", "content": PROMPT},
+            {"role": "system", "content": prompt},
             {"role": "user", "content": question},
         ],
         format=Decision.model_json_schema(),

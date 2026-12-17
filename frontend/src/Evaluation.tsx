@@ -12,6 +12,9 @@ const bundledReports = [
   { id: "tools-v2", label: "Tool selection · Validation v2" },
   { id: "tools-v3", label: "Tool selection · Native v3" },
   { id: "tools-v3-structured", label: "Tool selection · Structured v3" },
+  { id: "tools-v4", label: "Tool selection · Native v4" },
+  { id: "tools-v4-structured", label: "Tool selection · Structured v4" },
+  { id: "tools-v4-examples", label: "Tool selection · With examples v4" },
 ];
 
 const percentage = new Intl.NumberFormat(undefined, { style: "percent", maximumFractionDigits: 1 });
@@ -174,6 +177,7 @@ function AnswerResults({ data }: { data: AnswerReport }) {
 }
 
 function ToolResults({ data }: { data: ToolReport }) {
+  const planner = data.planner === "structured" ? "Structured experiment" : "Native tools";
   const [failedOnly, setFailedOnly] = useState(false);
   const [slowestFirst, setSlowestFirst] = useState(false);
   const { summary } = data;
@@ -191,7 +195,8 @@ function ToolResults({ data }: { data: ToolReport }) {
         <div className="sources-header">
           <h2 id="planner-heading">Tool planner</h2>
           <span className="benchmark-context">
-            {data.ollama.model} · {data.dataset} · {data.planner === "structured" ? "Structured experiment" : "Native tools"}
+            {data.ollama.model} · {data.dataset} · {planner}
+            {data.prompt_variant === "examples" && " with examples"}
           </span>
         </div>
         <dl className="benchmark-metrics">

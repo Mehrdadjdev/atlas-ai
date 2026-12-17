@@ -94,4 +94,15 @@ test("distinguishes native and experimental planning on the same questions", asy
   await reports.selectOption("tools-v3-structured");
   await expect(panel).toContainText("Structured experiment");
   await expect(questions).toHaveText(original);
+
+  await reports.selectOption("tools-v4");
+  await expect(panel).toContainText("tools-v4.json · Native tools");
+  const validation = await questions.allTextContents();
+  expect(validation).toHaveLength(18);
+  for (const variant of ["structured", "examples"]) {
+    await reports.selectOption(`tools-v4-${variant}`);
+    const label = variant === "examples" ? "Structured experiment with examples" : "Structured experiment";
+    await expect(panel).toContainText(`tools-v4.json · ${label}`);
+    await expect(questions).toHaveText(validation);
+  }
 });
