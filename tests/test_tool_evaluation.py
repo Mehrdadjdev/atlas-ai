@@ -8,6 +8,7 @@ import pytest
 
 from app.ollama import OllamaEvidenceSelector, OllamaResponseError, OllamaTimedOut
 from evaluation import tools
+from evaluation.reference_planner import REFERENCE_PROMPT, Intent
 from evaluation.structured_planner import (
     EXAMPLE_PROMPT,
     INTENT_PROMPT,
@@ -67,7 +68,8 @@ def test_validation_questions_are_distinct():
 @pytest.mark.parametrize(
     ("version", "suffix"),
     [(version, "") for version in tools.DATASETS if version != "dev"]
-    + [("dev", "-examples"), ("dev", "-intent")]
+    + [("dev", "-examples"), ("dev", "-intent"), ("dev", "-references")]
+    + [("v5", "-references"), ("v5", "-intent")]
     + [("v3", "-structured"), ("v4", "-structured"), ("v4", "-examples")],
 )
 def test_recorded_planner_report_matches_dataset_and_metrics(version, suffix):
@@ -83,10 +85,18 @@ def test_recorded_planner_report_matches_dataset_and_metrics(version, suffix):
     manifest = path.read_bytes()
     assert report["dataset_sha256"] == sha256(manifest).hexdigest()
     assert report["summary"] == summarize(report["cases"])
-    if version in {"v4", "dev"}:
+    if version in {"v4", "dev", "v5"}:
         assert report["planner"] == ("structured" if suffix else "native")
         assert report["prompt_variant"] == (
-            suffix[1:] if suffix in {"-examples", "-intent"} else "original"
+            suffix[1:]
+            if suffix in {"-examples", "-intent", "-references"}
+            else "original"
+        )
+    if suffix == "-references":
+        assert report["decision_schema"] == Intent.model_json_schema()
+        assert (
+            report["ollama"]["system_prompt_sha256"]
+            == sha256(REFERENCE_PROMPT.encode()).hexdigest()
         )
     for case, row in zip(json.loads(manifest)["cases"], report["cases"], strict=True):
         assert case.items() <= row.items()
@@ -95,11 +105,19 @@ def test_recorded_planner_report_matches_dataset_and_metrics(version, suffix):
 
 @pytest.mark.parametrize(
     ("flag", "prompt"),
-    [("structured", PROMPT), ("examples", EXAMPLE_PROMPT), ("intent", INTENT_PROMPT)],
+    [
+        ("structured", PROMPT),
+        ("examples", EXAMPLE_PROMPT),
+        ("intent", INTENT_PROMPT),
+        ("references", REFERENCE_PROMPT),
+    ],
 )
 def test_structured_run_records_the_prompt_actually_sent(monkeypatch, flag, prompt):
     model = Mock(last_completion={})
-    model.chat_message.return_value = {"content": '{"action":"decline","source_id":""}'}
+    decision = {"action": "decline"}
+    if flag != "references":
+        decision["source_id"] = ""
+    model.chat_message.return_value = {"content": json.dumps(decision)}
 
     def selector():
         yield model

@@ -1,0 +1,125 @@
+{
+  "version": 5,
+  "cases": [
+    {
+      "id": "wildcard",
+      "question": "Are .pdf uploads subject to a page limit?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "pdf",
+        "page"
+      ]
+    },
+    {
+      "id": "drain",
+      "question": "Where does the maintenance handbook explain draining a node?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "draining",
+        "node"
+      ]
+    },
+    {
+      "id": "retry",
+      "question": "The event sink reports EVT771. How long should I wait to retry?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "EVT771",
+        "retry"
+      ]
+    },
+    {
+      "id": "conversion",
+      "question": "Can the importer convert a .md attachment to plain text?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "md",
+        "importer"
+      ]
+    },
+    {
+      "id": "pin",
+      "question": "Find the minimum PIN length for Northwind kiosks.",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "PIN",
+        "kiosks"
+      ]
+    },
+    {
+      "id": "restore",
+      "question": "Which checks must I run before restoring a tenant snapshot?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "tenant",
+        "snapshot"
+      ]
+    },
+    {
+      "id": "nested",
+      "question": "Which cipher suites appear in net/v4/east/ciphers.txt?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "net/v4/east/ciphers.txt"
+    },
+    {
+      "id": "quoted",
+      "question": "Pull the rollout criteria from “Site Ops/Zone #8.PDF”.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "Site Ops/Zone #8.PDF"
+    },
+    {
+      "id": "inline",
+      "question": "Does `docs/Pipeline 2.4.md` allow concurrent jobs?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "docs/Pipeline 2.4.md"
+    },
+    {
+      "id": "repeat",
+      "question": "Read Export.md and list the formats in Export.md.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "Export.md"
+    },
+    {
+      "id": "accent",
+      "question": "What reset sequence is documented in 'aide/Réseau privé.txt'?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "aide/Réseau privé.txt"
+    },
+    {
+      "id": "bracket",
+      "question": "Use the indexed manual (Port-Map.PDF) to identify the uplink.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "Port-Map.PDF"
+    },
+    {
+      "id": "compare",
+      "question": "Compare the uptime guarantees in east.md and west.md.",
+      "expected_tool": null
+    },
+    {
+      "id": "send",
+      "question": "Forward 'aide/Réseau privé.txt' to our support channel.",
+      "expected_tool": null
+    },
+    {
+      "id": "start",
+      "question": "Start a second job using the instructions in pipeline.md.",
+      "expected_tool": null
+    },
+    {
+      "id": "weather",
+      "question": "Will it rain in Naples next Friday?",
+      "expected_tool": null
+    },
+    {
+      "id": "disk",
+      "question": "Read draft.pdf from my Downloads folder.",
+      "expected_tool": null
+    },
+    {
+      "id": "replace",
+      "question": "Overwrite the indexed copy of Export.md with my latest edits.",
+      "expected_tool": null
+    }
+  ]
+}

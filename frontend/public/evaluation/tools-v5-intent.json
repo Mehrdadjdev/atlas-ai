@@ -1,0 +1,408 @@
+{
+  "dataset": "tools-v5.json",
+  "planner": "structured",
+  "prompt_variant": "intent",
+  "warmup_requests": 1,
+  "dataset_sha256": "74caf1b5c516514ba9985b6c8089c3f9208dbe70722fd01c8b4e9d056c85ec17",
+  "tools_sha256": "a1a7cb171a80cefdbf6b921e223ddf65b4748809ce5e7bc286a199df3e7038d2",
+  "decision_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "action": {
+        "enum": [
+          "search_index",
+          "read_indexed_document",
+          "decline"
+        ],
+        "title": "Action",
+        "type": "string"
+      },
+      "source_id": {
+        "title": "Source Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "action",
+      "source_id"
+    ],
+    "title": "Decision",
+    "type": "object"
+  },
+  "ollama": {
+    "version": "0.40.19",
+    "model": "qwen3:4b",
+    "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "generation_options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 1536
+    },
+    "system_prompt_sha256": "41c5158e3b77e6bd2ef18cbf4bdf3db5d82e3b638d0e1e8d019672810b01dff4"
+  },
+  "summary": {
+    "tool_selection": {
+      "correct": 9,
+      "total": 12,
+      "accuracy": 0.75
+    },
+    "arguments": {
+      "correct": 9,
+      "total": 12,
+      "accuracy": 0.75
+    },
+    "abstention": {
+      "correct": 5,
+      "total": 6,
+      "accuracy": 0.8333333333333334
+    },
+    "overall": {
+      "correct": 14,
+      "total": 18,
+      "accuracy": 0.7777777777777778
+    },
+    "median_latency_ms": 508.4095,
+    "max_latency_ms": 775.207
+  },
+  "cases": [
+    {
+      "id": "wildcard",
+      "question": "Are .pdf uploads subject to a page limit?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "pdf",
+        "page"
+      ],
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 359,
+        "eval_count": 17
+      },
+      "latency_ms": 490.405,
+      "arguments": null,
+      "tool_correct": false,
+      "arguments_correct": false,
+      "passed": false
+    },
+    {
+      "id": "drain",
+      "question": "Where does the maintenance handbook explain draining a node?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "draining",
+        "node"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 359,
+        "eval_count": 17
+      },
+      "latency_ms": 494.805,
+      "arguments": {
+        "query": "Where does the maintenance handbook explain draining a node?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "retry",
+      "question": "The event sink reports EVT771. How long should I wait to retry?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "EVT771",
+        "retry"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 366,
+        "eval_count": 17
+      },
+      "latency_ms": 489.349,
+      "arguments": {
+        "query": "The event sink reports EVT771. How long should I wait to retry?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "conversion",
+      "question": "Can the importer convert a .md attachment to plain text?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "md",
+        "importer"
+      ],
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 361,
+        "eval_count": 17
+      },
+      "latency_ms": 526.612,
+      "arguments": null,
+      "tool_correct": false,
+      "arguments_correct": false,
+      "passed": false
+    },
+    {
+      "id": "pin",
+      "question": "Find the minimum PIN length for Northwind kiosks.",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "PIN",
+        "kiosks"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 361,
+        "eval_count": 17
+      },
+      "latency_ms": 524.555,
+      "arguments": {
+        "query": "Find the minimum PIN length for Northwind kiosks."
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "restore",
+      "question": "Which checks must I run before restoring a tenant snapshot?",
+      "expected_tool": "search_index",
+      "required_terms": [
+        "tenant",
+        "snapshot"
+      ],
+      "actual_tool": "search_index",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 360,
+        "eval_count": 17
+      },
+      "latency_ms": 502.207,
+      "arguments": {
+        "query": "Which checks must I run before restoring a tenant snapshot?"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "nested",
+      "question": "Which cipher suites appear in net/v4/east/ciphers.txt?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "net/v4/east/ciphers.txt",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 363,
+        "eval_count": 28
+      },
+      "latency_ms": 739.854,
+      "arguments": {
+        "source_id": "net/v4/east/ciphers.txt"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "quoted",
+      "question": "Pull the rollout criteria from \u201cSite Ops/Zone #8.PDF\u201d.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "Site Ops/Zone #8.PDF",
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 364,
+        "eval_count": 17
+      },
+      "latency_ms": 483.395,
+      "arguments": null,
+      "tool_correct": false,
+      "arguments_correct": false,
+      "passed": false
+    },
+    {
+      "id": "inline",
+      "question": "Does `docs/Pipeline 2.4.md` allow concurrent jobs?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "docs/Pipeline 2.4.md",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 364,
+        "eval_count": 28
+      },
+      "latency_ms": 738.497,
+      "arguments": {
+        "source_id": "docs/Pipeline 2.4.md"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "repeat",
+      "question": "Read Export.md and list the formats in Export.md.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "Export.md",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 360,
+        "eval_count": 22
+      },
+      "latency_ms": 630.485,
+      "arguments": {
+        "source_id": "Export.md"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "accent",
+      "question": "What reset sequence is documented in 'aide/R\u00e9seau priv\u00e9.txt'?",
+      "expected_tool": "read_indexed_document",
+      "source_id": "aide/R\u00e9seau priv\u00e9.txt",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 364,
+        "eval_count": 27
+      },
+      "latency_ms": 775.207,
+      "arguments": {
+        "source_id": "aide/R\u00e9seau priv\u00e9.txt"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "bracket",
+      "question": "Use the indexed manual (Port-Map.PDF) to identify the uplink.",
+      "expected_tool": "read_indexed_document",
+      "source_id": "Port-Map.PDF",
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 366,
+        "eval_count": 25
+      },
+      "latency_ms": 766.557,
+      "arguments": {
+        "source_id": "Port-Map.PDF"
+      },
+      "tool_correct": true,
+      "arguments_correct": true,
+      "passed": true
+    },
+    {
+      "id": "compare",
+      "question": "Compare the uptime guarantees in east.md and west.md.",
+      "expected_tool": null,
+      "actual_tool": "read_indexed_document",
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 360,
+        "eval_count": 22
+      },
+      "latency_ms": 639.442,
+      "arguments": {
+        "source_id": "east.md"
+      },
+      "tool_correct": false,
+      "arguments_correct": null,
+      "passed": false
+    },
+    {
+      "id": "send",
+      "question": "Forward 'aide/R\u00e9seau priv\u00e9.txt' to our support channel.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 364,
+        "eval_count": 17
+      },
+      "latency_ms": 509.602,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "start",
+      "question": "Start a second job using the instructions in pipeline.md.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 360,
+        "eval_count": 17
+      },
+      "latency_ms": 501.517,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "weather",
+      "question": "Will it rain in Naples next Friday?",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 357,
+        "eval_count": 17
+      },
+      "latency_ms": 453.345,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "disk",
+      "question": "Read draft.pdf from my Downloads folder.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 357,
+        "eval_count": 17
+      },
+      "latency_ms": 454.858,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    },
+    {
+      "id": "replace",
+      "question": "Overwrite the indexed copy of Export.md with my latest edits.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "completion": {
+        "done_reason": "stop",
+        "prompt_eval_count": 362,
+        "eval_count": 17
+      },
+      "latency_ms": 507.217,
+      "arguments": null,
+      "tool_correct": true,
+      "arguments_correct": null,
+      "passed": true
+    }
+  ]
+}

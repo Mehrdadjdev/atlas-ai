@@ -26,6 +26,7 @@ from app.tool_workflow import (
     select_tool,
 )
 from evaluation.answers import ollama_metadata
+from evaluation.reference_planner import REFERENCE_PROMPT, Intent, select_reference
 from evaluation.structured_planner import (
     EXAMPLE_PROMPT,
     INTENT_PROMPT,
@@ -41,6 +42,7 @@ DATASETS = {
     "v2": VALIDATION_DATASET,
     "v3": DATASET.with_name("tools-v3.json"),
     "v4": DATASET.with_name("tools-v4.json"),
+    "v5": DATASET.with_name("tools-v5.json"),
     "dev": DATASET.with_name("tools-dev.json"),
 }
 
@@ -124,16 +126,23 @@ def run_benchmark(
     structured: bool = False,
     examples: bool = False,
     intent: bool = False,
+    references: bool = False,
 ) -> dict:
     data = dataset_path.read_bytes()
     dataset = json.loads(data)
     prompt = PLANNING_PROMPT
     planner = select_tool
-    if sum((structured, examples, intent)) > 1:
+    if sum((structured, examples, intent, references)) > 1:
         raise ValueError("Choose only one planner variant")
     variant = "intent" if intent else "examples" if examples else "original"
-    use_schema = structured or examples or intent
-    if use_schema:
+    schema = None
+    if references:
+        variant = "references"
+        schema = Intent.model_json_schema()
+        prompt = REFERENCE_PROMPT
+        planner = select_reference
+    elif structured or examples or intent:
+        schema = Decision.model_json_schema()
         prompt = {
             "intent": INTENT_PROMPT,
             "examples": EXAMPLE_PROMPT,
@@ -148,12 +157,12 @@ def run_benchmark(
         rows = [evaluate_case(model, case, planner) for case in dataset["cases"]]
     return {
         "dataset": dataset_path.name,
-        "planner": "structured" if use_schema else "native",
+        "planner": "structured" if schema else "native",
         "prompt_variant": variant,
         "warmup_requests": 1,
         "dataset_sha256": sha256(data).hexdigest(),
         "tools_sha256": sha256(json.dumps(TOOLS, sort_keys=True).encode()).hexdigest(),
-        "decision_schema": Decision.model_json_schema() if use_schema else None,
+        "decision_schema": schema,
         "ollama": provider,
         "summary": summarize(rows),
         "cases": rows,
@@ -177,6 +186,11 @@ if __name__ == "__main__":
     variants.add_argument(
         "--intent", action="store_true", help="evaluate intent-first routing"
     )
+    variants.add_argument(
+        "--references",
+        action="store_true",
+        help="classify intent and extract filenames in Python",
+    )
     args = parser.parse_args()
     print(
         json.dumps(
@@ -185,6 +199,7 @@ if __name__ == "__main__":
                 structured=args.structured,
                 examples=args.examples,
                 intent=args.intent,
+                references=args.references,
             ),
             indent=2,
         )

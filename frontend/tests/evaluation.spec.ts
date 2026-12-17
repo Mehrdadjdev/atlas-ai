@@ -116,4 +116,18 @@ test("distinguishes native and experimental planning on the same questions", asy
   await expect(panel).toContainText("Abstention (6/6)");
   await expect(panel).toContainText("18 / 18");
   await expect(questions).toHaveText(development);
+  await reports.selectOption("tools-dev-references");
+  await expect(panel).toContainText("tools-dev.json · Structured experiment · Python filenames");
+  await expect(panel).toContainText("17 / 18");
+  await expect(questions).toHaveText(development);
+
+  await reports.selectOption("tools-v5");
+  await expect(panel).toContainText("tools-v5.json · Native tools");
+  const fresh = await questions.allTextContents();
+  expect(fresh).toHaveLength(18);
+  for (const [variant, label] of [["intent", "Intent first"], ["references", "Python filenames"]]) {
+    await reports.selectOption(`tools-v5-${variant}`);
+    await expect(panel).toContainText(`tools-v5.json · Structured experiment · ${label}`);
+    await expect(questions).toHaveText(fresh);
+  }
 });

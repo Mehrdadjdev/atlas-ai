@@ -15,8 +15,12 @@ const bundledReports = [
   { id: "tools-v4", label: "Tool selection · Native v4" },
   { id: "tools-v4-structured", label: "Tool selection · Structured v4" },
   { id: "tools-v4-examples", label: "Tool selection · With examples v4" },
+  { id: "tools-v5", label: "Tool selection · Native v5" },
+  { id: "tools-v5-intent", label: "Tool selection · Intent first v5" },
+  { id: "tools-v5-references", label: "Tool selection · Python filenames v5" },
   { id: "tools-dev-examples", label: "Development · With examples" },
   { id: "tools-dev-intent", label: "Development · Intent first" },
+  { id: "tools-dev-references", label: "Development · Python filenames" },
 ];
 
 const percentage = new Intl.NumberFormat(undefined, { style: "percent", maximumFractionDigits: 1 });
@@ -200,6 +204,7 @@ function ToolResults({ data }: { data: ToolReport }) {
             {data.ollama.model} · {data.dataset} · {planner}
             {data.prompt_variant === "examples" && " with examples"}
             {data.prompt_variant === "intent" && " · Intent first"}
+            {data.prompt_variant === "references" && " · Python filenames"}
           </span>
         </div>
         <dl className="benchmark-metrics">

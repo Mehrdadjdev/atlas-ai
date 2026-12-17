@@ -562,6 +562,22 @@ The new prompt fixed all four earlier failures. Its v1–v4 scores were 18, 16, 
 
 `ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error` passed 181 tests. `npm --prefix frontend test` built the app and passed all 16 browser tests. `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `git diff --check` passed.
 
+### Phase 6 — Python filename extraction and v5 validation
+
+The experimental planner accepts only a lookup or decline decision. Python supplies the full search question or a single distinct filename from the request. Multiple distinct filenames require abstention under the one-call limit. Quoting names with spaces is important because unquoted names can match only the final word. The parser reads neither files nor the database.
+
+[Reproduction commands](../evaluation/README.md#python-filename-extraction) cover the older sets and the fresh [v5 questions](../evaluation/tools-v5.json), frozen before running v5. Sequential runs used Ollama 0.40.19 with qwen3:4b, temperature 0, seed 42, context 4096 and output budget 1536. Each run excluded one warm-up and timed one decision per question. Times include validation and exclude execution and answer generation.
+
+| v5 planner | Selection | Arguments | Declines | Passed | Median | Maximum |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Python filenames | 11/12 | 11/12 | 6/6 | 17/18 | 414 ms | 470 ms |
+| Intent first | 9/12 | 9/12 | 5/6 | 14/18 | 508 ms | 775 ms |
+| Native | 10/12 | 10/12 | 4/6 | 14/18 | 11.35 s | 39.16 s |
+
+All three declined the capability question about converting a Markdown attachment. Native hit the 1536-token limit on drain and compare and proposed a read for send. The Python variant passed all 72 older questions, which informed development. On the separate development set it passed 17/18, proposing a read for an instruction to enable cache warming. Keep native as the application default while testing the new classifier on more action requests. This benchmark only scores plans.
+
+`ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error --tb=short` passed 210 tests. `npm --prefix frontend test` built the frontend and passed 16 tests including the new report comparisons. `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `git diff --check` passed.
+
 ### Next step
 
-Test whether limiting the model to explicit filename candidates improves routing for named documents, bare extensions and generic guide references. Keep unsupported operations in the regression set.
+Evaluate paired questions about supported capabilities and requests to execute those same operations. Include filenames used as examples and verify abstention before considering an application rollout.

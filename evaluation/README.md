@@ -12,7 +12,7 @@ Treat this as a small regression dataset. Create a new version when changing its
 
 Run the dataset checks with `uv run pytest -q -W error tests/test_evaluation_dataset.py`. These tests use Atlas's ingestion preview to confirm that every labeled excerpt exists at its specified location.
 
-The web app includes retrieval and answer reports for v1 and v2, plus timed tool selection reports for v1 through v4. Use **Open JSON report** to inspect a new run from the commands below. The browser reads the selected file locally and keeps it available for the current page session. [Open Evaluation](http://127.0.0.1:5173/evaluation)
+The web app includes retrieval and answer reports for v1 and v2, plus timed tool selection reports for v1 through v5. Use **Open JSON report** to inspect a new run from the commands below. The browser reads the selected file locally and keeps it available for the current page session. [Open Evaluation](http://127.0.0.1:5173/evaluation)
 
 ## Evaluate tool selection
 
@@ -86,6 +86,30 @@ done
 ```
 
 Compare [With examples](../frontend/public/evaluation/tools-dev-examples.json) and [Intent first](../frontend/public/evaluation/tools-dev-intent.json) under Development in the dashboard. These are diagnostic results. The prompt was written with knowledge of the failure patterns. No tool executes during scoring.
+
+### Python filename extraction
+
+The [reference planner](reference_planner.py) gives the model two choices, `lookup` and `decline`. Pydantic rejects extra arguments. For a lookup, Python searches with the original question if there is no explicit filename, reads one distinct ID, and abstains if there are multiple distinct IDs. Repeating the same ID counts once. The parser only examines the question. It has no access to the filesystem or document index.
+
+The experiment recognizes relative names ending in `.md`, `.txt` or `.pdf`, regardless of case. Quote names containing spaces to avoid matching only the last word. Bare extensions such as `.txt` do not identify a document. This syntax cannot determine whether a file exists or whether a filename is merely an example. The model still needs to recognize unsupported actions.
+
+The [v5 questions](tools-v5.json) were fixed before testing these three planners. Run them sequentially using the same model. Each command excludes a single warm-up.
+
+```sh
+uv run --locked python -m evaluation.tools --version v5 --references
+uv run --locked python -m evaluation.tools --version v5 --intent
+uv run --locked python -m evaluation.tools --version v5
+```
+
+Compare [Python filenames](../frontend/public/evaluation/tools-v5-references.json), [Intent first](../frontend/public/evaluation/tools-v5-intent.json) and [Native](../frontend/public/evaluation/tools-v5.json) in the dashboard. The [development report](../frontend/public/evaluation/tools-dev-references.json) includes a request to change a setting that the new classifier incorrectly allowed as a read. No actions run in this benchmark.
+
+To replay the earlier sets, run the following loop.
+
+```sh
+for version in dev v1 v2 v3 v4; do
+  uv run --locked python -m evaluation.tools --version "$version" --references
+done
+```
 
 ## Check the retrieval impact of search rewrites
 
