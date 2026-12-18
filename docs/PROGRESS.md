@@ -713,6 +713,21 @@ Type preservation passed both recognized extension cases. YAML, TOML, JSON and X
 
 `ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error --tb=short` passed 381 tests. `npm --prefix frontend test` built the frontend and passed 24 browser tests including the 360-pixel group comparison. `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `git diff --check` passed.
 
+### Phase 6 — Ranked reads within the named document
+
+[Reproduction command and comparison](../evaluation/README.md#rank-passages-inside-a-named-source). The experimental workflow filters both vector and full-text queries by exact source ID before candidate limits, fuses the results and reranks up to 20 passages against the masked question. The tool still returns at most four passages in one read-only call. Application and MCP defaults remain unchanged.
+
+Ran the type-preserving baseline then ranked reads on the same frozen v6 questions and disposable index. Each variant used one excluded warm-up and one timed graph invocation per question. Ollama 0.40.19 ran qwen3:4b with temperature 0, seed 42, context 4096 and output budgets of 1536 for planning and 768 for evidence. Baseline case records matched the saved report apart from latency.
+
+| v6 workflow | Named reads | Recall@4 | Citation precision | Citation recall | Passed | Median |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Document order | 2/6 | 66.7% | 46.2% | 66.7% | 15/24 | 1498 ms |
+| Ranked reads | 6/6 | 88.9% | 53.3% | 88.9% | 19/24 | 1576 ms |
+
+All six named reads ranked the expected passage first. Every returned passage belonged to the requested document. All four late reads recovered their original line citations. Median latency across named reads rose from 829 ms to 1593 ms, including the cost of producing four additional answers. The other 18 case results were unchanged. Four unknown extensions and one price question remain unresolved. The PostgreSQL test checks that 41 stronger competing passages cannot crowd out the selected source and that a missing ID returns no evidence.
+
+`ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error --tb=short` passed 385 tests. `npm --prefix frontend test` built the frontend and passed 24 browser tests including the 360-pixel comparison. `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `git diff --check` passed.
+
 ### Next step
 
-Rank passages within the explicitly requested source before applying the four-passage limit. Compare against the frozen v6 baseline and check that passages from the other relay never enter a named read. Preserve the one-call limit and citation verification.
+Evaluate preserving additional file extensions during masking. Test YAML, TOML, JSON and XML alongside fresh controls for unknown or sensitive suffixes, then compare against the ranked v6 baseline.

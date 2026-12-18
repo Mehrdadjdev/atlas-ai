@@ -88,6 +88,7 @@ TOOLS = [
 class ToolContext:
     engine: Engine
     model: OllamaEvidenceSelector
+    rank_reads: bool = False
 
 
 class ToolState(TypedDict):
@@ -134,7 +135,10 @@ def route_plan(state: ToolState) -> Literal["execute", "__end__"]:
 
 
 def run_document_tool(
-    engine: Engine, arguments: SearchArguments | ReadArguments
+    engine: Engine,
+    arguments: SearchArguments | ReadArguments,
+    *,
+    read_query: str | None = None,
 ) -> tuple[list[TextChunk | PdfChunk], ToolTrace]:
     read_only = engine.execution_options(postgresql_readonly=True)
     if isinstance(arguments, SearchArguments):
@@ -149,15 +153,30 @@ def run_document_tool(
     else:
         name = "read_indexed_document"
         tool_input = arguments.source_id
-        passages = load_document_passages(
-            read_only, tool_input, limit=ANSWER_PASSAGE_LIMIT
-        )
+        if read_query is None:
+            passages = load_document_passages(
+                read_only, tool_input, limit=ANSWER_PASSAGE_LIMIT
+            )
+        else:
+            passages = [
+                hit.chunk
+                for hit in retrieve_reranked(
+                    read_only,
+                    query=read_query,
+                    source_id=tool_input,
+                    limit=ANSWER_PASSAGE_LIMIT,
+                )
+            ]
 
     return passages, ToolTrace(name=name, input=tool_input, passages=len(passages))
 
 
 def execute(state: ToolState, runtime: Runtime[ToolContext]) -> dict:
-    passages, trace = run_document_tool(runtime.context.engine, state["arguments"])
+    passages, trace = run_document_tool(
+        runtime.context.engine,
+        state["arguments"],
+        read_query=state["question"] if runtime.context.rank_reads else None,
+    )
     return {"passages": passages, "trace": trace}
 
 

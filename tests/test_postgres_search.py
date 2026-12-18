@@ -14,7 +14,12 @@ from mcp.client.stdio import stdio_client
 from app import answer_api, ingestion_api, retrieval, tool_workflow
 from app.answers import Answer, AnswerCitation, EvidenceDraft, EvidenceSelection
 from app.db import DatabaseSettings, create_database_engine, get_database_engine
-from app.document_store import StoredDocument, find_keyword_chunks, save_document
+from app.document_store import (
+    HYBRID_CANDIDATE_LIMIT,
+    StoredDocument,
+    find_keyword_chunks,
+    save_document,
+)
 from app.embeddings import MODEL_DIMENSIONS, MODEL_ID, MODEL_REVISION
 from app.ingestion import PdfChunk, TextChunk
 from app.main import app
@@ -402,3 +407,44 @@ def test_answer_benchmark_uses_real_ingestion_and_retrieval(tmp_path, monkeypatc
     assert report["summary"]["citation_precision"] == 1
     assert report["summary"]["abstention_accuracy"] == 1
     assert report["cases"][0]["response"]["citations"][0]["chunk"]["page_number"] == 1
+
+
+def test_named_read_filters_both_rankings_before_limits(migrated_corpus, monkeypatch):
+    count = HYBRID_CANDIDATE_LIMIT + 1
+    distractors = [
+        TextChunk("other.txt", i, i, "ATLAS402 ATLAS402 ATLAS402")
+        for i in range(1, count + 1)
+    ]
+    save_document(
+        migrated_corpus,
+        StoredDocument(
+            "other.txt", distractors, MODEL_ID, MODEL_REVISION, [QUERY_VECTOR] * count
+        ),
+    )
+    monkeypatch.setattr(retrieval, "embed_passages", lambda texts: [QUERY_VECTOR])
+    candidates = retrieval.retrieve_hybrid(
+        migrated_corpus, query="ATLAS402", limit=4, source_id="worker.pdf"
+    )
+    assert {hit.chunk for hit in candidates} == {SHARED, SEMANTIC_ONLY}
+    shared = next(hit for hit in candidates if hit.chunk == SHARED)
+    assert (shared.semantic_rank, shared.keyword_rank) == (2, 1)
+
+    def score(query, passages):
+        assert query == "ATLAS402"
+        assert set(passages) <= {SHARED.text, SEMANTIC_ONLY.text}
+        return [float(text == SHARED.text) for text in passages]
+
+    monkeypatch.setattr(retrieval, "score_passages", score)
+    passages, trace = tool_workflow.run_document_tool(
+        migrated_corpus,
+        tool_workflow.ReadArguments(source_id="worker.pdf"),
+        read_query="ATLAS402",
+    )
+    assert passages == [SHARED, SEMANTIC_ONLY]
+    assert trace.input == "worker.pdf"
+    missing, _ = tool_workflow.run_document_tool(
+        migrated_corpus,
+        tool_workflow.ReadArguments(source_id="Worker.pdf"),
+        read_query="ATLAS402",
+    )
+    assert missing == []

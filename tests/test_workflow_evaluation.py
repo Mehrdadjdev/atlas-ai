@@ -32,8 +32,10 @@ def test_v6_pairs_late_document_reads_with_search_for_the_same_evidence():
         assert case["expected_citations"][0]["start_line"] > 7
 
 
-@pytest.mark.parametrize("version", DATASETS)
-@pytest.mark.parametrize("variant", ["typed", "masked"])
+@pytest.mark.parametrize(
+    ("version", "variant"),
+    [(v, mode) for v in DATASETS for mode in ("typed", "masked")] + [("v6", "ranked")],
+)
 def test_workflow_report_is_reproducible_from_recorded_evidence(version, variant):
     dataset = DATASETS[version]
     data = json.loads(dataset.read_bytes())
@@ -65,7 +67,10 @@ def test_workflow_report_is_reproducible_from_recorded_evidence(version, variant
         else:
             assert not row["retrieved"] and row["tool_input"] is None
         assert row["route_correct"] == route_ok
+        assert len(row["retrieved"]) <= report["answer_passage_limit"]
         for chunk in row["retrieved"]:
+            if row["actual_tool"] == "read_indexed_document":
+                assert chunk["source_id"] == row["tool_input"]
             assert chunk in corpus[chunk["source_id"]]
         for citation in row["response"]["citations"]:
             assert citation["chunk"] in row["retrieved"]
@@ -134,3 +139,65 @@ def test_masked_question_reaches_all_stages_once(monkeypatch, keep_type, marker)
     model.select_evidence.assert_called_once_with(expected, [chunk.text])
     assert state["result"].answer.status == "abstained"
     assert not state["result"].answer.citations
+
+
+def test_ranked_read_uses_one_tool_and_verifies_the_original_line(monkeypatch):
+    model = Mock()
+    model.chat_message.return_value = {"content": '{"intent":"documentation"}'}
+    quote = "Refresh every 17 minutes."
+    chunk = TextChunk("guide.txt", 13, 13, quote)
+    model.select_evidence.return_value = EvidenceDraft(
+        evidence=[EvidenceSelection(passage=1, quote=quote)]
+    )
+    ranked = Mock(return_value=[Mock(chunk=chunk)])
+    monkeypatch.setattr(tool_workflow, "retrieve_reranked", ranked)
+    monkeypatch.setattr(
+        tool_workflow, "load_document_passages", Mock(side_effect=AssertionError)
+    )
+    tool = Mock(wraps=tool_workflow.run_document_tool)
+    monkeypatch.setattr(tool_workflow, "run_document_tool", tool)
+    question = "What refresh interval does guide.txt specify?"
+    engine = Mock()
+    state = build_workflow(keep_type=True).invoke(
+        {"question": question}, context=ToolContext(engine, model, rank_reads=True)
+    )
+    tool.assert_called_once()
+    engine.execution_options.assert_called_once_with(postgresql_readonly=True)
+    ranked.assert_called_once_with(
+        engine.execution_options.return_value,
+        query=question,
+        source_id="guide.txt",
+        limit=4,
+    )
+    assert state["result"].answer.citations[0].chunk == chunk
+
+
+def test_ranked_report_isolates_the_effect_of_ranking_named_reads():
+    baseline, ranked = [
+        json.loads(
+            (
+                ROOT / "frontend/public/evaluation" / f"answers-v6-{variant}.json"
+            ).read_bytes()
+        )
+        for variant in ("typed", "ranked")
+    ]
+    for key in (
+        "dataset_sha256",
+        "corpus_sha256",
+        "planner_prompt_sha256",
+        "planner_options",
+        "ollama",
+        "embedding_model",
+        "reranker_model",
+        "answer_passage_limit",
+    ):
+        assert ranked[key] == baseline[key]
+    for before, after in zip(baseline["cases"], ranked["cases"], strict=True):
+        assert before["id"] == after["id"]
+        assert before["question"] == after["question"]
+        if after["expected_tool"] == "read_indexed_document":
+            assert after["ranking"]["relevant_ranks"] == [1]
+            assert after["passed"]
+        else:
+            assert after["passed"] == before["passed"]
+            assert after["retrieved"] == before["retrieved"]

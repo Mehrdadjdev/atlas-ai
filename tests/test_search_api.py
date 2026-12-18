@@ -120,7 +120,8 @@ def test_keyword_search_returns_cited_match_without_an_embedding(
 def test_hybrid_search_passes_both_query_forms_and_returns_their_ranks(
     database_engine, monkeypatch
 ):
-    def find(engine, *, query, vector, model, revision, limit):
+    def find(engine, *, query, vector, model, revision, limit, source_id):
+        assert source_id is None
         assert engine is database_engine
         assert (query, vector, model, revision, limit) == (
             "Restart",
@@ -155,7 +156,8 @@ def test_hybrid_search_passes_both_query_forms_and_returns_their_ranks(
 def test_rerank_search_reorders_shortlist_and_preserves_citations(
     database_engine, monkeypatch
 ):
-    def hybrid(engine, *, query, limit):
+    def hybrid(engine, *, query, limit, source_id):
+        assert source_id is None
         assert engine is database_engine
         assert (query, limit) == ("Restart", 20)
         return [

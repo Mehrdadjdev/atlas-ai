@@ -290,5 +290,14 @@ test("compares named reads with searches for later passages", async ({ page }) =
   await search.locator("summary").click();
   await expect(search.getByRole("blockquote")).toContainText("17 minutes");
   await expect(search).toContainText("Line 9");
+  await reports.selectOption("answers-v6-ranked");
+  await expect(panel.getByText("Cases passed").locator("..")).toContainText("19 / 24");
+  await group.selectOption("late-read");
+  await expect(cases.locator("details")).toHaveCount(4);
+  await read.locator("summary").click();
+  await expect(read.getByText("Expected passage rank").locator("..")).toContainText("1");
+  await expect(read.getByRole("blockquote")).toContainText("17 minutes");
+  await expect(read).toContainText("eval/amber-relay.txt · Line 9");
+  await expect(read).not.toContainText("indigo-relay");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });

@@ -263,17 +263,23 @@ def find_hybrid_chunks(
     model: str,
     revision: str,
     limit: int,
+    source_id: str | None = None,
 ) -> list[HybridHit]:
-    """Fuse the keyword and semantic rankings for the same database snapshot."""
+    """Fuse both rankings from one snapshot, optionally within one exact source."""
+    semantic_query = _semantic_candidates(
+        vector, model, revision, HYBRID_CANDIDATE_LIMIT
+    )
+    keyword_query = _keyword_candidates(query, HYBRID_CANDIDATE_LIMIT)
+    if source_id is not None:
+        # SQL applies this predicate before either candidate limit.
+        scope = document_chunks.c.source_id == source_id
+        semantic_query = semantic_query.where(scope)
+        keyword_query = keyword_query.where(scope)
     with engine.connect().execution_options(
         isolation_level="REPEATABLE READ"
     ) as connection:
-        semantic = connection.execute(
-            _semantic_candidates(vector, model, revision, HYBRID_CANDIDATE_LIMIT)
-        ).all()
-        keyword = connection.execute(
-            _keyword_candidates(query, HYBRID_CANDIDATE_LIMIT)
-        ).all()
+        semantic = connection.execute(semantic_query).all()
+        keyword = connection.execute(keyword_query).all()
     return _fuse_rankings(semantic, keyword)[:limit]
 
 

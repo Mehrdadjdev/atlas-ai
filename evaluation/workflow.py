@@ -102,7 +102,9 @@ def evaluate(graph, context, case, corpus):
     }
 
 
-def run_benchmark(output: Path, version: str = "v5") -> None:
+def run_benchmark(
+    output: Path, version: str = "v5", *, compare_reads: bool = False
+) -> None:
     output.mkdir(parents=True, exist_ok=True)
     dataset = DATASETS[version]
     data = json.loads(dataset.read_bytes())
@@ -120,9 +122,13 @@ def run_benchmark(output: Path, version: str = "v5") -> None:
         seeded_benchmark(dataset) as benchmark,
         closing(get_evidence_selector()) as selectors,
     ):
-        context = ToolContext(benchmark.engine, next(selectors))
-        for variant in ("masked", "typed"):
-            graph = build_workflow(keep_type=variant == "typed")
+        model = next(selectors)
+        variants = ("typed", "ranked") if compare_reads else ("masked", "typed")
+        for variant in variants:
+            context = ToolContext(
+                benchmark.engine, model, rank_reads=variant == "ranked"
+            )
+            graph = build_workflow(keep_type=variant != "masked")
             graph.invoke(
                 {
                     "question": "How long are unsuccessful jobs retained?"
@@ -153,5 +159,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--version", choices=DATASETS, default="v5")
+    parser.add_argument(
+        "--compare-reads",
+        action="store_true",
+        help="compare document order with ranking inside the named source",
+    )
     args = parser.parse_args()
-    run_benchmark(args.output, args.version)
+    run_benchmark(args.output, args.version, compare_reads=args.compare_reads)
