@@ -54,10 +54,21 @@ _ACCESS = re.compile(
 )
 
 
-def mask_location_examples(question: str, *, keep_type: bool = False) -> str:
+# Narrow exceptions for documentation phrases. A second action elsewhere
+# in the question still prevents masking.
+_DESCRIPTIVE = re.compile(
+    r"\bdoes (?:the )?(?:upload )?service check\b"
+    r"|(?<![\w.-])(?:[\w.-]+/)*[\w.-]+\.(?:md|pdf|txt)\b"
+    r"|\bupload (?:(?:file |size )?limits?|service|policy|settings|quota)\b"
+    r"|\b(?:checks|jobs|tasks) run\b",
+    re.IGNORECASE,
+)
+
+
+def mask_location_examples(
+    question: str, *, keep_type: bool = False, contextual_verbs: bool = False
+) -> str:
     """Replace example locations before routing. Leave ambiguous requests for the scope check."""
-    if _ACCESS.search(question):
-        return question
 
     def replace(match: re.Match[str]) -> str:
         value = match["value"]
@@ -77,4 +88,6 @@ def mask_location_examples(question: str, *, keep_type: bool = False) -> str:
                 marker = f"[example .{suffix} file]"
         return match.group()[: match.start("quote") - match.start()] + marker
 
-    return _EXAMPLE_LITERAL.sub(replace, question)
+    masked = _EXAMPLE_LITERAL.sub(replace, question)
+    scan = _DESCRIPTIVE.sub("", masked) if contextual_verbs else question
+    return question if _ACCESS.search(scan) else masked

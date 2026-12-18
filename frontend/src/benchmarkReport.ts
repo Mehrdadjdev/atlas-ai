@@ -35,6 +35,7 @@ export type RetrievalReport = ReportMetadata & {
 };
 
 type AnswerSummary = {
+  correct_routes?: number;
   recall_at_k?: number;
   reciprocal_rank_at_k?: number;
   questions: number;
@@ -47,6 +48,11 @@ type AnswerSummary = {
 };
 
 type AnswerCase = {
+  expected_tool?: string | null;
+  actual_tool?: string | null;
+  tool_input?: string | null;
+  intent?: Intent | null;
+  blocked_location?: "local" | "external" | null;
   question?: string;
   ranking?: { relevant_ranks: number[] } | null;
   id: string;
@@ -166,6 +172,7 @@ function isAnswerSummary(value: unknown): value is AnswerSummary {
     (value.recall_at_k === undefined || isRate(value.recall_at_k)) &&
     (value.reciprocal_rank_at_k === undefined || isRate(value.reciprocal_rank_at_k)) &&
     isPositiveInteger(value.questions) &&
+    (value.correct_routes === undefined || (isCount(value.correct_routes) && value.correct_routes <= value.questions)) &&
     isCount(value.passed) &&
     value.passed <= value.questions &&
     [value.citation_precision, value.citation_recall, value.faithfulness, value.abstention_accuracy]
@@ -178,6 +185,9 @@ function isAnswerCase(value: unknown): value is AnswerCase {
   return (
     isRecord(value) &&
     typeof value.id === "string" &&
+    (value.intent == null || isIntent(value.intent)) &&
+    (value.blocked_location == null || value.blocked_location === "local" || value.blocked_location === "external") &&
+    [value.expected_tool, value.actual_tool, value.tool_input].every(item => item == null || typeof item === "string") &&
     (value.question === undefined || typeof value.question === "string") &&
     (value.ranking == null || (isRecord(value.ranking) &&
       Array.isArray(value.ranking.relevant_ranks) && value.ranking.relevant_ranks.every(isPositiveInteger))) &&

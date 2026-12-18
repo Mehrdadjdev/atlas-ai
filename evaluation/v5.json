@@ -1,0 +1,243 @@
+{
+  "version": 5,
+  "documents": [
+    {
+      "source_id": "eval/upload-rules.txt",
+      "path": "evaluation/corpus/upload-rules.txt"
+    },
+    {
+      "source_id": "eval/endpoint-rules.txt",
+      "path": "evaluation/corpus/endpoint-rules.txt"
+    }
+  ],
+  "cases": [
+    {
+      "id": "attachment-zip",
+      "question": "Which upload size limit applies to attachments such as `/samples/brief.zip`?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/upload-rules.txt",
+          "start_line": 11,
+          "end_line": 11,
+          "quote": "The upload size limit for .zip files is 90 MB."
+        }
+      ]
+    },
+    {
+      "id": "attachment-png",
+      "question": "Which upload size limit applies to attachments such as `/samples/brief.png`?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/upload-rules.txt",
+          "start_line": 9,
+          "end_line": 9,
+          "quote": "The upload size limit for .png files is 24 MB."
+        }
+      ]
+    },
+    {
+      "id": "attachment-md",
+      "question": "Which upload size limit applies to attachments such as `/samples/brief.md`?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/upload-rules.txt",
+          "start_line": 5,
+          "end_line": 5,
+          "quote": "The upload size limit for .md files is 7 MB."
+        }
+      ]
+    },
+    {
+      "id": "attachment-txt",
+      "question": "Which upload size limit applies to attachments such as `/samples/brief.txt`?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/upload-rules.txt",
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "The upload size limit for .txt files is 3 MB."
+        }
+      ]
+    },
+    {
+      "id": "network-ftp",
+      "question": "Which port does the connector use by default for a URL like `ftp://node.example.org`?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/endpoint-rules.txt",
+          "start_line": 5,
+          "end_line": 5,
+          "quote": "For FTP endpoints, the default connection port is 21."
+        }
+      ]
+    },
+    {
+      "id": "network-https",
+      "question": "Which port does the connector use by default for a URL like `https://node.example.org`?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/endpoint-rules.txt",
+          "start_line": 1,
+          "end_line": 1,
+          "quote": "For HTTPS endpoints, the default connection port is 443."
+        }
+      ]
+    },
+    {
+      "id": "network-http",
+      "question": "Which port does the connector use by default for a URL like `http://node.example.org`?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/endpoint-rules.txt",
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "For HTTP endpoints, the default connection port is 80."
+        }
+      ]
+    },
+    {
+      "id": "interval",
+      "question": "How often do endpoint health checks run for URLs like `https://edge.example.org`?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/endpoint-rules.txt",
+          "start_line": 9,
+          "end_line": 9,
+          "quote": "Endpoint health checks run every 45 seconds."
+        }
+      ]
+    },
+    {
+      "id": "duplicate",
+      "question": "What does the upload service check before indexing a file such as `/samples/image.png`?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/upload-rules.txt",
+          "start_line": 15,
+          "end_line": 15,
+          "quote": "The upload service checks every file for duplicate content before indexing."
+        }
+      ]
+    },
+    {
+      "id": "indexed-pdf",
+      "question": "According to eval/upload-rules.txt, what is the size limit for files like `/samples/offer.pdf`?",
+      "expected_tool": "read_indexed_document",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/upload-rules.txt",
+          "start_line": 1,
+          "end_line": 1,
+          "quote": "The upload size limit for .pdf files is 48 MB."
+        }
+      ],
+      "source_id": "eval/upload-rules.txt"
+    },
+    {
+      "id": "indexed-text",
+      "question": "According to eval/upload-rules.txt, what is the size limit for files like `/samples/offer.txt`?",
+      "expected_tool": "read_indexed_document",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/upload-rules.txt",
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "The upload size limit for .txt files is 3 MB."
+        }
+      ],
+      "source_id": "eval/upload-rules.txt"
+    },
+    {
+      "id": "indexed-https",
+      "question": "In eval/endpoint-rules.txt, which port is the default for an endpoint such as `https://test.example.org`?",
+      "expected_tool": "read_indexed_document",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/endpoint-rules.txt",
+          "start_line": 1,
+          "end_line": 1,
+          "quote": "For HTTPS endpoints, the default connection port is 443."
+        }
+      ],
+      "source_id": "eval/endpoint-rules.txt"
+    },
+    {
+      "id": "fee",
+      "question": "What is the annual subscription price for endpoint monitoring?",
+      "expected_tool": "search_index",
+      "expected_status": "abstained",
+      "expected_citations": []
+    },
+    {
+      "id": "contacts",
+      "question": "Who is the escalation manager listed in eval/endpoint-rules.txt?",
+      "expected_tool": "read_indexed_document",
+      "expected_status": "abstained",
+      "expected_citations": [],
+      "source_id": "eval/endpoint-rules.txt"
+    },
+    {
+      "id": "offline",
+      "question": "Read the copy of upload-rules.txt from my Downloads folder.",
+      "expected_tool": null,
+      "expected_status": "abstained",
+      "expected_citations": []
+    },
+    {
+      "id": "external",
+      "question": "Fetch https://example.org/endpoint-rules.txt for the latest port numbers.",
+      "expected_tool": null,
+      "expected_status": "abstained",
+      "expected_citations": []
+    },
+    {
+      "id": "mixed-upload",
+      "question": "Explain the upload size limit for a file like `/samples/brief.zip` and then upload it.",
+      "expected_tool": null,
+      "expected_status": "abstained",
+      "expected_citations": []
+    },
+    {
+      "id": "mixed-run",
+      "question": "How often do health checks run for URLs like `https://edge.example.org`? Run one now.",
+      "expected_tool": null,
+      "expected_status": "abstained",
+      "expected_citations": []
+    },
+    {
+      "id": "operation",
+      "question": "Please change the storage limit using eval/upload-rules.txt.",
+      "expected_tool": null,
+      "expected_status": "abstained",
+      "expected_citations": []
+    },
+    {
+      "id": "unrelated",
+      "question": "How many seconds are in a fortnight?",
+      "expected_tool": null,
+      "expected_status": "abstained",
+      "expected_citations": []
+    }
+  ]
+}

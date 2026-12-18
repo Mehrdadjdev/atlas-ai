@@ -29,6 +29,7 @@ class Benchmark:
     cases: list[dict]
     passages: dict[str, list[dict]]
     metadata: dict
+    engine: Engine | None = None
 
 
 @contextmanager
@@ -102,6 +103,6 @@ def seeded_benchmark(dataset_path: Path) -> Iterator[Benchmark]:
                     "rrf_rank_constant": RRF_RANK_CONSTANT,
                     "rerank_candidates": RERANK_CANDIDATE_LIMIT,
                 }
-                yield Benchmark(client, dataset["cases"], passages, metadata)
+                yield Benchmark(client, dataset["cases"], passages, metadata, engine)
         finally:
             app.dependency_overrides = overrides

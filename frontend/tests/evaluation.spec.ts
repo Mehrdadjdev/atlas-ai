@@ -243,3 +243,26 @@ test("compares retrieval rank and citation quality after masking", async ({ page
   await expect(row.getByRole("blockquote")).toContainText("443.");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
+
+test("compares workflow routes, declined requests and verified answers", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 720 });
+  await page.goto("/evaluation");
+  const reports = page.getByRole("combobox", { name: "Report", exact: true });
+  const panel = page.getByRole("region", { name: "Answer quality" });
+  await reports.selectOption("answers-v5-masked");
+  await expect(panel.getByText("Cases passed").locator("..")).toContainText("10 / 20");
+  await expect(panel.getByText("Correct routes").locator("..")).toContainText("20 / 20");
+  await reports.selectOption("answers-v5-typed");
+  await expect(panel.getByText("Cases passed").locator("..")).toContainText("20 / 20");
+  const cases = page.getByRole("region", { name: "Answer cases" });
+  const indexed = cases.locator("details").filter({ hasText: "Indexed pdf" });
+  await indexed.locator("summary").click();
+  await expect(indexed).toContainText("[example .pdf file]");
+  await expect(indexed.getByText("Actual tool").locator("..")).toContainText("read_indexed_document");
+  await expect(indexed.getByRole("blockquote")).toContainText("48 MB");
+  const blocked = cases.locator("details").filter({ hasText: "Mixed run" });
+  await blocked.locator("summary").click();
+  await expect(blocked).toContainText("Declined before model call");
+  await expect(blocked.getByText("Actual tool").locator("..")).toContainText("No call");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});

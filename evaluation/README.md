@@ -5,14 +5,14 @@
 [Version 2](v2.json) is a separate ten-question validation set on two new synthetic runbooks. It includes six answerable cases and four abstention cases. Use it to validate changes after selecting them on v1.
 
 - `documents` lists the full corpus. Each `path` is relative to the repository root, and `source_id` is the ID to use when ingesting it. Compare runs using the same corpus and IDs.
-- `cases` gives each question a stable ID and an expected answer status. An `answered` case lists every required evidence passage. An `abstained` case has an empty list because the corpus lacks the requested evidence.
+- `cases` gives each question a stable ID and an expected answer status. An `answered` case lists every required evidence passage. An `abstained` case has an empty list when evidence is missing or the request is outside the permitted scope.
 - Each expected citation records an original one-based PDF page or an inclusive line range, plus a verbatim reference excerpt. The excerpt identifies the relevant text even if multiple passages share a page. For multi-part questions, the citation list includes evidence for every part.
 
 Treat this as a small regression dataset. Create a new version when changing its documents or labels so previous results can still be reproduced.
 
 Run the dataset checks with `uv run pytest -q -W error tests/test_evaluation_dataset.py`. These tests use Atlas's ingestion preview to confirm that every labeled excerpt exists at its specified location.
 
-The web app includes retrieval and answer reports for v1 and v2, answer masking reports for v4, plus timed tool selection reports for v1 through v12. Use **Open JSON report** to inspect a new run from the commands below. The browser reads the selected file locally and keeps it available for the current page session. [Open Evaluation](http://127.0.0.1:5173/evaluation)
+The web app includes retrieval and answer reports for v1 and v2, answer masking reports for v4, workflow comparisons for v5, plus timed tool selection reports for v1 through v12. Use **Open JSON report** to inspect a new run from the commands below. The browser reads the selected file locally and keeps it available for the current page session. [Open Evaluation](http://127.0.0.1:5173/evaluation)
 
 ## Evaluate tool selection
 

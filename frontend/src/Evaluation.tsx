@@ -11,6 +11,8 @@ const bundledReports = [
   { id: "answers-v4-original", label: "Answers · Original examples v4" },
   { id: "answers-v4-masked", label: "Answers · Masked examples v4" },
   { id: "answers-v4-typed", label: "Answers · Type preserved v4" },
+  { id: "answers-v5-masked", label: "Workflow · Generic mask v5" },
+  { id: "answers-v5-typed", label: "Workflow · Type preserved v5" },
   { id: "tools-v1", label: "Tool selection · Dataset v1" },
   { id: "tools-v2", label: "Tool selection · Validation v2" },
   { id: "tools-v3", label: "Tool selection · Native v3" },
@@ -137,6 +139,9 @@ function AnswerResults({ data }: { data: AnswerReport }) {
         </div>
         <dl className="benchmark-metrics">
           <div><dt>Cases passed</dt><dd>{summary.passed} / {summary.questions}</dd></div>
+          {summary.correct_routes !== undefined && (
+            <div><dt>Correct routes</dt><dd>{summary.correct_routes} / {summary.questions}</dd></div>
+          )}
           {summary.recall_at_k !== undefined && data.answer_passage_limit && (
             <div><dt>Retrieval recall@{data.answer_passage_limit}</dt><dd>{rate(summary.recall_at_k)}</dd></div>
           )}
@@ -181,7 +186,12 @@ function AnswerResults({ data }: { data: AnswerReport }) {
                 </summary>
                 <div className="benchmark-case-content">
                   <dl className="case-outcome">
-                    {row.question && <div><dt>Question sent</dt><dd>{row.question}</dd></div>}
+                    {row.question && <div><dt>{row.blocked_location ? "Blocked question" : "Question sent"}</dt><dd>{row.question}</dd></div>}
+                    {row.blocked_location && <div><dt>Declined before model call</dt><dd>{readableId(row.blocked_location)}</dd></div>}
+                    {row.intent && <div><dt>Intent</dt><dd>{readableId(row.intent)}</dd></div>}
+                    {row.expected_tool !== undefined && <div><dt>Expected tool</dt><dd>{row.expected_tool ?? "No call"}</dd></div>}
+                    {row.actual_tool !== undefined && <div><dt>Actual tool</dt><dd>{row.actual_tool ?? "No call"}</dd></div>}
+                    {row.tool_input && <div><dt>Tool input</dt><dd>{row.tool_input}</dd></div>}
                     {row.ranking && <div><dt>Expected passage rank</dt><dd>{row.ranking.relevant_ranks.join(", ") || "No match"}</dd></div>}
                     <div><dt>Expected</dt><dd>{readableId(row.expected_status)}</dd></div>
                     <div><dt>Actual</dt><dd>{readableId(row.response.status)}</dd></div>

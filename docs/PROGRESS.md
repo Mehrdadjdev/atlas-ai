@@ -683,6 +683,21 @@ We discarded an initial run because words such as “upload” and “run” tri
 
 `ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error --tb=short` passed 324 tests. `npm --prefix frontend test` built the app and passed 22 browser tests including the 360-pixel report comparison. `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `git diff --check` passed.
 
+### Phase 6 — Integrated experimental workflow
+
+Built an evaluation-only LangGraph workflow combining source checks, three-class intent classification, the single-call limit, retrieval and citation verification. Both variants distinguish descriptive uses of “upload” and “run” from additional requests for action. The application still uses its existing native planner.
+
+[Reproduction command and reports](../evaluation/README.md#complete-workflow-comparison) use 20 fresh v5 questions on the two synthetic v4 documents. The dataset was fixed before testing. Both variants shared a disposable PostgreSQL 18.7 database with pgvector 0.8.7. Ollama 0.40.19 ran qwen3:4b with temperature 0, seed 42, context 4096 and output budgets of 1536 for classification and 768 for evidence. We ran generic then type-preserving masking with one excluded warm-up each. Timings cover one graph invocation per question, excluding ingestion and scoring.
+
+| Workflow v5 | Routes | Recall@4 | Citation precision | Citation recall | Required abstentions | Passed | Median |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Generic mask | 20/20 | 100% | 33.3% | 50% | 8/8 | 10/20 | 733 ms |
+| Type preserved | 20/20 | 100% | 100% | 100% | 8/8 | 20/20 | 1499 ms |
+
+Generic masking caused six unnecessary abstentions and four answers with extra citations. Type preservation returned exactly one verified citation for each of the 12 answerable cases. Four requests stopped at the source check, two at the classifier and two after looking for missing evidence. Median latency on the 12 answerable cases was 1156 ms versus 1546 ms. These measurements cover a single local run and a familiar corpus. They do not establish production readiness.
+
+`ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error --tb=short` passed 353 tests. `npm --prefix frontend test` built the frontend and passed 23 browser tests including the 360-pixel workflow comparison. `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `git diff --check` passed.
+
 ### Next step
 
-Test the source check and type-preserving transformation together on fresh questions using “upload” and “run” as nouns or verbs. Include mixed access requests and compare the resulting citations.
+Validate on new documents with conflicting rules, unsupported file types and facts beyond the first four passages. Check whether the indexed read limit causes missed citations before considering application rollout.
