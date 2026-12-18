@@ -1,0 +1,65 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Private Atlas demo host. No public IP or inbound security group rules.
+Parameters:
+  Network:
+    Type: AWS::EC2::VPC::Id
+  Subnet:
+    Type: AWS::EC2::Subnet::Id
+    Description: Private subnet in the selected VPC with outbound access for SSM and downloads
+  Image:
+    Type: AWS::EC2::Image::Id
+    Description: Trusted x86_64 Ubuntu 24.04 image with SSM Agent and /dev/sda1 root
+  InstanceType:
+    Type: String
+    Default: m6i.xlarge
+    AllowedValues: [m6i.xlarge, m6i.2xlarge]
+Resources:
+  HostRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ec2.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore
+  HostProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles: [!Ref HostRole]
+  NoIngress:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      VpcId: !Ref Network
+      GroupDescription: Atlas demo accessed via Session Manager
+  Host:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref Image
+      InstanceType: !Ref InstanceType
+      IamInstanceProfile: !Ref HostProfile
+      MetadataOptions:
+        HttpTokens: required
+        HttpEndpoint: enabled
+        HttpPutResponseHopLimit: 1
+      NetworkInterfaces:
+        - DeviceIndex: '0'
+          AssociatePublicIpAddress: false
+          SubnetId: !Ref Subnet
+          GroupSet: [!Ref NoIngress]
+      BlockDeviceMappings:
+        - DeviceName: /dev/sda1
+          Ebs:
+            Encrypted: true
+            VolumeSize: 64
+            VolumeType: gp3
+            DeleteOnTermination: true
+      Tags:
+        - Key: Name
+          Value: atlas-private-demo
+Outputs:
+  InstanceId:
+    Value: !Ref Host

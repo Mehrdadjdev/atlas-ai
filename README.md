@@ -1,6 +1,44 @@
-# atlas-ai
+# Atlas AI
 
-An enterprise knowledge assistant featuring retrieval-augmented generation, hybrid search, source-grounded answers, agentic workflows and automated AI evaluation.
+Atlas answers technical support questions with quotes from indexed PDF, Markdown and text documents. Click a citation to inspect the original passage, line range or page. The Tools screen exposes the workflow decision so reviewers can see when Atlas searches, reads one named document or declines.
+
+[Local setup](#ask-atlas-in-the-browser) · [Evaluation](evaluation/README.md) · [Access controls](docs/ACCESS.md) · [Deployment](docs/DEPLOYMENT.md) · [Progress](docs/PROGRESS.md)
+
+```mermaid
+flowchart LR
+  UI[React + TypeScript] --> API[FastAPI]
+  API --> Auth[Workspace access]
+  Auth --> Ingest[Extract and chunk]
+  Ingest --> Embed[MiniLM embeddings]
+  Embed --> DB[(PostgreSQL + pgvector)]
+  Auth --> Plan[LangGraph source and intent checks]
+  Plan -->|One lookup| Search[Hybrid search and reranking]
+  Plan -->|Decline| Stop[Abstain]
+  Search --> DB
+  DB --> Evidence[Ollama evidence selection]
+  Evidence --> Verify[Check exact excerpts]
+  Verify --> UI
+  Verify --> Stop
+```
+
+## What the benchmarks caught
+
+A source-specific read used to return the first four passages. It missed every test fact after passage four. Filtering candidates by document ID before hybrid ranking recovered all four late citations. Preserving recognized configuration extensions then separated otherwise identical questions about different file limits.
+
+| Frozen workflow v6, 24 questions | Passed | Citation recall | Citation precision |
+| --- | ---: | ---: | ---: |
+| [Document order](frontend/public/evaluation/answers-v6-typed.json) | 15/24 | 66.7% | 46.2% |
+| [Ranked document reads](frontend/public/evaluation/answers-v6-ranked.json) | 19/24 | 88.9% | 53.3% |
+| [Support workflow](frontend/public/evaluation/answers-v6-extended.json) | 24/24 | 100% | 100% |
+
+These are single local runs on synthetic data. The final workflow was tuned using these cases. Scores describe regression coverage and do not estimate accuracy on customer documents. See [local MLflow tracking](evaluation/README.md#local-mlflow-tracking) to compare saved runs.
+
+## Five-minute demo after setup
+
+1. Index `evaluation/corpus/amber-relay.txt` as `eval/amber-relay.txt` and the Indigo file as `eval/indigo-relay.txt`.
+2. In Tools ask “How often does the Amber relay refresh its routing table according to eval/amber-relay.txt?” Inspect line 9 for 17 minutes. Repeat for Indigo to see 43 minutes.
+3. Ask “Read the copy of amber-relay.txt from my Downloads folder.” The source check should decline before the model call.
+4. In Evaluation compare Workflow · Type preserved v6 and Workflow · Ranked document reads v6 with the Late read filter.
 
 ## Ask Atlas in the browser
 

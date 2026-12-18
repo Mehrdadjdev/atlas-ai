@@ -46,13 +46,13 @@ def authorize(request: Request) -> Grant | None:
             "A valid workspace key is required.",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    if (
-        request.method == "POST"
-        and request.url.path.startswith("/ingestion/")
-        and grant.role != "editor"
-    ):
-        raise HTTPException(403, "Only workspace editors can upload or preview files.")
     return grant
+
+
+def require_editor(request: Request) -> None:
+    grant = request.state.grant
+    if grant and grant.role != "editor":
+        raise HTTPException(403, "Only workspace editors can upload or preview files.")
 
 
 def main() -> None:

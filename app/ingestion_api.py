@@ -9,6 +9,7 @@ from pydantic import BaseModel
 from pypdf.errors import PdfReadError
 from sqlalchemy import Engine
 
+from app.access import require_editor
 from app.db import get_database_engine
 from app.document_store import (
     DocumentAlreadyExists,
@@ -62,6 +63,7 @@ class DocumentCatalog(BaseModel):
 @router.post(
     "/preview",
     operation_id="preview_document",
+    dependencies=[Depends(require_editor)],
     max_body_size=UPLOAD_BODY_LIMIT,
     form_limits=UPLOAD_FORM_LIMITS,
     response_model_exclude_none=True,
@@ -84,6 +86,7 @@ def preview_document(
     "/documents",
     operation_id="store_document",
     status_code=201,
+    dependencies=[Depends(require_editor)],
     max_body_size=UPLOAD_BODY_LIMIT,
     form_limits=UPLOAD_FORM_LIMITS,
 )

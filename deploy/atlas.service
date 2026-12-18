@@ -1,0 +1,25 @@
+[Unit]
+Description=Atlas private knowledge workspace
+After=network-online.target docker.service ollama.service
+Wants=network-online.target
+
+[Service]
+User=atlas
+Group=atlas
+WorkingDirectory=/opt/atlas
+Environment=ATLAS_MODE=protected
+Environment=ATLAS_ACCESS_FILE=/opt/atlas/.atlas/access.json
+Environment=HF_HUB_OFFLINE=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=HOME=/home/atlas
+ExecStart=/opt/atlas/.venv/bin/python -m uvicorn app.site:create_site --factory --host 127.0.0.1 --port 8080 --no-access-log
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

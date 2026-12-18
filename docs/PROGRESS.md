@@ -746,6 +746,12 @@ The Tools screen selects the shared support graph through the optional workflow 
 
 `uv run --script evaluation/track.py frontend/public/evaluation/answers-v[56]-*.json` logged and read back seven workflow summaries in SQLite. A second run skipped all seven. MLflow Skinny 3.18.2 runs in an isolated environment. The importer excludes case text, passages and raw responses. `.venv/bin/pytest -q tests/test_tracking.py -W error` passed. Ruff and whitespace checks passed.
 
+### Phase 6 — Private deployment package and portfolio guide
+
+Added a protected React and FastAPI site on one origin, a release packaging script, a systemd unit and an optional EC2 CloudFormation template. The README now includes an architecture diagram, benchmark links and a walkthrough. [Deployment guide](DEPLOYMENT.md) covers setup, rollback and cleanup. Cloud infrastructure has not been provisioned.
+
+`ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error --tb=short` passed 406 tests and `npm --prefix frontend test` passed 25. Verified a temporary protected site in Chromium with a generated reader key, including unlock, Tools, a blocked read and lock. `uv lock --check --offline`, Ruff, whitespace checks, `bash -n deploy/package.sh` and `uvx --offline --from cfn-lint==1.64.0 cfn-lint deploy/private-host.yaml` passed. The Linux unit and AWS host still require a live environment test.
+
 ### Next step
 
-Package a protected same-origin build and document a private deployment path.
+Validate the release archive and the final hosted CI run. Keep AWS resources uncreated until the personal account, deployment target and spending authorization are confirmed.

@@ -30,7 +30,12 @@ async def workspace_access(request: Request, call_next):
     try:
         try:
             request.state.grant = (
-                None if request.url.path == "/health" else authorize(request)
+                None
+                if request.scope["path"].removeprefix(
+                    request.scope.get("root_path", "")
+                )
+                == "/health"
+                else authorize(request)
             )
         except HTTPException as error:
             response = JSONResponse(
