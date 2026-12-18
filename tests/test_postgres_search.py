@@ -448,3 +448,48 @@ def test_named_read_filters_both_rankings_before_limits(migrated_corpus, monkeyp
         read_query="ATLAS402",
     )
     assert missing == []
+
+
+def test_workspace_keys_isolate_document_and_history_databases(monkeypatch, tmp_path):
+    import secrets
+    from hashlib import sha256
+
+    from app.db import workspace_engine
+    from app.history import save_answer
+    from evaluation.benchmark import _temporary_database
+
+    keys = [secrets.token_urlsafe(32) for _ in range(2)]
+    with _temporary_database() as first, _temporary_database() as second:
+        save_document(
+            first,
+            StoredDocument(
+                "worker.pdf", [SHARED], MODEL_ID, MODEL_REVISION, [QUERY_VECTOR]
+            ),
+        )
+        entry = save_answer(first, "Test question", Answer("abstained", None, []))
+        names = [first.url.database, second.url.database]
+        grants = [
+            {
+                "digest": sha256(k.encode()).hexdigest(),
+                "role": "reader",
+                "database": name,
+            }
+            for k, name in zip(keys, names, strict=True)
+        ]
+        path = tmp_path / "access.json"
+        path.write_text(json.dumps(grants))
+        monkeypatch.setenv("ATLAS_ACCESS_FILE", str(path))
+        try:
+            with TestClient(app) as client:
+                for key, expected in zip(keys, [["worker.pdf"], []], strict=True):
+                    headers = {"Authorization": f"Bearer {key}"}
+                    catalog = client.get(
+                        "/ingestion/documents/catalog", headers=headers
+                    )
+                    assert catalog.json()["source_ids"] == expected
+                    history = client.get(f"/answer/history/{entry.id}", headers=headers)
+                    assert history.status_code == (200 if expected else 404)
+        finally:
+            for name in names:
+                workspace_engine(name).dispose()
+            workspace_engine.cache_clear()

@@ -1,6 +1,7 @@
 """Local MCP access to Atlas's indexed passages over standard input/output."""
 
 import asyncio
+import os
 from dataclasses import asdict
 
 from mcp import types
@@ -8,7 +9,7 @@ from mcp.server import Server
 from mcp.server.stdio import stdio_server
 from pydantic import ValidationError
 
-from app.db import get_database_engine
+from app.db import workspace_engine as get_database_engine
 from app.tool_workflow import TOOLS, ToolFunction, run_document_tool
 
 server = Server("atlas-ai")
@@ -34,6 +35,8 @@ async def list_tools() -> list[types.Tool]:
 
 @server.call_tool()
 async def call_tool(name: str, arguments: dict) -> dict:
+    if "ATLAS_ACCESS_FILE" in os.environ or os.getenv("ATLAS_MODE", "local") != "local":
+        raise ValueError("Local MCP access is disabled in protected mode.")
     try:
         call = ToolFunction.model_validate({"name": name, "arguments": arguments})
         request = call.validated_arguments()

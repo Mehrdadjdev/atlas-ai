@@ -226,3 +226,8 @@ __marimo__/
 /frontend/node_modules/
 /frontend/playwright-report/
 /frontend/test-results/
+
+# Local workspace credentials and experiment tracking
+.atlas/
+mlruns/
+mlflow.db*

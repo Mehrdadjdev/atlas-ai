@@ -1,5 +1,6 @@
 from functools import cache
 
+from fastapi import Request
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL, Engine, create_engine, text
@@ -30,8 +31,16 @@ def create_database_engine(settings: DatabaseSettings) -> Engine:
 
 
 @cache
-def get_database_engine() -> Engine:
-    return create_database_engine(DatabaseSettings())
+def workspace_engine(database: str | None = None) -> Engine:
+    settings = DatabaseSettings()
+    if database:
+        settings = settings.model_copy(update={"db": database})
+    return create_database_engine(settings)
+
+
+def get_database_engine(request: Request) -> Engine:
+    grant = request.state.grant
+    return workspace_engine(grant.database if grant else None)
 
 
 def main() -> None:

@@ -736,6 +736,12 @@ The Tools screen selects the shared support graph through the optional workflow 
 
 `ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error --tb=short` passed 399 tests, `npm --prefix frontend test` passed 24, and Ruff and whitespace checks passed.
 
+### Phase 6 — Protected workspaces and request telemetry
+
+[Access guide](ACCESS.md) describes optional bearer authentication, database-per-workspace routing, shared history and document reader/editor roles. Browser keys stay in memory. Protected mode disables stdio MCP document calls. Local loopback development stays open by default. Route logs report duration and status without raw questions.
+
+`ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error --tb=short` passed 403 tests including two disposable databases with separate keys. `npm --prefix frontend test` passed 25 browser tests. Ruff and whitespace checks passed.
+
 ### Next step
 
-Protect the workspace and limit document ingestion to authorized writers.
+Track reproducible benchmark metrics locally and prepare a deployment package.

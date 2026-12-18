@@ -2,6 +2,11 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
+let accessKey = "";
+export function setWorkspaceKey(key: string) {
+  accessKey = key;
+}
+
 export async function requestJson(
   path: string,
   options: RequestInit,
@@ -9,7 +14,13 @@ export async function requestJson(
 ): Promise<unknown> {
   let response: Response;
   try {
-    response = await fetch(path, options);
+    const headers = new Headers(options.headers);
+    if (accessKey) headers.set("Authorization", `Bearer ${accessKey}`);
+    response = await fetch(path, { ...options, headers, redirect: "error", mode: "same-origin" });
+    if (response.status === 401) {
+      accessKey = "";
+      window.dispatchEvent(new Event("atlas-locked"));
+    }
   } catch {
     throw new Error("Atlas is unreachable. Check that the local API is running, then try again.");
   }

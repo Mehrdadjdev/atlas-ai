@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
+import { WorkspaceAccess } from "./WorkspaceAccess";
+import { setWorkspaceKey } from "./api";
 import { SourceInspector } from "./SourceInspector";
 import type { Citation } from "./answer";
 import { Documents } from "./Documents";
@@ -201,7 +203,19 @@ function AskAtlas() {
 }
 
 export function App() {
-  const path = window.location.pathname.replace(/\/$/, "");
+  const [access, setAccess] = useState<"local" | "locked" | "open">("local");
+  const [pathname, setPathname] = useState(window.location.pathname);
+  const path = pathname.replace(/\/$/, "");
+  useEffect(() => {
+    const lock = () => setAccess("locked");
+    const back = () => setPathname(window.location.pathname);
+    window.addEventListener("atlas-locked", lock);
+    window.addEventListener("popstate", back);
+    return () => {
+      window.removeEventListener("atlas-locked", lock);
+      window.removeEventListener("popstate", back);
+    };
+  }, []);
   const isDocuments = path === "/documents";
   const isEvaluation = path === "/evaluation";
   const isTools = path === "/tools";
@@ -216,15 +230,25 @@ export function App() {
         <div className="shell masthead-inner">
           <span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>
           <span className="brand-name">Atlas AI</span>
-          <nav className="workspace-nav" aria-label="Workspace">
+          <nav className="workspace-nav" aria-label="Workspace" onClick={(event) => {
+            if (access !== "open" || !(event.target instanceof HTMLAnchorElement) ||
+              event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            window.history.pushState(null, "", event.target.pathname);
+            setPathname(event.target.pathname);
+          }}>
             <a href="/" aria-current={isDocuments || isEvaluation || isTools ? undefined : "page"}>Ask</a>
             <a href="/documents" aria-current={isDocuments ? "page" : undefined}>Documents</a>
             <a href="/evaluation" aria-current={isEvaluation ? "page" : undefined}>Evaluation</a>
             <a href="/tools" aria-current={isTools ? "page" : undefined}>Tools</a>
+            {access === "open" && <button type="button" onClick={() => {
+              setWorkspaceKey("");
+              setAccess("locked");
+            }}>Lock</button>}
           </nav>
         </div>
       </header>
-      {isTools ? <Tools /> : isEvaluation ? <Evaluation /> : isDocuments ? <Documents /> : <AskAtlas />}
+      {access === "locked" ? <WorkspaceAccess onSuccess={() => setAccess("open")} /> : isTools ? <Tools /> : isEvaluation ? <Evaluation /> : isDocuments ? <Documents /> : <AskAtlas />}
     </>
   );
 }
