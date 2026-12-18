@@ -224,3 +224,15 @@ Use `--repeats 3` for repeated trials over the same corpus. The report retains i
 ## Application workflow
 
 Use `HF_HUB_OFFLINE=1 uv run --locked --extra embeddings python -m evaluation.workflow --version v6 --extended --output /tmp/atlas-support` and repeat with `v5`. The Tools screen and this runner use the same graph with source-specific ranking. [Support v6](../frontend/public/evaluation/answers-v6-extended.json) expands the suffix allowlist and treats product pricing as a documentation topic. [Support v5](../frontend/public/evaluation/answers-v5-extended.json) checks for regressions. These are development results on known cases.
+
+## Local MLflow tracking
+
+```sh
+uv run --script evaluation/track.py frontend/public/evaluation/answers-v[56]-*.json
+```
+
+This separate uv script uses MLflow Skinny with SQLite at `.atlas/tracking/mlflow.db`. It reads trusted workflow reports, records an allowlist of aggregate scores, model settings and hashes, and verifies each run by reading back its metrics. A second import skips completed content hashes. No tracking server or paid account is required. Keep the tracking directory private. To view runs with an optional local UI, install the matching full MLflow version in an isolated environment.
+
+```sh
+uvx --from mlflow==3.18.2 mlflow ui --host 127.0.0.1 --port 5050 --backend-store-uri sqlite:///.atlas/tracking/mlflow.db
+```

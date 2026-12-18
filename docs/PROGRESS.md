@@ -742,6 +742,10 @@ The Tools screen selects the shared support graph through the optional workflow 
 
 `ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error --tb=short` passed 403 tests including two disposable databases with separate keys. `npm --prefix frontend test` passed 25 browser tests. Ruff and whitespace checks passed.
 
+### Phase 6 — Local MLflow tracking
+
+`uv run --script evaluation/track.py frontend/public/evaluation/answers-v[56]-*.json` logged and read back seven workflow summaries in SQLite. A second run skipped all seven. MLflow Skinny 3.18.2 runs in an isolated environment. The importer excludes case text, passages and raw responses. `.venv/bin/pytest -q tests/test_tracking.py -W error` passed. Ruff and whitespace checks passed.
+
 ### Next step
 
-Track reproducible benchmark metrics locally and prepare a deployment package.
+Package a protected same-origin build and document a private deployment path.
