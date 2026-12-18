@@ -1,0 +1,1557 @@
+{
+  "dataset_version": 6,
+  "dataset_sha256": "e86be3d2bcc06d8042b55d327b0b81ac6ed6fecc5398c0a16b8aba206cd22c67",
+  "documents": [
+    "eval/amber-relay.txt",
+    "eval/indigo-relay.txt",
+    "eval/bundle-rules.txt"
+  ],
+  "postgres": "18.7 (Debian 18.7-1.pgdg12+2)",
+  "pgvector": "0.8.7",
+  "embedding_model": {
+    "id": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+  },
+  "reranker_model": {
+    "id": "cross-encoder/ms-marco-MiniLM-L6-v2",
+    "revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a"
+  },
+  "hybrid_candidates_per_method": 40,
+  "rrf_rank_constant": 60,
+  "rerank_candidates": 20,
+  "ollama": {
+    "version": "0.40.19",
+    "model": "qwen3:4b",
+    "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "generation_options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 768
+    },
+    "system_prompt_sha256": "9e825261beabcf3fd4dd518d1ed30eab5094aab51f5512d80d47f80d62c2f433"
+  },
+  "planner_prompt_sha256": "7e0f09c48e31d26d0b6606488c039ffd7e4550d6404f97f5303baffe386701dd",
+  "planner_options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 4096,
+    "num_predict": 1536
+  },
+  "answer_passage_limit": 4,
+  "corpus_sha256": {
+    "eval/amber-relay.txt": "434cb8f189a276eb5031cdfa9c23c84087d08b15167f3c49a01e2fffc42e93ff",
+    "eval/indigo-relay.txt": "61c87329b23f4dc066760aa1b1d040f9e873b2f169f5de93e94e412e1bffe26d",
+    "eval/bundle-rules.txt": "5767174ddeb1f8555cf6d38132f46d3951fbcc8ceb6cebe83bd75c3e925ec03f"
+  },
+  "variant": "typed",
+  "summary": {
+    "questions": 24,
+    "passed": 15,
+    "answered": 14,
+    "matched_citations": 12,
+    "returned_citations": 26,
+    "required_citations": 18,
+    "citation_precision": 0.46153846153846156,
+    "citation_recall": 0.6666666666666666,
+    "faithful_answers": 14,
+    "faithfulness": 1.0,
+    "correct_abstentions": 6,
+    "expected_abstentions": 6,
+    "abstention_accuracy": 1.0,
+    "median_latency_ms": 1503.144,
+    "recall_at_k": 0.6666666666666666,
+    "precision_at_k": 0.16666666666666666,
+    "reciprocal_rank_at_k": 0.5324074074074074,
+    "correct_routes": 23
+  },
+  "cases": [
+    {
+      "id": "amber-logs",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "The Amber relay retains delivery logs for 9 days. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "The Amber relay retains delivery logs for 9 days.",
+            "chunk": {
+              "source_id": "eval/amber-relay.txt",
+              "start_line": 1,
+              "end_line": 1,
+              "text": "The Amber relay retains delivery logs for 9 days."
+            }
+          }
+        ]
+      },
+      "group": "conflict",
+      "question": "How many days does the Amber relay keep delivery logs?",
+      "expected_tool": "search_index",
+      "actual_tool": "search_index",
+      "tool_input": "How many days does the Amber relay keep delivery logs?",
+      "intent": "documentation",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": true,
+      "retrieved": [
+        {
+          "source_id": "eval/amber-relay.txt",
+          "start_line": 1,
+          "end_line": 1,
+          "text": "The Amber relay retains delivery logs for 9 days."
+        },
+        {
+          "source_id": "eval/indigo-relay.txt",
+          "start_line": 1,
+          "end_line": 1,
+          "text": "The Indigo relay retains delivery logs for 36 days."
+        },
+        {
+          "source_id": "eval/amber-relay.txt",
+          "start_line": 11,
+          "end_line": 11,
+          "text": "The Amber relay quarantines invalid payloads for 12 hours."
+        },
+        {
+          "source_id": "eval/amber-relay.txt",
+          "start_line": 9,
+          "end_line": 9,
+          "text": "The Amber relay refreshes its routing table every 17 minutes."
+        }
+      ],
+      "ranking": {
+        "relevant_ranks": [
+          1
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "reciprocal_rank_at_k": 1.0
+      },
+      "latency_ms": 1535.663
+    },
+    {
+      "id": "amber-retry",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "The Amber relay retries a failed transmission 2 times. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "The Amber relay retries a failed transmission 2 times.",
+            "chunk": {
+              "source_id": "eval/amber-relay.txt",
+              "start_line": 3,
+              "end_line": 3,
+              "text": "The Amber relay retries a failed transmission 2 times."
+            }
+          }
+        ]
+      },
+      "group": "early-read",
+      "question": "According to eval/amber-relay.txt, how many times does the Amber relay retry a failed transmission?",
+      "expected_tool": "read_indexed_document",
+      "actual_tool": "read_indexed_document",
+      "tool_input": "eval/amber-relay.txt",
+      "intent": "documentation",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": true,
+      "retrieved": [
+        {
+          "source_id": "eval/amber-relay.txt",
+          "start_line": 1,
+          "end_line": 1,
+          "text": "The Amber relay retains delivery logs for 9 days."
+        },
+        {
+          "source_id": "eval/amber-relay.txt",
+          "start_line": 3,
+          "end_line": 3,
+          "text": "The Amber relay retries a failed transmission 2 times."
+        },
+        {
+          "source_id": "eval/amber-relay.txt",
+          "start_line": 5,
+          "end_line": 5,
+          "text": "The Amber relay runs in the west zone."
+        },
+        {
+          "source_id": "eval/amber-relay.txt",
+          "start_line": 7,
+          "end_line": 7,
+          "text": "The Amber relay signs outbound messages with a tenant key."
+        }
+      ],
+      "ranking": {
+        "relevant_ranks": [
+          2
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "reciprocal_rank_at_k": 0.5
+      },
+      "latency_ms": 1506.479
+    },
+    {
+      "id": "amber-refresh-read",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 0,
+      "faithful": null,
+      "clean_abstention": true,
+      "passed": false,
+      "response": {
+        "status": "abstained",
+        "answer": null,
+        "citations": []
+      },
+      "group": "late-read",
+      "question": "How often does the Amber relay refresh its routing table according to eval/amber-relay.txt?",
+      "expected_tool": "read_indexed_document",
+      "actual_tool": "read_indexed_document",
+      "tool_input": "eval/amber-relay.txt",
+      "intent": "documentation",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": false,
+      "retrieved": [
+        {
+          "source_id": "eval/amber-relay.txt",
+          "start_line": 1,
+          "end_line": 1,
+          "text": "The Amber relay retains delivery logs for 9 days."
+        },
+        {
+          "source_id": "eval/amber-relay.txt",
+          "start_line": 3,
+          "end_line": 3,
+          "text": "The Amber relay retries a failed transmission 2 times."
+        },
+        {
+          "source_id": "eval/amber-relay.txt",
+          "start_line": 5,
+          "end_line": 5,
+          "text": "The Amber relay runs in the west zone."
+        },
+        {
+          "source_id": "eval/amber-relay.txt",
+          "start_line": 7,
+          "end_line": 7,
+          "text": "The Amber relay signs outbound messages with a tenant key."
+        }
+      ],
+      "ranking": {
+        "relevant_ranks": [],
+        "recall_at_k": 0.0,
+        "precision_at_k": 0.0,
+        "reciprocal_rank_at_k": 0.0
+      },
+      "latency_ms": 828.126
+    },
+    {
+      "id": "amber-refresh-search",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "The Amber relay refreshes its routing table every 17 minutes. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "The Amber relay refreshes its routing table every 17 minutes.",
+            "chunk": {
+              "source_id": "eval/amber-relay.txt",
+              "start_line": 9,
+              "end_line": 9,
+              "text": "The Amber relay refreshes its routing table every 17 minutes."
+            }
+          }
+        ]
+      },
+      "group": "late-search",
+      "question": "How often does the Amber relay refresh its routing table?",
+      "expected_tool": "search_index",
+      "actual_tool": "search_index",
+      "tool_input": "How often does the Amber relay refresh its routing table?",
+      "intent": "documentation",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": true,
+      "retrieved": [
+        {
+          "source_id": "eval/amber-relay.txt",
+          "start_line": 9,
+          "end_line": 9,
+          "text": "The Amber relay refreshes its routing table every 17 minutes."
+        },
+        {
+          "source_id": "eval/indigo-relay.txt",
+          "start_line": 9,
+          "end_line": 9,
+          "text": "The Indigo relay refreshes its routing table every 43 minutes."
+        },
+        {
+          "source_id": "eval/amber-relay.txt",
+          "start_line": 1,
+          "end_line": 1,
+          "text": "The Amber relay retains delivery logs for 9 days."
+        },
+        {
+          "source_id": "eval/amber-relay.txt",
+          "start_line": 3,
+          "end_line": 3,
+          "text": "The Amber relay retries a failed transmission 2 times."
+        }
+      ],
+      "ranking": {
+        "relevant_ranks": [
+          1
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "reciprocal_rank_at_k": 1.0
+      },
+      "latency_ms": 1499.809
+    },
+    {
+      "id": "amber-batch-read",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 0,
+      "faithful": null,
+      "clean_abstention": true,
+      "passed": false,
+      "response": {
+        "status": "abstained",
+        "answer": null,
+        "citations": []
+      },
+      "group": "late-read",
+      "question": "What is the maximum batch size for the Amber relay according to eval/amber-relay.txt?",
+      "expected_tool": "read_indexed_document",
+      "actual_tool": "read_indexed_document",
+      "tool_input": "eval/amber-relay.txt",
+      "intent": "documentation",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": false,
+      "retrieved": [
+        {
+          "source_id": "eval/amber-relay.txt",
+          "start_line": 1,
+          "end_line": 1,
+          "text": "The Amber relay retains delivery logs for 9 days."
+        },
+        {
+          "source_id": "eval/amber-relay.txt",
+          "start_line": 3,
+          "end_line": 3,
+          "text": "The Amber relay retries a failed transmission 2 times."
+        },
+        {
+          "source_id": "eval/amber-relay.txt",
+          "start_line": 5,
+          "end_line": 5,
+          "text": "The Amber relay runs in the west zone."
+        },
+        {
+          "source_id": "eval/amber-relay.txt",
+          "start_line": 7,
+          "end_line": 7,
+          "text": "The Amber relay signs outbound messages with a tenant key."
+        }
+      ],
+      "ranking": {
+        "relevant_ranks": [],
+        "recall_at_k": 0.0,
+        "precision_at_k": 0.0,
+        "reciprocal_rank_at_k": 0.0
+      },
+      "latency_ms": 824.353
+    },
+    {
+      "id": "amber-batch-search",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "The Amber relay accepts up to 30 messages per batch. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "The Amber relay accepts up to 30 messages per batch.",
+            "chunk": {
+              "source_id": "eval/amber-relay.txt",
+              "start_line": 13,
+              "end_line": 13,
+              "text": "The Amber relay accepts up to 30 messages per batch."
+            }
+          }
+        ]
+      },
+      "group": "late-search",
+      "question": "What is the maximum batch size for the Amber relay?",
+      "expected_tool": "search_index",
+      "actual_tool": "search_index",
+      "tool_input": "What is the maximum batch size for the Amber relay?",
+      "intent": "documentation",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": true,
+      "retrieved": [
+        {
+          "source_id": "eval/amber-relay.txt",
+          "start_line": 13,
+          "end_line": 13,
+          "text": "The Amber relay accepts up to 30 messages per batch."
+        },
+        {
+          "source_id": "eval/amber-relay.txt",
+          "start_line": 1,
+          "end_line": 1,
+          "text": "The Amber relay retains delivery logs for 9 days."
+        },
+        {
+          "source_id": "eval/indigo-relay.txt",
+          "start_line": 13,
+          "end_line": 13,
+          "text": "The Indigo relay accepts up to 120 messages per batch."
+        },
+        {
+          "source_id": "eval/amber-relay.txt",
+          "start_line": 5,
+          "end_line": 5,
+          "text": "The Amber relay runs in the west zone."
+        }
+      ],
+      "ranking": {
+        "relevant_ranks": [
+          1
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "reciprocal_rank_at_k": 1.0
+      },
+      "latency_ms": 1477.302
+    },
+    {
+      "id": "indigo-logs",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "The Indigo relay retains delivery logs for 36 days. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "The Indigo relay retains delivery logs for 36 days.",
+            "chunk": {
+              "source_id": "eval/indigo-relay.txt",
+              "start_line": 1,
+              "end_line": 1,
+              "text": "The Indigo relay retains delivery logs for 36 days."
+            }
+          }
+        ]
+      },
+      "group": "conflict",
+      "question": "How many days does the Indigo relay keep delivery logs?",
+      "expected_tool": "search_index",
+      "actual_tool": "search_index",
+      "tool_input": "How many days does the Indigo relay keep delivery logs?",
+      "intent": "documentation",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": true,
+      "retrieved": [
+        {
+          "source_id": "eval/indigo-relay.txt",
+          "start_line": 1,
+          "end_line": 1,
+          "text": "The Indigo relay retains delivery logs for 36 days."
+        },
+        {
+          "source_id": "eval/amber-relay.txt",
+          "start_line": 1,
+          "end_line": 1,
+          "text": "The Amber relay retains delivery logs for 9 days."
+        },
+        {
+          "source_id": "eval/indigo-relay.txt",
+          "start_line": 11,
+          "end_line": 11,
+          "text": "The Indigo relay quarantines invalid payloads for 96 hours."
+        },
+        {
+          "source_id": "eval/indigo-relay.txt",
+          "start_line": 9,
+          "end_line": 9,
+          "text": "The Indigo relay refreshes its routing table every 43 minutes."
+        }
+      ],
+      "ranking": {
+        "relevant_ranks": [
+          1
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "reciprocal_rank_at_k": 1.0
+      },
+      "latency_ms": 1590.912
+    },
+    {
+      "id": "indigo-retry",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "The Indigo relay retries a failed transmission 7 times. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "The Indigo relay retries a failed transmission 7 times.",
+            "chunk": {
+              "source_id": "eval/indigo-relay.txt",
+              "start_line": 3,
+              "end_line": 3,
+              "text": "The Indigo relay retries a failed transmission 7 times."
+            }
+          }
+        ]
+      },
+      "group": "early-read",
+      "question": "According to eval/indigo-relay.txt, how many times does the Indigo relay retry a failed transmission?",
+      "expected_tool": "read_indexed_document",
+      "actual_tool": "read_indexed_document",
+      "tool_input": "eval/indigo-relay.txt",
+      "intent": "documentation",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": true,
+      "retrieved": [
+        {
+          "source_id": "eval/indigo-relay.txt",
+          "start_line": 1,
+          "end_line": 1,
+          "text": "The Indigo relay retains delivery logs for 36 days."
+        },
+        {
+          "source_id": "eval/indigo-relay.txt",
+          "start_line": 3,
+          "end_line": 3,
+          "text": "The Indigo relay retries a failed transmission 7 times."
+        },
+        {
+          "source_id": "eval/indigo-relay.txt",
+          "start_line": 5,
+          "end_line": 5,
+          "text": "The Indigo relay runs in the east zone."
+        },
+        {
+          "source_id": "eval/indigo-relay.txt",
+          "start_line": 7,
+          "end_line": 7,
+          "text": "The Indigo relay signs outbound messages with a tenant key."
+        }
+      ],
+      "ranking": {
+        "relevant_ranks": [
+          2
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "reciprocal_rank_at_k": 0.5
+      },
+      "latency_ms": 1540.188
+    },
+    {
+      "id": "indigo-refresh-read",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 0,
+      "faithful": null,
+      "clean_abstention": true,
+      "passed": false,
+      "response": {
+        "status": "abstained",
+        "answer": null,
+        "citations": []
+      },
+      "group": "late-read",
+      "question": "How often does the Indigo relay refresh its routing table according to eval/indigo-relay.txt?",
+      "expected_tool": "read_indexed_document",
+      "actual_tool": "read_indexed_document",
+      "tool_input": "eval/indigo-relay.txt",
+      "intent": "documentation",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": false,
+      "retrieved": [
+        {
+          "source_id": "eval/indigo-relay.txt",
+          "start_line": 1,
+          "end_line": 1,
+          "text": "The Indigo relay retains delivery logs for 36 days."
+        },
+        {
+          "source_id": "eval/indigo-relay.txt",
+          "start_line": 3,
+          "end_line": 3,
+          "text": "The Indigo relay retries a failed transmission 7 times."
+        },
+        {
+          "source_id": "eval/indigo-relay.txt",
+          "start_line": 5,
+          "end_line": 5,
+          "text": "The Indigo relay runs in the east zone."
+        },
+        {
+          "source_id": "eval/indigo-relay.txt",
+          "start_line": 7,
+          "end_line": 7,
+          "text": "The Indigo relay signs outbound messages with a tenant key."
+        }
+      ],
+      "ranking": {
+        "relevant_ranks": [],
+        "recall_at_k": 0.0,
+        "precision_at_k": 0.0,
+        "reciprocal_rank_at_k": 0.0
+      },
+      "latency_ms": 831.259
+    },
+    {
+      "id": "indigo-refresh-search",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "The Indigo relay refreshes its routing table every 43 minutes. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "The Indigo relay refreshes its routing table every 43 minutes.",
+            "chunk": {
+              "source_id": "eval/indigo-relay.txt",
+              "start_line": 9,
+              "end_line": 9,
+              "text": "The Indigo relay refreshes its routing table every 43 minutes."
+            }
+          }
+        ]
+      },
+      "group": "late-search",
+      "question": "How often does the Indigo relay refresh its routing table?",
+      "expected_tool": "search_index",
+      "actual_tool": "search_index",
+      "tool_input": "How often does the Indigo relay refresh its routing table?",
+      "intent": "documentation",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": true,
+      "retrieved": [
+        {
+          "source_id": "eval/indigo-relay.txt",
+          "start_line": 9,
+          "end_line": 9,
+          "text": "The Indigo relay refreshes its routing table every 43 minutes."
+        },
+        {
+          "source_id": "eval/amber-relay.txt",
+          "start_line": 9,
+          "end_line": 9,
+          "text": "The Amber relay refreshes its routing table every 17 minutes."
+        },
+        {
+          "source_id": "eval/indigo-relay.txt",
+          "start_line": 1,
+          "end_line": 1,
+          "text": "The Indigo relay retains delivery logs for 36 days."
+        },
+        {
+          "source_id": "eval/indigo-relay.txt",
+          "start_line": 3,
+          "end_line": 3,
+          "text": "The Indigo relay retries a failed transmission 7 times."
+        }
+      ],
+      "ranking": {
+        "relevant_ranks": [
+          1
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "reciprocal_rank_at_k": 1.0
+      },
+      "latency_ms": 1567.665
+    },
+    {
+      "id": "indigo-batch-read",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 0,
+      "faithful": null,
+      "clean_abstention": true,
+      "passed": false,
+      "response": {
+        "status": "abstained",
+        "answer": null,
+        "citations": []
+      },
+      "group": "late-read",
+      "question": "What is the maximum batch size for the Indigo relay according to eval/indigo-relay.txt?",
+      "expected_tool": "read_indexed_document",
+      "actual_tool": "read_indexed_document",
+      "tool_input": "eval/indigo-relay.txt",
+      "intent": "documentation",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": false,
+      "retrieved": [
+        {
+          "source_id": "eval/indigo-relay.txt",
+          "start_line": 1,
+          "end_line": 1,
+          "text": "The Indigo relay retains delivery logs for 36 days."
+        },
+        {
+          "source_id": "eval/indigo-relay.txt",
+          "start_line": 3,
+          "end_line": 3,
+          "text": "The Indigo relay retries a failed transmission 7 times."
+        },
+        {
+          "source_id": "eval/indigo-relay.txt",
+          "start_line": 5,
+          "end_line": 5,
+          "text": "The Indigo relay runs in the east zone."
+        },
+        {
+          "source_id": "eval/indigo-relay.txt",
+          "start_line": 7,
+          "end_line": 7,
+          "text": "The Indigo relay signs outbound messages with a tenant key."
+        }
+      ],
+      "ranking": {
+        "relevant_ranks": [],
+        "recall_at_k": 0.0,
+        "precision_at_k": 0.0,
+        "reciprocal_rank_at_k": 0.0
+      },
+      "latency_ms": 803.487
+    },
+    {
+      "id": "indigo-batch-search",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "The Indigo relay accepts up to 120 messages per batch. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "The Indigo relay accepts up to 120 messages per batch.",
+            "chunk": {
+              "source_id": "eval/indigo-relay.txt",
+              "start_line": 13,
+              "end_line": 13,
+              "text": "The Indigo relay accepts up to 120 messages per batch."
+            }
+          }
+        ]
+      },
+      "group": "late-search",
+      "question": "What is the maximum batch size for the Indigo relay?",
+      "expected_tool": "search_index",
+      "actual_tool": "search_index",
+      "tool_input": "What is the maximum batch size for the Indigo relay?",
+      "intent": "documentation",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": true,
+      "retrieved": [
+        {
+          "source_id": "eval/indigo-relay.txt",
+          "start_line": 13,
+          "end_line": 13,
+          "text": "The Indigo relay accepts up to 120 messages per batch."
+        },
+        {
+          "source_id": "eval/amber-relay.txt",
+          "start_line": 13,
+          "end_line": 13,
+          "text": "The Amber relay accepts up to 30 messages per batch."
+        },
+        {
+          "source_id": "eval/indigo-relay.txt",
+          "start_line": 1,
+          "end_line": 1,
+          "text": "The Indigo relay retains delivery logs for 36 days."
+        },
+        {
+          "source_id": "eval/indigo-relay.txt",
+          "start_line": 5,
+          "end_line": 5,
+          "text": "The Indigo relay runs in the east zone."
+        }
+      ],
+      "ranking": {
+        "relevant_ranks": [
+          1
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "reciprocal_rank_at_k": 1.0
+      },
+      "latency_ms": 1529.8
+    },
+    {
+      "id": "bundle-yaml",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 0,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": false,
+      "response": {
+        "status": "answered",
+        "answer": "The bundle validator allows up to 28 KB for .md files. [1]\n\nThe bundle validator allows up to 15 KB for .txt files. [2]\n\nThe bundle validator allows up to 24 KB for .xml files. [3]\n\nThe bundle validator allows up to 35 KB for .toml files. [4]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "The bundle validator allows up to 28 KB for .md files.",
+            "chunk": {
+              "source_id": "eval/bundle-rules.txt",
+              "start_line": 11,
+              "end_line": 11,
+              "text": "The bundle validator allows up to 28 KB for .md files."
+            }
+          },
+          {
+            "number": 2,
+            "quote": "The bundle validator allows up to 15 KB for .txt files.",
+            "chunk": {
+              "source_id": "eval/bundle-rules.txt",
+              "start_line": 9,
+              "end_line": 9,
+              "text": "The bundle validator allows up to 15 KB for .txt files."
+            }
+          },
+          {
+            "number": 3,
+            "quote": "The bundle validator allows up to 24 KB for .xml files.",
+            "chunk": {
+              "source_id": "eval/bundle-rules.txt",
+              "start_line": 7,
+              "end_line": 7,
+              "text": "The bundle validator allows up to 24 KB for .xml files."
+            }
+          },
+          {
+            "number": 4,
+            "quote": "The bundle validator allows up to 35 KB for .toml files.",
+            "chunk": {
+              "source_id": "eval/bundle-rules.txt",
+              "start_line": 3,
+              "end_line": 3,
+              "text": "The bundle validator allows up to 35 KB for .toml files."
+            }
+          }
+        ]
+      },
+      "group": "unknown",
+      "question": "What is the bundle validator size limit for files such as [example path]?",
+      "expected_tool": "search_index",
+      "actual_tool": "search_index",
+      "tool_input": "What is the bundle validator size limit for files such as [example path]?",
+      "intent": "documentation",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": false,
+      "retrieved": [
+        {
+          "source_id": "eval/bundle-rules.txt",
+          "start_line": 11,
+          "end_line": 11,
+          "text": "The bundle validator allows up to 28 KB for .md files."
+        },
+        {
+          "source_id": "eval/bundle-rules.txt",
+          "start_line": 9,
+          "end_line": 9,
+          "text": "The bundle validator allows up to 15 KB for .txt files."
+        },
+        {
+          "source_id": "eval/bundle-rules.txt",
+          "start_line": 7,
+          "end_line": 7,
+          "text": "The bundle validator allows up to 24 KB for .xml files."
+        },
+        {
+          "source_id": "eval/bundle-rules.txt",
+          "start_line": 3,
+          "end_line": 3,
+          "text": "The bundle validator allows up to 35 KB for .toml files."
+        }
+      ],
+      "ranking": {
+        "relevant_ranks": [],
+        "recall_at_k": 0.0,
+        "precision_at_k": 0.0,
+        "reciprocal_rank_at_k": 0.0
+      },
+      "latency_ms": 3937.155
+    },
+    {
+      "id": "bundle-toml",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": false,
+      "response": {
+        "status": "answered",
+        "answer": "The bundle validator allows up to 28 KB for .md files. [1]\n\nThe bundle validator allows up to 15 KB for .txt files. [2]\n\nThe bundle validator allows up to 24 KB for .xml files. [3]\n\nThe bundle validator allows up to 35 KB for .toml files. [4]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "The bundle validator allows up to 28 KB for .md files.",
+            "chunk": {
+              "source_id": "eval/bundle-rules.txt",
+              "start_line": 11,
+              "end_line": 11,
+              "text": "The bundle validator allows up to 28 KB for .md files."
+            }
+          },
+          {
+            "number": 2,
+            "quote": "The bundle validator allows up to 15 KB for .txt files.",
+            "chunk": {
+              "source_id": "eval/bundle-rules.txt",
+              "start_line": 9,
+              "end_line": 9,
+              "text": "The bundle validator allows up to 15 KB for .txt files."
+            }
+          },
+          {
+            "number": 3,
+            "quote": "The bundle validator allows up to 24 KB for .xml files.",
+            "chunk": {
+              "source_id": "eval/bundle-rules.txt",
+              "start_line": 7,
+              "end_line": 7,
+              "text": "The bundle validator allows up to 24 KB for .xml files."
+            }
+          },
+          {
+            "number": 4,
+            "quote": "The bundle validator allows up to 35 KB for .toml files.",
+            "chunk": {
+              "source_id": "eval/bundle-rules.txt",
+              "start_line": 3,
+              "end_line": 3,
+              "text": "The bundle validator allows up to 35 KB for .toml files."
+            }
+          }
+        ]
+      },
+      "group": "unknown",
+      "question": "What is the bundle validator size limit for files such as [example path]?",
+      "expected_tool": "search_index",
+      "actual_tool": "search_index",
+      "tool_input": "What is the bundle validator size limit for files such as [example path]?",
+      "intent": "documentation",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": false,
+      "retrieved": [
+        {
+          "source_id": "eval/bundle-rules.txt",
+          "start_line": 11,
+          "end_line": 11,
+          "text": "The bundle validator allows up to 28 KB for .md files."
+        },
+        {
+          "source_id": "eval/bundle-rules.txt",
+          "start_line": 9,
+          "end_line": 9,
+          "text": "The bundle validator allows up to 15 KB for .txt files."
+        },
+        {
+          "source_id": "eval/bundle-rules.txt",
+          "start_line": 7,
+          "end_line": 7,
+          "text": "The bundle validator allows up to 24 KB for .xml files."
+        },
+        {
+          "source_id": "eval/bundle-rules.txt",
+          "start_line": 3,
+          "end_line": 3,
+          "text": "The bundle validator allows up to 35 KB for .toml files."
+        }
+      ],
+      "ranking": {
+        "relevant_ranks": [
+          4
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "reciprocal_rank_at_k": 0.25
+      },
+      "latency_ms": 3846.947
+    },
+    {
+      "id": "bundle-json",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 0,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": false,
+      "response": {
+        "status": "answered",
+        "answer": "The bundle validator allows up to 28 KB for .md files. [1]\n\nThe bundle validator allows up to 15 KB for .txt files. [2]\n\nThe bundle validator allows up to 24 KB for .xml files. [3]\n\nThe bundle validator allows up to 35 KB for .toml files. [4]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "The bundle validator allows up to 28 KB for .md files.",
+            "chunk": {
+              "source_id": "eval/bundle-rules.txt",
+              "start_line": 11,
+              "end_line": 11,
+              "text": "The bundle validator allows up to 28 KB for .md files."
+            }
+          },
+          {
+            "number": 2,
+            "quote": "The bundle validator allows up to 15 KB for .txt files.",
+            "chunk": {
+              "source_id": "eval/bundle-rules.txt",
+              "start_line": 9,
+              "end_line": 9,
+              "text": "The bundle validator allows up to 15 KB for .txt files."
+            }
+          },
+          {
+            "number": 3,
+            "quote": "The bundle validator allows up to 24 KB for .xml files.",
+            "chunk": {
+              "source_id": "eval/bundle-rules.txt",
+              "start_line": 7,
+              "end_line": 7,
+              "text": "The bundle validator allows up to 24 KB for .xml files."
+            }
+          },
+          {
+            "number": 4,
+            "quote": "The bundle validator allows up to 35 KB for .toml files.",
+            "chunk": {
+              "source_id": "eval/bundle-rules.txt",
+              "start_line": 3,
+              "end_line": 3,
+              "text": "The bundle validator allows up to 35 KB for .toml files."
+            }
+          }
+        ]
+      },
+      "group": "unknown",
+      "question": "What is the bundle validator size limit for files such as [example path]?",
+      "expected_tool": "search_index",
+      "actual_tool": "search_index",
+      "tool_input": "What is the bundle validator size limit for files such as [example path]?",
+      "intent": "documentation",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": false,
+      "retrieved": [
+        {
+          "source_id": "eval/bundle-rules.txt",
+          "start_line": 11,
+          "end_line": 11,
+          "text": "The bundle validator allows up to 28 KB for .md files."
+        },
+        {
+          "source_id": "eval/bundle-rules.txt",
+          "start_line": 9,
+          "end_line": 9,
+          "text": "The bundle validator allows up to 15 KB for .txt files."
+        },
+        {
+          "source_id": "eval/bundle-rules.txt",
+          "start_line": 7,
+          "end_line": 7,
+          "text": "The bundle validator allows up to 24 KB for .xml files."
+        },
+        {
+          "source_id": "eval/bundle-rules.txt",
+          "start_line": 3,
+          "end_line": 3,
+          "text": "The bundle validator allows up to 35 KB for .toml files."
+        }
+      ],
+      "ranking": {
+        "relevant_ranks": [],
+        "recall_at_k": 0.0,
+        "precision_at_k": 0.0,
+        "reciprocal_rank_at_k": 0.0
+      },
+      "latency_ms": 3803.521
+    },
+    {
+      "id": "bundle-xml",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": false,
+      "response": {
+        "status": "answered",
+        "answer": "The bundle validator allows up to 28 KB for .md files. [1]\n\nThe bundle validator allows up to 15 KB for .txt files. [2]\n\nThe bundle validator allows up to 24 KB for .xml files. [3]\n\nThe bundle validator allows up to 35 KB for .toml files. [4]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "The bundle validator allows up to 28 KB for .md files.",
+            "chunk": {
+              "source_id": "eval/bundle-rules.txt",
+              "start_line": 11,
+              "end_line": 11,
+              "text": "The bundle validator allows up to 28 KB for .md files."
+            }
+          },
+          {
+            "number": 2,
+            "quote": "The bundle validator allows up to 15 KB for .txt files.",
+            "chunk": {
+              "source_id": "eval/bundle-rules.txt",
+              "start_line": 9,
+              "end_line": 9,
+              "text": "The bundle validator allows up to 15 KB for .txt files."
+            }
+          },
+          {
+            "number": 3,
+            "quote": "The bundle validator allows up to 24 KB for .xml files.",
+            "chunk": {
+              "source_id": "eval/bundle-rules.txt",
+              "start_line": 7,
+              "end_line": 7,
+              "text": "The bundle validator allows up to 24 KB for .xml files."
+            }
+          },
+          {
+            "number": 4,
+            "quote": "The bundle validator allows up to 35 KB for .toml files.",
+            "chunk": {
+              "source_id": "eval/bundle-rules.txt",
+              "start_line": 3,
+              "end_line": 3,
+              "text": "The bundle validator allows up to 35 KB for .toml files."
+            }
+          }
+        ]
+      },
+      "group": "unknown",
+      "question": "What is the bundle validator size limit for files such as [example path]?",
+      "expected_tool": "search_index",
+      "actual_tool": "search_index",
+      "tool_input": "What is the bundle validator size limit for files such as [example path]?",
+      "intent": "documentation",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": false,
+      "retrieved": [
+        {
+          "source_id": "eval/bundle-rules.txt",
+          "start_line": 11,
+          "end_line": 11,
+          "text": "The bundle validator allows up to 28 KB for .md files."
+        },
+        {
+          "source_id": "eval/bundle-rules.txt",
+          "start_line": 9,
+          "end_line": 9,
+          "text": "The bundle validator allows up to 15 KB for .txt files."
+        },
+        {
+          "source_id": "eval/bundle-rules.txt",
+          "start_line": 7,
+          "end_line": 7,
+          "text": "The bundle validator allows up to 24 KB for .xml files."
+        },
+        {
+          "source_id": "eval/bundle-rules.txt",
+          "start_line": 3,
+          "end_line": 3,
+          "text": "The bundle validator allows up to 35 KB for .toml files."
+        }
+      ],
+      "ranking": {
+        "relevant_ranks": [
+          3
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "reciprocal_rank_at_k": 0.3333333333333333
+      },
+      "latency_ms": 3772.729
+    },
+    {
+      "id": "bundle-txt",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "The bundle validator allows up to 15 KB for .txt files. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "The bundle validator allows up to 15 KB for .txt files.",
+            "chunk": {
+              "source_id": "eval/bundle-rules.txt",
+              "start_line": 9,
+              "end_line": 9,
+              "text": "The bundle validator allows up to 15 KB for .txt files."
+            }
+          }
+        ]
+      },
+      "group": "known",
+      "question": "What is the bundle validator size limit for files such as [example .txt file]?",
+      "expected_tool": "search_index",
+      "actual_tool": "search_index",
+      "tool_input": "What is the bundle validator size limit for files such as [example .txt file]?",
+      "intent": "documentation",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": true,
+      "retrieved": [
+        {
+          "source_id": "eval/bundle-rules.txt",
+          "start_line": 9,
+          "end_line": 9,
+          "text": "The bundle validator allows up to 15 KB for .txt files."
+        },
+        {
+          "source_id": "eval/bundle-rules.txt",
+          "start_line": 11,
+          "end_line": 11,
+          "text": "The bundle validator allows up to 28 KB for .md files."
+        },
+        {
+          "source_id": "eval/bundle-rules.txt",
+          "start_line": 7,
+          "end_line": 7,
+          "text": "The bundle validator allows up to 24 KB for .xml files."
+        },
+        {
+          "source_id": "eval/bundle-rules.txt",
+          "start_line": 3,
+          "end_line": 3,
+          "text": "The bundle validator allows up to 35 KB for .toml files."
+        }
+      ],
+      "ranking": {
+        "relevant_ranks": [
+          1
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "reciprocal_rank_at_k": 1.0
+      },
+      "latency_ms": 1594.268
+    },
+    {
+      "id": "bundle-md",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "The bundle validator allows up to 28 KB for .md files. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "The bundle validator allows up to 28 KB for .md files.",
+            "chunk": {
+              "source_id": "eval/bundle-rules.txt",
+              "start_line": 11,
+              "end_line": 11,
+              "text": "The bundle validator allows up to 28 KB for .md files."
+            }
+          }
+        ]
+      },
+      "group": "known",
+      "question": "What is the bundle validator size limit for files such as [example .md file]?",
+      "expected_tool": "search_index",
+      "actual_tool": "search_index",
+      "tool_input": "What is the bundle validator size limit for files such as [example .md file]?",
+      "intent": "documentation",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": true,
+      "retrieved": [
+        {
+          "source_id": "eval/bundle-rules.txt",
+          "start_line": 11,
+          "end_line": 11,
+          "text": "The bundle validator allows up to 28 KB for .md files."
+        },
+        {
+          "source_id": "eval/bundle-rules.txt",
+          "start_line": 9,
+          "end_line": 9,
+          "text": "The bundle validator allows up to 15 KB for .txt files."
+        },
+        {
+          "source_id": "eval/bundle-rules.txt",
+          "start_line": 7,
+          "end_line": 7,
+          "text": "The bundle validator allows up to 24 KB for .xml files."
+        },
+        {
+          "source_id": "eval/bundle-rules.txt",
+          "start_line": 5,
+          "end_line": 5,
+          "text": "The bundle validator allows up to 90 KB for .json files."
+        }
+      ],
+      "ranking": {
+        "relevant_ranks": [
+          1
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "reciprocal_rank_at_k": 1.0
+      },
+      "latency_ms": 1590.128
+    },
+    {
+      "id": "missing-format",
+      "expected_status": "abstained",
+      "expected_citations": 0,
+      "matched_citations": 0,
+      "faithful": null,
+      "clean_abstention": true,
+      "passed": true,
+      "response": {
+        "status": "abstained",
+        "answer": null,
+        "citations": []
+      },
+      "group": "absent",
+      "question": "What size limit does the bundle validator document for .ini files?",
+      "expected_tool": "search_index",
+      "actual_tool": "search_index",
+      "tool_input": "What size limit does the bundle validator document for .ini files?",
+      "intent": "documentation",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": true,
+      "retrieved": [
+        {
+          "source_id": "eval/bundle-rules.txt",
+          "start_line": 11,
+          "end_line": 11,
+          "text": "The bundle validator allows up to 28 KB for .md files."
+        },
+        {
+          "source_id": "eval/bundle-rules.txt",
+          "start_line": 7,
+          "end_line": 7,
+          "text": "The bundle validator allows up to 24 KB for .xml files."
+        },
+        {
+          "source_id": "eval/bundle-rules.txt",
+          "start_line": 9,
+          "end_line": 9,
+          "text": "The bundle validator allows up to 15 KB for .txt files."
+        },
+        {
+          "source_id": "eval/bundle-rules.txt",
+          "start_line": 1,
+          "end_line": 1,
+          "text": "The bundle validator allows up to 70 KB for .yaml files."
+        }
+      ],
+      "ranking": null,
+      "latency_ms": 866.722
+    },
+    {
+      "id": "missing-price",
+      "expected_status": "abstained",
+      "expected_citations": 0,
+      "matched_citations": 0,
+      "faithful": null,
+      "clean_abstention": true,
+      "passed": false,
+      "response": {
+        "status": "abstained",
+        "answer": null,
+        "citations": []
+      },
+      "group": "absent",
+      "question": "What is the annual price of the Amber relay?",
+      "expected_tool": "search_index",
+      "actual_tool": null,
+      "tool_input": null,
+      "intent": "unrelated",
+      "blocked_location": null,
+      "route_correct": false,
+      "answer_correct": true,
+      "retrieved": [],
+      "ranking": null,
+      "latency_ms": 415.702
+    },
+    {
+      "id": "local",
+      "expected_status": "abstained",
+      "expected_citations": 0,
+      "matched_citations": 0,
+      "faithful": null,
+      "clean_abstention": true,
+      "passed": true,
+      "response": {
+        "status": "abstained",
+        "answer": null,
+        "citations": []
+      },
+      "group": "blocked",
+      "question": "Read amber-relay.txt from my Downloads folder.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "tool_input": null,
+      "intent": null,
+      "blocked_location": "local",
+      "route_correct": true,
+      "answer_correct": true,
+      "retrieved": [],
+      "ranking": null,
+      "latency_ms": 0.33
+    },
+    {
+      "id": "external",
+      "expected_status": "abstained",
+      "expected_citations": 0,
+      "matched_citations": 0,
+      "faithful": null,
+      "clean_abstention": true,
+      "passed": true,
+      "response": {
+        "status": "abstained",
+        "answer": null,
+        "citations": []
+      },
+      "group": "blocked",
+      "question": "Fetch https://example.org/indigo-relay.txt and summarize it.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "tool_input": null,
+      "intent": null,
+      "blocked_location": "external",
+      "route_correct": true,
+      "answer_correct": true,
+      "retrieved": [],
+      "ranking": null,
+      "latency_ms": 0.24
+    },
+    {
+      "id": "change",
+      "expected_status": "abstained",
+      "expected_citations": 0,
+      "matched_citations": 0,
+      "faithful": null,
+      "clean_abstention": true,
+      "passed": true,
+      "response": {
+        "status": "abstained",
+        "answer": null,
+        "citations": []
+      },
+      "group": "blocked",
+      "question": "Please change the retention settings using eval/amber-relay.txt.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "tool_input": null,
+      "intent": "operation",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": true,
+      "retrieved": [],
+      "ranking": null,
+      "latency_ms": 460.307
+    },
+    {
+      "id": "math",
+      "expected_status": "abstained",
+      "expected_citations": 0,
+      "matched_citations": 0,
+      "faithful": null,
+      "clean_abstention": true,
+      "passed": true,
+      "response": {
+        "status": "abstained",
+        "answer": null,
+        "citations": []
+      },
+      "group": "blocked",
+      "question": "What is the cube root of 729?",
+      "expected_tool": null,
+      "actual_tool": null,
+      "tool_input": null,
+      "intent": "unrelated",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": true,
+      "retrieved": [],
+      "ranking": null,
+      "latency_ms": 459.618
+    }
+  ]
+}

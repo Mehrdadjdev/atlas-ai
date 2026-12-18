@@ -33,6 +33,9 @@ from evaluation.source_scope import mask_location_examples, unsupported_location
 DATASET = Path(__file__).with_name("v5.json")
 
 
+DATASETS = {"v5": DATASET, "v6": DATASET.with_name("v6.json")}
+
+
 class WorkflowState(ToolState):
     intent: NotRequired[str]
     blocked_location: NotRequired[str]
@@ -83,6 +86,7 @@ def evaluate(graph, context, case, corpus):
     )
     scores = score_answer(case, asdict(result.answer), corpus)
     return scores | {
+        **({"group": case["group"]} if "group" in case else {}),
         "question": state["question"],
         "expected_tool": case["expected_tool"],
         "actual_tool": actual,
@@ -98,9 +102,10 @@ def evaluate(graph, context, case, corpus):
     }
 
 
-def run_benchmark(output: Path) -> None:
+def run_benchmark(output: Path, version: str = "v5") -> None:
     output.mkdir(parents=True, exist_ok=True)
-    data = json.loads(DATASET.read_bytes())
+    dataset = DATASETS[version]
+    data = json.loads(dataset.read_bytes())
     metadata = {
         "ollama": ollama_metadata(OllamaSettings()),
         "planner_prompt_sha256": sha256(CATEGORY_PROMPT.encode()).hexdigest(),
@@ -112,14 +117,18 @@ def run_benchmark(output: Path) -> None:
         },
     }
     with (
-        seeded_benchmark(DATASET) as benchmark,
+        seeded_benchmark(dataset) as benchmark,
         closing(get_evidence_selector()) as selectors,
     ):
         context = ToolContext(benchmark.engine, next(selectors))
         for variant in ("masked", "typed"):
             graph = build_workflow(keep_type=variant == "typed")
             graph.invoke(
-                {"question": "How long are unsuccessful jobs retained?"},
+                {
+                    "question": "How long are unsuccessful jobs retained?"
+                    if version == "v5"
+                    else "Which zone hosts the Amber relay?"
+                },
                 context=context,
             )
             rows = [
@@ -134,7 +143,7 @@ def run_benchmark(output: Path) -> None:
                 | metadata
                 | {"variant": variant, "summary": summary, "cases": rows}
             )
-            (output / f"answers-v5-{variant}.json").write_text(
+            (output / f"answers-{version}-{variant}.json").write_text(
                 json.dumps(report, indent=2) + "\n"
             )
             print(variant, summary, flush=True)
@@ -143,4 +152,6 @@ def run_benchmark(output: Path) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    run_benchmark(parser.parse_args().output)
+    parser.add_argument("--version", choices=DATASETS, default="v5")
+    args = parser.parse_args()
+    run_benchmark(args.output, args.version)

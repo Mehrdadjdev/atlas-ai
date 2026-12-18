@@ -698,6 +698,21 @@ Generic masking caused six unnecessary abstentions and four answers with extra c
 
 `ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error --tb=short` passed 353 tests. `npm --prefix frontend test` built the frontend and passed 23 browser tests including the 360-pixel workflow comparison. `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `git diff --check` passed.
 
+### Phase 6 — Workflow validation on an independent corpus
+
+[Workflow v6](../evaluation/README.md#validation-on-new-documents) froze 24 new questions and three synthetic documents before running the unchanged v5 workflows. The CLI accepts `--version v6` and defaults to v5. The dashboard groups cases and shows the first failed scoring stage. Both variants shared a disposable local index, with one warm-up per variant and one timed invocation per case. We used qwen3:4b, seed 42, temperature 0, context 4096, planning budget 1536 and evidence budget 768. The saved reports record model revisions, corpus hashes and exact runtime versions.
+
+| Workflow | Routes | Recall@4 | Citation precision | Citation recall | Required abstentions | Passed | Median |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Generic v6 | 23/24 | 66.7% | 37.5% | 66.7% | 6/6 | 13/24 | 1515 ms |
+| Type preserved v6 | 23/24 | 66.7% | 46.2% | 66.7% | 6/6 | 15/24 | 1503 ms |
+
+Type preservation passed 20/20 on v5 and 15/24 on the harder v6 set. The datasets differ, so this measures generalization across different questions and documents. Both variants kept the Amber and Indigo facts separate. Four named reads correctly selected the document but loaded lines 1, 3, 5 and 7 only. The expected evidence was at lines 9 and 13. Search answered all four matching questions with correct citations.
+
+Type preservation passed both recognized extension cases. YAML, TOML, JSON and XML all became the same example path. Each answer returned four quotes, including extra or incorrect evidence. Both variants declined the missing-price question as unrelated before searching. That was a correct abstention but a failed route. No production behavior changed.
+
+`ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error --tb=short` passed 381 tests. `npm --prefix frontend test` built the frontend and passed 24 browser tests including the 360-pixel group comparison. `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `git diff --check` passed.
+
 ### Next step
 
-Validate on new documents with conflicting rules, unsupported file types and facts beyond the first four passages. Check whether the indexed read limit causes missed citations before considering application rollout.
+Rank passages within the explicitly requested source before applying the four-passage limit. Compare against the frozen v6 baseline and check that passages from the other relay never enter a named read. Preserve the one-call limit and citation verification.

@@ -12,7 +12,7 @@ Treat this as a small regression dataset. Create a new version when changing its
 
 Run the dataset checks with `uv run pytest -q -W error tests/test_evaluation_dataset.py`. These tests use Atlas's ingestion preview to confirm that every labeled excerpt exists at its specified location.
 
-The web app includes retrieval and answer reports for v1 and v2, answer masking reports for v4, workflow comparisons for v5, plus timed tool selection reports for v1 through v12. Use **Open JSON report** to inspect a new run from the commands below. The browser reads the selected file locally and keeps it available for the current page session. [Open Evaluation](http://127.0.0.1:5173/evaluation)
+The web app includes retrieval and answer reports for v1 and v2, answer masking reports for v4, workflow comparisons for v5 and v6, plus timed tool selection reports for v1 through v12. Use **Open JSON report** to inspect a new run from the commands below. The browser reads the selected file locally and keeps it available for the current page session. [Open Evaluation](http://127.0.0.1:5173/evaluation)
 
 ## Evaluate tool selection
 

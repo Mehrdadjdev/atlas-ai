@@ -266,3 +266,29 @@ test("compares workflow routes, declined requests and verified answers", async (
   await expect(blocked.getByText("Actual tool").locator("..")).toContainText("No call");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
+
+test("compares named reads with searches for later passages", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 720 });
+  await page.goto("/evaluation");
+  const reports = page.getByRole("combobox", { name: "Report", exact: true });
+  const panel = page.getByRole("region", { name: "Answer quality" });
+  await reports.selectOption("answers-v6-masked");
+  await expect(panel.getByText("Cases passed").locator("..")).toContainText("13 / 24");
+  await reports.selectOption("answers-v6-typed");
+  await expect(panel.getByText("Cases passed").locator("..")).toContainText("15 / 24");
+  const group = page.getByRole("combobox", { name: "Case group" });
+  const cases = page.getByRole("region", { name: "Answer cases" });
+  await group.selectOption("late-read");
+  await expect(cases.locator("details")).toHaveCount(4);
+  const read = cases.locator("details").filter({ hasText: "Amber refresh read" });
+  await read.locator("summary").click();
+  await expect(read.getByText("Failure stage").locator("..")).toContainText("Retrieval");
+  await expect(read).toContainText("No match");
+  await group.selectOption("late-search");
+  await expect(cases.locator("details")).toHaveCount(4);
+  const search = cases.locator("details").filter({ hasText: "Amber refresh search" });
+  await search.locator("summary").click();
+  await expect(search.getByRole("blockquote")).toContainText("17 minutes");
+  await expect(search).toContainText("Line 9");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});

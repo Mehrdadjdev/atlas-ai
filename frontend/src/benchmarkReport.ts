@@ -48,6 +48,8 @@ type AnswerSummary = {
 };
 
 type AnswerCase = {
+  group?: string;
+  route_correct?: boolean;
   expected_tool?: string | null;
   actual_tool?: string | null;
   tool_input?: string | null;
@@ -185,6 +187,8 @@ function isAnswerCase(value: unknown): value is AnswerCase {
   return (
     isRecord(value) &&
     typeof value.id === "string" &&
+    (value.group === undefined || typeof value.group === "string") &&
+    (value.route_correct === undefined || typeof value.route_correct === "boolean") &&
     (value.intent == null || isIntent(value.intent)) &&
     (value.blocked_location == null || value.blocked_location === "local" || value.blocked_location === "external") &&
     [value.expected_tool, value.actual_tool, value.tool_input].every(item => item == null || typeof item === "string") &&

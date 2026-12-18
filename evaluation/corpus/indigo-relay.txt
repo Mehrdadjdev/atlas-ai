@@ -1,0 +1,13 @@
+The Indigo relay retains delivery logs for 36 days.
+
+The Indigo relay retries a failed transmission 7 times.
+
+The Indigo relay runs in the east zone.
+
+The Indigo relay signs outbound messages with a tenant key.
+
+The Indigo relay refreshes its routing table every 43 minutes.
+
+The Indigo relay quarantines invalid payloads for 96 hours.
+
+The Indigo relay accepts up to 120 messages per batch.

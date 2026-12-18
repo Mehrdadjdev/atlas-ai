@@ -1,0 +1,13 @@
+The Amber relay retains delivery logs for 9 days.
+
+The Amber relay retries a failed transmission 2 times.
+
+The Amber relay runs in the west zone.
+
+The Amber relay signs outbound messages with a tenant key.
+
+The Amber relay refreshes its routing table every 17 minutes.
+
+The Amber relay quarantines invalid payloads for 12 hours.
+
+The Amber relay accepts up to 30 messages per batch.

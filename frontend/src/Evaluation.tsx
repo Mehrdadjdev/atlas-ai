@@ -13,6 +13,8 @@ const bundledReports = [
   { id: "answers-v4-typed", label: "Answers · Type preserved v4" },
   { id: "answers-v5-masked", label: "Workflow · Generic mask v5" },
   { id: "answers-v5-typed", label: "Workflow · Type preserved v5" },
+  { id: "answers-v6-masked", label: "Workflow · Generic mask v6" },
+  { id: "answers-v6-typed", label: "Workflow · Type preserved v6" },
   { id: "tools-v1", label: "Tool selection · Dataset v1" },
   { id: "tools-v2", label: "Tool selection · Validation v2" },
   { id: "tools-v3", label: "Tool selection · Native v3" },
@@ -124,9 +126,11 @@ function RetrievalResults({ data }: { data: RetrievalReport }) {
 function AnswerResults({ data }: { data: AnswerReport }) {
   const [failedOnly, setFailedOnly] = useState(false);
   const [trial, setTrial] = useState("");
+  const [group, setGroup] = useState("");
+  const groups = [...new Set(data.cases.flatMap(row => row.group ? [row.group] : []))];
   const trials = [...new Set(data.cases.map((row) => row.run ?? 1))].sort((a, b) => a - b);
   const cases = data.cases.filter((row) =>
-    (!failedOnly || !row.passed) && (!trial || (row.run ?? 1) === Number(trial)),
+    (!failedOnly || !row.passed) && (!group || row.group === group) && (!trial || (row.run ?? 1) === Number(trial)),
   );
   const { summary } = data;
 
@@ -160,6 +164,15 @@ function AnswerResults({ data }: { data: AnswerReport }) {
         <div className="sources-header benchmark-section-header">
           <h2 id="answer-cases-heading">Answer cases</h2>
           <div className="benchmark-filters">
+            {groups.length > 0 && <label className="benchmark-select">Case group
+              <select value={group} onChange={(event) => setGroup(event.target.value)}>
+                <option value="">All groups</option>
+                {groups.map(name => {
+                  const subset = data.cases.filter(row => row.group === name);
+                  return <option value={name} key={name}>{readableId(name)} ({subset.filter(row => row.passed).length}/{subset.length})</option>;
+                })}
+              </select>
+            </label>}
             {trials.length > 1 && <label className="benchmark-select">Trial
               <select value={trial} onChange={(event) => setTrial(event.target.value)}>
                 <option value="">All trials</option>
@@ -187,6 +200,9 @@ function AnswerResults({ data }: { data: AnswerReport }) {
                 <div className="benchmark-case-content">
                   <dl className="case-outcome">
                     {row.question && <div><dt>{row.blocked_location ? "Blocked question" : "Question sent"}</dt><dd>{row.question}</dd></div>}
+                    {!row.passed && row.route_correct !== undefined && (
+                      <div><dt>Failure stage</dt><dd>{!row.route_correct ? "Routing" : row.ranking?.relevant_ranks.length === 0 ? "Retrieval" : "Answer or citations"}</dd></div>
+                    )}
                     {row.blocked_location && <div><dt>Declined before model call</dt><dd>{readableId(row.blocked_location)}</dd></div>}
                     {row.intent && <div><dt>Intent</dt><dd>{readableId(row.intent)}</dd></div>}
                     {row.expected_tool !== undefined && <div><dt>Expected tool</dt><dd>{row.expected_tool ?? "No call"}</dd></div>}

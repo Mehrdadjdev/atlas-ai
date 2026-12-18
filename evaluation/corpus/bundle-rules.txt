@@ -1,0 +1,11 @@
+The bundle validator allows up to 70 KB for .yaml files.
+
+The bundle validator allows up to 35 KB for .toml files.
+
+The bundle validator allows up to 90 KB for .json files.
+
+The bundle validator allows up to 24 KB for .xml files.
+
+The bundle validator allows up to 15 KB for .txt files.
+
+The bundle validator allows up to 28 KB for .md files.

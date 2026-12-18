@@ -12,22 +12,40 @@ from evaluation.answers import score_answer
 from evaluation.benchmark import ROOT
 from evaluation.masking import summarize
 from evaluation.retrieval import score_ranking
-from evaluation.workflow import DATASET, build_workflow
-
-DATA = json.loads(DATASET.read_bytes())
+from evaluation.workflow import DATASETS, build_workflow
 
 
+def test_v6_pairs_late_document_reads_with_search_for_the_same_evidence():
+    data = json.loads(DATASETS["v6"].read_bytes())
+    previous = json.loads(DATASETS["v5"].read_bytes())
+    assert {doc["source_id"] for doc in data["documents"]}.isdisjoint(
+        doc["source_id"] for doc in previous["documents"]
+    )
+    cases = {case["id"]: case for case in data["cases"]}
+    late = [case for case in cases.values() if case["group"] == "late-read"]
+    assert len(late) == 4
+    for case in late:
+        search = cases[case["id"].removesuffix("-read") + "-search"]
+        assert search["expected_tool"] == "search_index"
+        assert case["expected_tool"] == "read_indexed_document"
+        assert search["expected_citations"] == case["expected_citations"]
+        assert case["expected_citations"][0]["start_line"] > 7
+
+
+@pytest.mark.parametrize("version", DATASETS)
 @pytest.mark.parametrize("variant", ["typed", "masked"])
-def test_workflow_report_is_reproducible_from_recorded_evidence(variant):
+def test_workflow_report_is_reproducible_from_recorded_evidence(version, variant):
+    dataset = DATASETS[version]
+    data = json.loads(dataset.read_bytes())
     report = json.loads(
         (
-            ROOT / "frontend/public/evaluation" / f"answers-v5-{variant}.json"
+            ROOT / "frontend/public/evaluation" / f"answers-{version}-{variant}.json"
         ).read_bytes()
     )
-    assert report["dataset_sha256"] == sha256(DATASET.read_bytes()).hexdigest()
+    assert report["dataset_sha256"] == sha256(dataset.read_bytes()).hexdigest()
     assert report["variant"] == variant
     corpus = {}
-    for doc in DATA["documents"]:
+    for doc in data["documents"]:
         content = (ROOT / doc["path"]).read_bytes()
         source = doc["source_id"]
         assert report["corpus_sha256"][source] == sha256(content).hexdigest()
@@ -37,8 +55,9 @@ def test_workflow_report_is_reproducible_from_recorded_evidence(variant):
             if line
         ]
     rows = report["cases"]
-    for row, case in zip(rows, DATA["cases"], strict=True):
+    for row, case in zip(rows, data["cases"], strict=True):
         assert row["id"] == case["id"]
+        assert row.get("group") == case.get("group")
         assert row["expected_tool"] == case["expected_tool"]
         route_ok = case["expected_tool"] == row["actual_tool"]
         if row["actual_tool"]:

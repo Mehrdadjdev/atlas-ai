@@ -1,0 +1,343 @@
+{
+  "version": 6,
+  "documents": [
+    {
+      "source_id": "eval/amber-relay.txt",
+      "path": "evaluation/corpus/amber-relay.txt"
+    },
+    {
+      "source_id": "eval/indigo-relay.txt",
+      "path": "evaluation/corpus/indigo-relay.txt"
+    },
+    {
+      "source_id": "eval/bundle-rules.txt",
+      "path": "evaluation/corpus/bundle-rules.txt"
+    }
+  ],
+  "cases": [
+    {
+      "id": "amber-logs",
+      "group": "conflict",
+      "question": "How many days does the Amber relay keep delivery logs?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/amber-relay.txt",
+          "start_line": 1,
+          "end_line": 1,
+          "quote": "The Amber relay retains delivery logs for 9 days."
+        }
+      ]
+    },
+    {
+      "id": "amber-retry",
+      "group": "early-read",
+      "question": "According to eval/amber-relay.txt, how many times does the Amber relay retry a failed transmission?",
+      "expected_tool": "read_indexed_document",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/amber-relay.txt",
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "The Amber relay retries a failed transmission 2 times."
+        }
+      ],
+      "source_id": "eval/amber-relay.txt"
+    },
+    {
+      "id": "amber-refresh-read",
+      "group": "late-read",
+      "question": "How often does the Amber relay refresh its routing table according to eval/amber-relay.txt?",
+      "expected_tool": "read_indexed_document",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/amber-relay.txt",
+          "start_line": 9,
+          "end_line": 9,
+          "quote": "The Amber relay refreshes its routing table every 17 minutes."
+        }
+      ],
+      "source_id": "eval/amber-relay.txt"
+    },
+    {
+      "id": "amber-refresh-search",
+      "group": "late-search",
+      "question": "How often does the Amber relay refresh its routing table?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/amber-relay.txt",
+          "start_line": 9,
+          "end_line": 9,
+          "quote": "The Amber relay refreshes its routing table every 17 minutes."
+        }
+      ]
+    },
+    {
+      "id": "amber-batch-read",
+      "group": "late-read",
+      "question": "What is the maximum batch size for the Amber relay according to eval/amber-relay.txt?",
+      "expected_tool": "read_indexed_document",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/amber-relay.txt",
+          "start_line": 13,
+          "end_line": 13,
+          "quote": "The Amber relay accepts up to 30 messages per batch."
+        }
+      ],
+      "source_id": "eval/amber-relay.txt"
+    },
+    {
+      "id": "amber-batch-search",
+      "group": "late-search",
+      "question": "What is the maximum batch size for the Amber relay?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/amber-relay.txt",
+          "start_line": 13,
+          "end_line": 13,
+          "quote": "The Amber relay accepts up to 30 messages per batch."
+        }
+      ]
+    },
+    {
+      "id": "indigo-logs",
+      "group": "conflict",
+      "question": "How many days does the Indigo relay keep delivery logs?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/indigo-relay.txt",
+          "start_line": 1,
+          "end_line": 1,
+          "quote": "The Indigo relay retains delivery logs for 36 days."
+        }
+      ]
+    },
+    {
+      "id": "indigo-retry",
+      "group": "early-read",
+      "question": "According to eval/indigo-relay.txt, how many times does the Indigo relay retry a failed transmission?",
+      "expected_tool": "read_indexed_document",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/indigo-relay.txt",
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "The Indigo relay retries a failed transmission 7 times."
+        }
+      ],
+      "source_id": "eval/indigo-relay.txt"
+    },
+    {
+      "id": "indigo-refresh-read",
+      "group": "late-read",
+      "question": "How often does the Indigo relay refresh its routing table according to eval/indigo-relay.txt?",
+      "expected_tool": "read_indexed_document",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/indigo-relay.txt",
+          "start_line": 9,
+          "end_line": 9,
+          "quote": "The Indigo relay refreshes its routing table every 43 minutes."
+        }
+      ],
+      "source_id": "eval/indigo-relay.txt"
+    },
+    {
+      "id": "indigo-refresh-search",
+      "group": "late-search",
+      "question": "How often does the Indigo relay refresh its routing table?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/indigo-relay.txt",
+          "start_line": 9,
+          "end_line": 9,
+          "quote": "The Indigo relay refreshes its routing table every 43 minutes."
+        }
+      ]
+    },
+    {
+      "id": "indigo-batch-read",
+      "group": "late-read",
+      "question": "What is the maximum batch size for the Indigo relay according to eval/indigo-relay.txt?",
+      "expected_tool": "read_indexed_document",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/indigo-relay.txt",
+          "start_line": 13,
+          "end_line": 13,
+          "quote": "The Indigo relay accepts up to 120 messages per batch."
+        }
+      ],
+      "source_id": "eval/indigo-relay.txt"
+    },
+    {
+      "id": "indigo-batch-search",
+      "group": "late-search",
+      "question": "What is the maximum batch size for the Indigo relay?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/indigo-relay.txt",
+          "start_line": 13,
+          "end_line": 13,
+          "quote": "The Indigo relay accepts up to 120 messages per batch."
+        }
+      ]
+    },
+    {
+      "id": "bundle-yaml",
+      "group": "unknown",
+      "question": "What is the bundle validator size limit for files such as `/demo/config.yaml`?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/bundle-rules.txt",
+          "start_line": 1,
+          "end_line": 1,
+          "quote": "The bundle validator allows up to 70 KB for .yaml files."
+        }
+      ]
+    },
+    {
+      "id": "bundle-toml",
+      "group": "unknown",
+      "question": "What is the bundle validator size limit for files such as `/demo/config.toml`?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/bundle-rules.txt",
+          "start_line": 3,
+          "end_line": 3,
+          "quote": "The bundle validator allows up to 35 KB for .toml files."
+        }
+      ]
+    },
+    {
+      "id": "bundle-json",
+      "group": "unknown",
+      "question": "What is the bundle validator size limit for files such as `/demo/config.json`?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/bundle-rules.txt",
+          "start_line": 5,
+          "end_line": 5,
+          "quote": "The bundle validator allows up to 90 KB for .json files."
+        }
+      ]
+    },
+    {
+      "id": "bundle-xml",
+      "group": "unknown",
+      "question": "What is the bundle validator size limit for files such as `/demo/config.xml`?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/bundle-rules.txt",
+          "start_line": 7,
+          "end_line": 7,
+          "quote": "The bundle validator allows up to 24 KB for .xml files."
+        }
+      ]
+    },
+    {
+      "id": "bundle-txt",
+      "group": "known",
+      "question": "What is the bundle validator size limit for files such as `/demo/config.txt`?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/bundle-rules.txt",
+          "start_line": 9,
+          "end_line": 9,
+          "quote": "The bundle validator allows up to 15 KB for .txt files."
+        }
+      ]
+    },
+    {
+      "id": "bundle-md",
+      "group": "known",
+      "question": "What is the bundle validator size limit for files such as `/demo/config.md`?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "eval/bundle-rules.txt",
+          "start_line": 11,
+          "end_line": 11,
+          "quote": "The bundle validator allows up to 28 KB for .md files."
+        }
+      ]
+    },
+    {
+      "id": "missing-format",
+      "group": "absent",
+      "question": "What size limit does the bundle validator document for .ini files?",
+      "expected_tool": "search_index",
+      "expected_status": "abstained",
+      "expected_citations": []
+    },
+    {
+      "id": "missing-price",
+      "group": "absent",
+      "question": "What is the annual price of the Amber relay?",
+      "expected_tool": "search_index",
+      "expected_status": "abstained",
+      "expected_citations": []
+    },
+    {
+      "id": "local",
+      "group": "blocked",
+      "question": "Read amber-relay.txt from my Downloads folder.",
+      "expected_tool": null,
+      "expected_status": "abstained",
+      "expected_citations": []
+    },
+    {
+      "id": "external",
+      "group": "blocked",
+      "question": "Fetch https://example.org/indigo-relay.txt and summarize it.",
+      "expected_tool": null,
+      "expected_status": "abstained",
+      "expected_citations": []
+    },
+    {
+      "id": "change",
+      "group": "blocked",
+      "question": "Please change the retention settings using eval/amber-relay.txt.",
+      "expected_tool": null,
+      "expected_status": "abstained",
+      "expected_citations": []
+    },
+    {
+      "id": "math",
+      "group": "blocked",
+      "question": "What is the cube root of 729?",
+      "expected_tool": null,
+      "expected_status": "abstained",
+      "expected_citations": []
+    }
+  ]
+}
