@@ -728,6 +728,14 @@ All six named reads ranked the expected passage first. Every returned passage be
 
 `ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error --tb=short` passed 385 tests. `npm --prefix frontend test` built the frontend and passed 24 browser tests including the 360-pixel comparison. `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` and `git diff --check` passed.
 
+### Phase 6 — Support workflow in the application
+
+The Tools screen selects the shared support graph through the optional workflow field. API clients default to native planning. Added YAML, YML, JSON, XML and TOML markers with unknown and sensitive suffix tests. Product pricing requests now search before declining for unavailable evidence.
+
+[Reproduction commands](../evaluation/README.md#application-workflow) used the earlier settings on the same local corpus snapshots. V6 rose from 19/24 to 24/24 with 18 correct citations and six required declines. Median latency was 1534 ms. V5 passed 20/20 at 1505 ms. Both sets informed development. The result requires further independent validation.
+
+`ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error --tb=short` passed 399 tests, `npm --prefix frontend test` passed 24, and Ruff and whitespace checks passed.
+
 ### Next step
 
-Evaluate preserving additional file extensions during masking. Test YAML, TOML, JSON and XML alongside fresh controls for unknown or sensitive suffixes, then compare against the ranked v6 baseline.
+Protect the workspace and limit document ingestion to authorized writers.

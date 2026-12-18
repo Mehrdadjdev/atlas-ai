@@ -7,64 +7,24 @@ from dataclasses import asdict
 from hashlib import sha256
 from pathlib import Path
 from time import perf_counter
-from typing import NotRequired
 
-from langgraph.graph import END, START, StateGraph
-from langgraph.runtime import Runtime
-
-from app.answers import ANSWER_PASSAGE_LIMIT, Answer
+from app.answers import ANSWER_PASSAGE_LIMIT
 from app.ollama import OllamaSettings, get_evidence_selector
+from app.reference_planner import CATEGORY_PROMPT, SUPPORT_PROMPT
+from app.support import build_workflow
 from app.tool_workflow import (
     PLANNING_OPTIONS,
-    ToolAnswer,
     ToolContext,
-    ToolState,
-    execute,
-    route_plan,
-    verify,
 )
 from evaluation.answers import ollama_metadata, score_answer
 from evaluation.benchmark import ROOT, seeded_benchmark
 from evaluation.masking import summarize
-from evaluation.reference_planner import CATEGORY_PROMPT, classify
 from evaluation.retrieval import score_ranking
-from evaluation.source_scope import mask_location_examples, unsupported_location
 
 DATASET = Path(__file__).with_name("v5.json")
 
 
 DATASETS = {"v5": DATASET, "v6": DATASET.with_name("v6.json")}
-
-
-class WorkflowState(ToolState):
-    intent: NotRequired[str]
-    blocked_location: NotRequired[str]
-
-
-def build_workflow(*, keep_type: bool):
-    def plan(state: WorkflowState, runtime: Runtime[ToolContext]) -> dict:
-        question = mask_location_examples(
-            state["question"], keep_type=keep_type, contextual_verbs=True
-        )
-        decline = ToolAnswer(answer=Answer("abstained", None, []))
-        if location := unsupported_location(question):
-            return {"blocked_location": location, "result": decline}
-        category = classify(runtime.context.model, question)
-        arguments = category.arguments(question)
-        update = {"question": question, "intent": category.intent}
-        if arguments is None:
-            return update | {"result": decline}
-        return update | {"arguments": arguments}
-
-    graph = StateGraph(WorkflowState, context_schema=ToolContext)
-    graph.add_node("plan", plan)
-    graph.add_node("execute", execute)
-    graph.add_node("verify", verify)
-    graph.add_edge(START, "plan")
-    graph.add_conditional_edges("plan", route_plan)
-    graph.add_edge("execute", "verify")
-    graph.add_edge("verify", END)
-    return graph.compile()
 
 
 def evaluate(graph, context, case, corpus):
@@ -103,14 +63,20 @@ def evaluate(graph, context, case, corpus):
 
 
 def run_benchmark(
-    output: Path, version: str = "v5", *, compare_reads: bool = False
+    output: Path,
+    version: str = "v5",
+    *,
+    compare_reads: bool = False,
+    extended: bool = False,
 ) -> None:
     output.mkdir(parents=True, exist_ok=True)
     dataset = DATASETS[version]
     data = json.loads(dataset.read_bytes())
     metadata = {
         "ollama": ollama_metadata(OllamaSettings()),
-        "planner_prompt_sha256": sha256(CATEGORY_PROMPT.encode()).hexdigest(),
+        "planner_prompt_sha256": sha256(
+            (SUPPORT_PROMPT if extended else CATEGORY_PROMPT).encode()
+        ).hexdigest(),
         "planner_options": PLANNING_OPTIONS,
         "answer_passage_limit": ANSWER_PASSAGE_LIMIT,
         "corpus_sha256": {
@@ -124,11 +90,13 @@ def run_benchmark(
     ):
         model = next(selectors)
         variants = ("typed", "ranked") if compare_reads else ("masked", "typed")
+        if extended:
+            variants = ("extended",)
         for variant in variants:
             context = ToolContext(
-                benchmark.engine, model, rank_reads=variant == "ranked"
+                benchmark.engine, model, rank_reads=variant in {"ranked", "extended"}
             )
-            graph = build_workflow(keep_type=variant != "masked")
+            graph = build_workflow(keep_type=variant != "masked", extended=extended)
             graph.invoke(
                 {
                     "question": "How long are unsuccessful jobs retained?"
@@ -159,10 +127,19 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--version", choices=DATASETS, default="v5")
-    parser.add_argument(
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--extended", action="store_true", help="evaluate the expanded support workflow"
+    )
+    modes.add_argument(
         "--compare-reads",
         action="store_true",
         help="compare document order with ranking inside the named source",
     )
     args = parser.parse_args()
-    run_benchmark(args.output, args.version, compare_reads=args.compare_reads)
+    run_benchmark(
+        args.output,
+        args.version,
+        compare_reads=args.compare_reads,
+        extended=args.extended,
+    )

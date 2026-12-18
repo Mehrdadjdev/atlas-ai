@@ -66,7 +66,11 @@ _DESCRIPTIVE = re.compile(
 
 
 def mask_location_examples(
-    question: str, *, keep_type: bool = False, contextual_verbs: bool = False
+    question: str,
+    *,
+    keep_type: bool = False,
+    contextual_verbs: bool = False,
+    extended: bool = False,
 ) -> str:
     """Replace example locations before routing. Leave ambiguous requests for the scope check."""
 
@@ -84,7 +88,9 @@ def mask_location_examples(
             suffix = value.split("?", 1)[0].split("#", 1)[0].rpartition(".")[2].lower()
             if "://" in value and scheme in {"http", "https", "ftp", "s3", "file"}:
                 marker = f"[{scheme.upper()} example]"
-            elif suffix in {"pdf", "txt", "md", "csv", "png", "zip"}:
+            elif suffix in {"pdf", "txt", "md", "csv", "png", "zip"} or (
+                extended and suffix in {"yaml", "yml", "toml", "json", "xml"}
+            ):
                 marker = f"[example .{suffix} file]"
         return match.group()[: match.start("quote") - match.start()] + marker
 

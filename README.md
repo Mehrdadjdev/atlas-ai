@@ -19,7 +19,7 @@ In Documents, select an indexed source to reopen its saved passages and expand t
 
 In [Document tools](http://127.0.0.1:5173/tools), try the ATLAS402 question to search the index or the question that names `demo/worker-recovery.md` to read that specific source. The tool panel shows which action ran, its input, and the number of passages returned.
 
-Ollama proposes an action. FastAPI checks the proposed name and arguments against two permitted tools, `search_index` and `read_indexed_document`, and runs at most one call per question. Both read from the shared document index in a read-only PostgreSQL transaction and return up to four passages. An exact source ID refers to a record in that index. The model can also decline to use a tool. Atlas verifies the answer's excerpts against the passages before displaying citations.
+The Tools screen sends `workflow: "support"` to `POST /tools/answer`. The [support graph](app/support.py) masks quoted examples, checks source scope, and asks Ollama to classify intent. Python constructs one read-only call for documentation requests. A named read ranks passages inside that source. Search ranks across the workspace. Both return at most four passages for quotation checks. Other API clients can omit the workflow field to keep native tool planning. The Ask screen uses the existing direct answer and history routes.
 
 The [LangGraph workflow](app/tool_workflow.py) compiles once and starts with fresh state for each question. The planning node validates Ollama’s proposal. A declined request ends there. A valid proposal moves to execution, then to evidence selection and citation verification. The graph has no path back to planning or execution, so a passage cannot trigger another tool call.
 

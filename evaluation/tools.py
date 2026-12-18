@@ -16,6 +16,16 @@ from app.ollama import (
     OllamaTimedOut,
     get_evidence_selector,
 )
+from app.reference_planner import (
+    CAPABILITY_PROMPT,
+    CATEGORY_PROMPT,
+    REFERENCE_PROMPT,
+    Category,
+    Intent,
+    classify,
+    select_reference,
+)
+from app.source_scope import mask_location_examples, unsupported_location
 from app.tool_workflow import (
     PLANNING_OPTIONS,
     PLANNING_PROMPT,
@@ -26,16 +36,6 @@ from app.tool_workflow import (
     select_tool,
 )
 from evaluation.answers import ollama_metadata
-from evaluation.reference_planner import (
-    CAPABILITY_PROMPT,
-    CATEGORY_PROMPT,
-    REFERENCE_PROMPT,
-    Category,
-    Intent,
-    classify,
-    select_reference,
-)
-from evaluation.source_scope import mask_location_examples, unsupported_location
 from evaluation.structured_planner import (
     EXAMPLE_PROMPT,
     INTENT_PROMPT,

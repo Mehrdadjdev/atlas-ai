@@ -7,12 +7,13 @@ import pytest
 from app import tool_workflow
 from app.answers import EvidenceDraft, EvidenceSelection
 from app.ingestion import TextChunk
+from app.support import build_workflow
 from app.tool_workflow import ToolContext, ToolTrace
 from evaluation.answers import score_answer
 from evaluation.benchmark import ROOT
 from evaluation.masking import summarize
 from evaluation.retrieval import score_ranking
-from evaluation.workflow import DATASETS, build_workflow
+from evaluation.workflow import DATASETS
 
 
 def test_v6_pairs_late_document_reads_with_search_for_the_same_evidence():
@@ -34,7 +35,8 @@ def test_v6_pairs_late_document_reads_with_search_for_the_same_evidence():
 
 @pytest.mark.parametrize(
     ("version", "variant"),
-    [(v, mode) for v in DATASETS for mode in ("typed", "masked")] + [("v6", "ranked")],
+    [(v, mode) for v in DATASETS for mode in ("typed", "masked", "extended")]
+    + [("v6", "ranked")],
 )
 def test_workflow_report_is_reproducible_from_recorded_evidence(version, variant):
     dataset = DATASETS[version]

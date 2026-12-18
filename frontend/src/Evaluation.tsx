@@ -16,6 +16,8 @@ const bundledReports = [
   { id: "answers-v6-masked", label: "Workflow · Generic mask v6" },
   { id: "answers-v6-typed", label: "Workflow · Type preserved v6" },
   { id: "answers-v6-ranked", label: "Workflow · Ranked document reads v6" },
+  { id: "answers-v5-extended", label: "Workflow · Support v5" },
+  { id: "answers-v6-extended", label: "Workflow · Support v6" },
   { id: "tools-v1", label: "Tool selection · Dataset v1" },
   { id: "tools-v2", label: "Tool selection · Validation v2" },
   { id: "tools-v3", label: "Tool selection · Native v3" },

@@ -12,10 +12,10 @@ from time import perf_counter
 from app.answers import ANSWER_PASSAGE_LIMIT, answer_from_passages
 from app.ingestion import TextChunk
 from app.ollama import OllamaSettings, get_evidence_selector
+from app.source_scope import mask_location_examples, unsupported_location
 from evaluation.answers import ollama_metadata, score_answer, summarize_answers
 from evaluation.benchmark import ROOT, seeded_benchmark
 from evaluation.retrieval import score_ranking
-from evaluation.source_scope import mask_location_examples, unsupported_location
 
 DATASET = Path(__file__).with_name("v4.json")
 VARIANTS = ("original", "masked", "typed")

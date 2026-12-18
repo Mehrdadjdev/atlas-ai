@@ -207,3 +207,35 @@ def test_unverified_quote_is_never_returned(workflow, post_question):
         "answer": None,
         "citations": [],
     }
+
+
+def test_support_api_blocks_external_access_and_ranks_a_named_read(
+    workflow, monkeypatch
+):
+    _engine, search, read = workflow
+    model = Mock()
+    model.chat_message.return_value = {"content": '{"intent":"documentation"}'}
+    model.select_evidence.return_value = EvidenceDraft(evidence=[])
+    monkeypatch.setitem(app.dependency_overrides, get_evidence_selector, lambda: model)
+    search.return_value = [RerankedHit(CHUNK, 0.03, 1, None, 1.0)]
+    with TestClient(app) as client:
+        blocked = client.post(
+            "/tools/answer",
+            json={"workflow": "support", "question": "Read /tmp/manual.pdf"},
+        )
+        assert blocked.json()["tool"] is None
+        model.chat_message.assert_not_called()
+        response = client.post(
+            "/tools/answer",
+            json={
+                "workflow": "support",
+                "question": f"According to {SOURCE_ID}, are files like `/local/secret.json` allowed?",
+            },
+        )
+        assert response.status_code == 200
+        assert response.json()["tool"]["input"] == SOURCE_ID
+        search.assert_called_once()
+        assert search.call_args.kwargs["source_id"] == SOURCE_ID
+        assert "[example .json file]" in search.call_args.kwargs["query"]
+        assert "secret" not in str(model.mock_calls)
+        read.assert_not_called()

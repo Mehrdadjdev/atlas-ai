@@ -7,14 +7,14 @@ import httpx
 import pytest
 
 from app.ollama import OllamaEvidenceSelector, OllamaResponseError, OllamaTimedOut
-from evaluation import tools
-from evaluation.reference_planner import (
+from app.reference_planner import (
     CAPABILITY_PROMPT,
     CATEGORY_PROMPT,
     REFERENCE_PROMPT,
     Category,
     Intent,
 )
+from evaluation import tools
 from evaluation.structured_planner import (
     EXAMPLE_PROMPT,
     INTENT_PROMPT,

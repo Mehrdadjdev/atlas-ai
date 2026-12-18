@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, StringConstraints
@@ -12,12 +12,14 @@ from app.ollama import (
     OllamaUnavailable,
     get_evidence_selector,
 )
-from app.tool_workflow import InvalidToolPlan, ToolAnswer, answer_with_tool
+from app.support import support_graph
+from app.tool_workflow import InvalidToolPlan, ToolAnswer, ToolContext, answer_with_tool
 
 router = APIRouter(tags=["tools"])
 
 
 class ToolQuestion(BaseModel):
+    workflow: Literal["native", "support"] = "native"
     question: Annotated[
         str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)
     ]
@@ -31,6 +33,12 @@ def tool_answer(
 ) -> ToolAnswer:
     """Select one read-only indexed-document tool and answer with its cited passages."""
     try:
+        if request.workflow == "support":
+            state = support_graph.invoke(
+                {"question": request.question},
+                context=ToolContext(engine, model, rank_reads=True),
+            )
+            return state["result"]
         return answer_with_tool(engine, model, request.question)
     except InvalidToolPlan as error:
         raise HTTPException(

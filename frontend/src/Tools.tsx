@@ -39,7 +39,7 @@ async function askWithTool(question: string): Promise<ToolResult> {
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question }),
+      body: JSON.stringify({ question, workflow: "support" }),
     },
     "Atlas couldn’t run the tool workflow. Try again.",
   );
@@ -170,7 +170,7 @@ export function Tools() {
             <div className="sources-header"><h2 id="tool-heading">Tool access</h2></div>
             <dl className="tool-access">
               <div><dt>Search index</dt><dd>Find matching passages in indexed documents.</dd></div>
-              <div><dt>Read indexed document</dt><dd>Read passages by exact source ID.</dd></div>
+              <div><dt>Read indexed document</dt><dd>Rank passages within the exact source ID.</dd></div>
             </dl>
             <p className="tool-note">
               Atlas can make one read-only call per question and return up to four passages from this workspace’s index.

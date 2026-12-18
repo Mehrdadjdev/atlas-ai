@@ -112,6 +112,13 @@ Examples:
 "Who wrote Hamlet?" -> unrelated"""
 
 
+SUPPORT_PROMPT = (
+    CATEGORY_PROMPT
+    + """
+Product pricing, licensing and plan limits are documentation questions. Search the library even if the answer might be missing. Requests for live external quotes or purchases are operations."""
+)
+
+
 class Category(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     intent: Literal["documentation", "operation", "unrelated"]
@@ -122,10 +129,12 @@ class Category(BaseModel):
         return lookup_arguments(question, skip_examples=True)
 
 
-def classify(model: OllamaEvidenceSelector, question: str) -> Category:
+def classify(
+    model: OllamaEvidenceSelector, question: str, *, prompt: str = CATEGORY_PROMPT
+) -> Category:
     message = model.chat_message(
         messages=[
-            {"role": "system", "content": CATEGORY_PROMPT},
+            {"role": "system", "content": prompt},
             {"role": "user", "content": question},
         ],
         format=Category.model_json_schema(),

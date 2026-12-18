@@ -4,8 +4,8 @@ from unittest.mock import Mock
 
 import pytest
 
+from app.source_scope import mask_location_examples, unsupported_location
 from evaluation import tools
-from evaluation.source_scope import mask_location_examples, unsupported_location
 
 
 @pytest.mark.parametrize(
@@ -106,4 +106,25 @@ def test_delimiters_and_mixed_references(quote):
     assert (
         mask_location_examples("Use paths like `manual.md`.")
         == "Use paths like `manual.md`."
+    )
+
+
+@pytest.mark.parametrize("suffix", ["yaml", "YML", "toml", "JSON", "xml"])
+def test_extended_mask_preserves_only_known_configuration_types(suffix):
+    question = f"Are files like `/local/private.{suffix}?token=example` allowed?"
+    assert (
+        mask_location_examples(question, keep_type=True, extended=True)
+        == f"Are files like [example .{suffix.lower()} file] allowed?"
+    )
+
+
+@pytest.mark.parametrize("suffix", ["pem", "key", "env", "private", "yaml.bak", "xyz"])
+def test_extended_mask_excludes_unknown_and_sensitive_suffixes(suffix):
+    assert (
+        mask_location_examples(
+            f"Is a file like `/local/private.{suffix}` allowed?",
+            keep_type=True,
+            extended=True,
+        )
+        == "Is a file like [example path] allowed?"
     )

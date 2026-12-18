@@ -89,7 +89,7 @@ Compare [With examples](../frontend/public/evaluation/tools-dev-examples.json) a
 
 ### Python filename extraction
 
-The [reference planner](reference_planner.py) gives the model two choices, `lookup` and `decline`. Pydantic rejects extra arguments. For a lookup, Python searches with the original question if there is no explicit filename, reads one distinct ID, and abstains if there are multiple distinct IDs. Repeating the same ID counts once. The parser only examines the question. It has no access to the filesystem or document index.
+The [reference planner](../app/reference_planner.py) gives the model two choices, `lookup` and `decline`. Pydantic rejects extra arguments. For a lookup, Python searches with the original question if there is no explicit filename, reads one distinct ID, and abstains if there are multiple distinct IDs. Repeating the same ID counts once. The parser only examines the question. It has no access to the filesystem or document index.
 
 The experiment recognizes relative names ending in `.md`, `.txt` or `.pdf`, regardless of case. Quote names containing spaces to avoid matching only the last word. Bare extensions such as `.txt` do not identify a document. This syntax cannot determine whether a file exists or whether a filename is merely an example. The model still needs to recognize unsupported actions.
 
@@ -220,3 +220,7 @@ An answerable case passes if it is faithful and supplies every expected citation
 The report includes the per-question responses and records the model digest, Ollama version, generation options, and prompt hash. [Ollama model inventory](https://docs.ollama.com/api/tags) · [Answer baseline](../docs/PROGRESS.md#answer-benchmark-v1)
 
 Use `--repeats 3` for repeated trials over the same corpus. The report retains individual runs and pools their counts and latency samples for the overall summary.
+
+## Application workflow
+
+Use `HF_HUB_OFFLINE=1 uv run --locked --extra embeddings python -m evaluation.workflow --version v6 --extended --output /tmp/atlas-support` and repeat with `v5`. The Tools screen and this runner use the same graph with source-specific ranking. [Support v6](../frontend/public/evaluation/answers-v6-extended.json) expands the suffix allowlist and treats product pricing as a documentation topic. [Support v5](../frontend/public/evaluation/answers-v5-extended.json) checks for regressions. These are development results on known cases.

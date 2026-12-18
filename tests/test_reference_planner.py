@@ -3,8 +3,8 @@ from unittest.mock import Mock
 
 import pytest
 
+from app.reference_planner import Intent, references, select_reference
 from app.tool_workflow import InvalidToolPlan, ReadArguments, SearchArguments
-from evaluation.reference_planner import Intent, references, select_reference
 from evaluation.tools import DATASETS
 
 

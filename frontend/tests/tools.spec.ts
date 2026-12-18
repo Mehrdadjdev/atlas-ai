@@ -6,7 +6,7 @@ test("shows which tool ran and opens its verified citation", async ({ page }) =>
   const quote = "Pause the queue before restarting.";
   await page.route(endpoint, async (route) => {
     expect(route.request().method()).toBe("POST");
-    expect(route.request().postDataJSON()).toEqual({ question: "How do I recover?" });
+    expect(route.request().postDataJSON()).toEqual({ question: "How do I recover?", workflow: "support" });
     await route.fulfill({
       json: {
         tool: { name: "search_index", input: "worker recovery", passages: 1 },
