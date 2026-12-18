@@ -11,4 +11,8 @@ Build an enterprise knowledge and technical support assistant that ingests techn
 | 5. Frontend | Make the assistant and its evidence accessible through a web app | Build a React and TypeScript interface for document management, conversation history, cited answers, and an evaluation dashboard. |
 | 6. Agents and deployment | Extend the assistant with controlled tool use and deploy it | Implement LangGraph workflows, MCP integration, tool calling, security controls, and AWS deployment. |
 
+## Release status
+
+The local demo includes all six phases through protected workspaces, the support workflow, aggregate MLflow tracking and release packaging. [Private deployment](DEPLOYMENT.md) includes an EC2 template and host setup. Provisioning, Linux deployment verification and cost review remain open. Local test results describe synthetic benchmarks.
+
 See [the progress log](PROGRESS.md) for verified milestones and the current next step.

@@ -6,8 +6,10 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import ValidationError
 
 from app.access import load_grants
+from app.db import DatabaseSettings
 from app.main import app as api
 
 DIST = Path(__file__).resolve().parents[1] / "frontend" / "dist"
@@ -16,7 +18,13 @@ DIST = Path(__file__).resolve().parents[1] / "frontend" / "dist"
 def create_site() -> FastAPI:
     if os.getenv("ATLAS_MODE") != "protected":
         raise RuntimeError("The bundled site requires ATLAS_MODE=protected")
-    load_grants(os.environ["ATLAS_ACCESS_FILE"])
+    try:
+        load_grants(os.environ["ATLAS_ACCESS_FILE"])
+        DatabaseSettings()
+    except (ValidationError, KeyError, OSError, ValueError):
+        raise RuntimeError(
+            "Check ATLAS_ACCESS_FILE and PostgreSQL settings before starting the site"
+        ) from None
     site = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     site.mount("/api", api)
     site.mount("/assets", StaticFiles(directory=DIST / "assets"))

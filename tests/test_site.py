@@ -30,6 +30,11 @@ def test_site_checks_permissions_with_api_prefix(monkeypatch, tmp_path):
     )
     monkeypatch.setenv("ATLAS_ACCESS_FILE", str(grants))
     monkeypatch.setenv("ATLAS_MODE", "protected")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("POSTGRES_PASSWORD", raising=False)
+    with pytest.raises(RuntimeError, match="PostgreSQL"):
+        site.create_site()
+    monkeypatch.setenv("POSTGRES_PASSWORD", secrets.token_urlsafe(32))
     monkeypatch.setattr(site, "DIST", tmp_path)
     (tmp_path / "index.html").write_text("app")
     (tmp_path / "assets").mkdir()

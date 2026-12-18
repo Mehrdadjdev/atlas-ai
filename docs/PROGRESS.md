@@ -752,6 +752,10 @@ Added a protected React and FastAPI site on one origin, a release packaging scri
 
 `ATLAS_TEST_POSTGRES=1 uv run --locked --extra embeddings pytest -q -W error --tb=short` passed 406 tests and `npm --prefix frontend test` passed 25. Verified a temporary protected site in Chromium with a generated reader key, including unlock, Tools, a blocked read and lock. `uv lock --check --offline`, Ruff, whitespace checks, `bash -n deploy/package.sh` and `uvx --offline --from cfn-lint==1.64.0 cfn-lint deploy/private-host.yaml` passed. The Linux unit and AWS host still require a live environment test.
 
+### Release rehearsal
+
+All four implementation commits through `336765e` passed GitHub Actions. `bash deploy/package.sh` built a local release archive. Verified the expected runtime and UI entries and excluded .env, .venv, .atlas, Git metadata and node_modules. Running the extracted site without database settings revealed a first-request configuration error. Supplying the password at runtime allowed an authenticated history read, a declined local file request and browser lock. The protected factory now validates configuration before serving. `.venv/bin/pytest -q tests/test_site.py --tb=short` passed both tests including missing-password handling. Ruff checks passed.
+
 ### Next step
 
-Validate the release archive and the final hosted CI run. Keep AWS resources uncreated until the personal account, deployment target and spending authorization are confirmed.
+Live AWS validation remains pending. Confirm an authorized personal AWS account, region, network, spending limit and teardown time before provisioning. Keep the loopback demo and local tracking available independently.
