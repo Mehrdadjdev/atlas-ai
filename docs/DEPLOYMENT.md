@@ -29,6 +29,38 @@ Before provisioning, confirm the personal AWS account, region, compute, disk, eg
 uvx --from cfn-lint==1.64.0 cfn-lint deploy/private-host.yaml
 ```
 
+### Cost review
+
+Reviewed on 2026-12-18. The project prefers local tools and free services, so cloud provisioning is deferred. The local loopback demo remains the supported way to show Atlas. Nothing has been provisioned and nothing here has been measured on AWS.
+
+Prices are on-demand Linux rates in USD before tax, read from the public AWS price files (EC2 published 2026-12-17, VPC published 2026-12-14). Recheck them before provisioning.
+
+| Item | Stockholm | Frankfurt | Milan |
+| --- | ---: | ---: | ---: |
+| m6i.xlarge, 4 vCPU and 16 GiB, per hour | 0.2040 | 0.2300 | 0.2240 |
+| m7i-flex.large, 2 vCPU and 8 GiB, per hour | 0.1017 | 0.1147 | Unavailable |
+| gp3 storage per GB-month | 0.0836 | 0.0952 | 0.0924 |
+| Public IPv4 address per hour | 0.005 | 0.005 | 0.005 |
+| NAT gateway per hour, plus the same rate per GB | 0.046 | 0.052 | Not checked |
+
+Session Manager adds no charge on EC2 and the first 100 GB of monthly data transfer out is free. Local VAT may apply on top. Milan is an opt-in region. Stockholm is enabled by default and was the cheapest region checked.
+
+| Scenario in Stockholm with m6i.xlarge and 64 GB | Monthly cost before tax |
+| --- | ---: |
+| Local demo | $0 |
+| Two four-hour sessions, then delete the stack | About $2 |
+| Stopped between demos, storage only | $5.35 plus $0.21 per running hour |
+| Always on in a public subnet without ingress | $157.92 |
+| Always on in a private subnet behind a NAT gateway with its own address | $191.50 |
+
+Findings to resolve before any provisioning:
+
+- The template expects a private subnet with outbound access. In a new account that means a NAT gateway, which bills hourly even while the instance is stopped. Interface endpoints for Systems Manager cost about $23 per month and provide no route for package, container or model downloads. A public subnet with an auto-assigned address and no ingress rules costs $3.65 per month while running. It gives the host a public address protected only by the security group. This would be a template change.
+- The 1.5 second median was measured on Apple Silicon. CPU latency on this instance class is unmeasured and may exceed the 60 second model timeout. Measuring it is the main purpose of a first cloud session.
+- New-account credits apply only to people who have never had an AWS account. The free account plan closes when its credits or six months run out. The eligible instance list includes m7i-flex.large and excludes m6i.xlarge. Whether the free plan can launch m6i.xlarge was not confirmed.
+- Spot capacity, GPU instances, Graviton and Lightsail were considered and set aside for a short verification. Spot saves cents per session, GPU quota for new accounts is unconfirmed, Graviton needs an arm64 image and lock check, and Lightsail bills a flat $84 per month for 16 GB.
+- Still missing for production: verified backups, a least-privilege database role, a budget alarm, root MFA with a separate admin identity, automated host setup, TLS with a domain, rate limiting and monitoring.
+
 After cost approval, review a CloudFormation change set with parameters Network, Subnet, Image and InstanceType. Review IAM resources before executing it. Record the InstanceId output. Connect using [AWS Systems Manager Session Manager](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-sessions-start.html). Use an approved private transfer method for the archive. Keep keys out of user data, artifacts, session logs and command history.
 
 1. Install Docker with Compose, uv, Python 3.12 and Ollama. Create an unprivileged user named atlas with home /home/atlas. Extract into /opt/atlas. Use the same path for subsequent setup.

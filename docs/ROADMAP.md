@@ -13,6 +13,6 @@ Build an enterprise knowledge and technical support assistant that ingests techn
 
 ## Release status
 
-The local demo includes all six phases through protected workspaces, the support workflow, aggregate MLflow tracking and release packaging. [Private deployment](DEPLOYMENT.md) includes an EC2 template and host setup. Provisioning, Linux deployment verification and cost review remain open. Local test results describe synthetic benchmarks.
+The local demo includes all six phases through protected workspaces, the support workflow, aggregate MLflow tracking and release packaging. [Private deployment](DEPLOYMENT.md) includes an EC2 template and host setup. The [cost review](DEPLOYMENT.md#cost-review) is complete. Cloud provisioning is deferred while the project stays on free tooling, so the local demo is the supported release. Linux deployment verification remains open. Local test results describe synthetic benchmarks.
 
 See [the progress log](PROGRESS.md) for verified milestones and the current next step.

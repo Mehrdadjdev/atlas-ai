@@ -756,6 +756,14 @@ Added a protected React and FastAPI site on one origin, a release packaging scri
 
 All four implementation commits through `336765e` passed GitHub Actions. `bash deploy/package.sh` built a local release archive. Verified the expected runtime and UI entries and excluded .env, .venv, .atlas, Git metadata and node_modules. Running the extracted site without database settings revealed a first-request configuration error. Supplying the password at runtime allowed an authenticated history read, a declined local file request and browser lock. The protected factory now validates configuration before serving. `.venv/bin/pytest -q tests/test_site.py --tb=short` passed both tests including missing-password handling. Ruff checks passed.
 
+### Phase 6 — AWS cost review
+
+[Cost review](DEPLOYMENT.md#cost-review) compared the prepared EC2 host with cheaper options using the public AWS price files for Stockholm, Frankfurt and Milan. An always-on m6i.xlarge with 64 GB costs about $158 per month before tax in Stockholm, or about $192 behind the NAT gateway that the private-subnet template implies. A time-boxed verification of two four-hour sessions costs about $2. Prices exclude tax.
+
+Decision: the project stays on free and local tooling for now, so cloud provisioning is deferred and the local loopback demo is the supported release. No AWS account was used and no resources were created. CPU inference latency on a cloud host remains unmeasured. The template still assumes a private subnet with outbound access. Revisit that before provisioning.
+
+Documentation only. `git diff --check` passed.
+
 ### Next step
 
-Live AWS validation remains pending. Confirm an authorized personal AWS account, region, network, spending limit and teardown time before provisioning. Keep the loopback demo and local tracking available independently.
+Verify the Linux deployment without paid infrastructure. Confirm the release archive installs and the protected site answers its health check on Linux, using a free runner or a local virtual machine. Keep the loopback demo and local tracking available independently.
