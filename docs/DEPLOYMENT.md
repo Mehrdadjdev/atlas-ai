@@ -25,11 +25,11 @@ Check the archive before using it. The smoke script extracts it into an empty di
 bash deploy/smoke.sh .atlas/atlas-<commit>.tar.gz
 ```
 
-Set `POSTGRES_PORT` and `ATLAS_SMOKE_PORT` when ports 5432 and 8080 are in use, for example beside a development database. CI builds the archive and runs this script on Ubuntu 24.04 x86_64 for pushes and pull requests to main. The script does not download models, call Ollama, index a document or install the systemd unit.
+Set `POSTGRES_PORT` and `ATLAS_SMOKE_PORT` when ports 5432 and 8080 are in use, for example beside a development database. CI builds the archive and runs this script on Ubuntu 24.04 x86_64 for pushes and pull requests to main. With `ATLAS_SMOKE_UNIT=1` the script follows the host layout instead. It creates the atlas user, installs under /opt/atlas, keeps the database password in a private .env file and enables [atlas.service](../deploy/atlas.service) before running the same checks. That mode needs Linux with systemd and sudo, refuses to replace an existing installation and removes everything it created. Use it only on a disposable machine. CI runs both modes. Neither mode downloads models, calls Ollama or indexes a document.
 
 ## Optional AWS host
 
-[private-host.yaml](../deploy/private-host.yaml) defines one EC2 instance, encrypted root disk, a security group without ingress and an instance profile for Systems Manager. The template creates infrastructure only. It has been linted locally. The release archive installs and serves on Linux in CI. A live cloud deployment and the systemd unit have not been verified.
+[private-host.yaml](../deploy/private-host.yaml) defines one EC2 instance, encrypted root disk, a security group without ingress and an instance profile for Systems Manager. The template creates infrastructure only. It has been linted locally. The release archive installs on Linux in CI and the hardened systemd unit serves it as the atlas user. A live cloud deployment has not been verified.
 
 Before provisioning, confirm the personal AWS account, region, compute, disk, egress and network charges. Set a budget alarm and an explicit cleanup time. Use an existing VPC and private subnet with outbound connectivity for package downloads and Systems Manager. Choose a trusted Ubuntu 24.04 x86_64 AMI with SSM Agent and the root device named in the template. The host size is a starting point for CPU inference. Performance is unmeasured.
 

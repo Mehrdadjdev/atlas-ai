@@ -772,6 +772,14 @@ Commit `2a34d55` passed all three jobs in [run 50445951839](https://github.com/M
 
 Limits: no model download, Ollama call, document indexing or systemd installation. The runner is not an EC2 host. CPU inference latency on Linux remains unmeasured.
 
+### Phase 6 — Hardened systemd unit verified on Linux
+
+`ATLAS_SMOKE_UNIT=1 bash deploy/smoke.sh <archive>` creates the atlas user, installs the archive under /opt/atlas, writes the database password to a private .env file and enables [atlas.service](../deploy/atlas.service). It then confirms the unit is enabled, its main process runs as atlas, and the fourteen site checks pass. Both modes now read the password from .env as the host guide describes. The release job runs both and publishes each passed check as a public annotation.
+
+Commit `db0be6c` passed in [run 50450253904](https://github.com/Mehrdadjdev/atlas-ai/actions/runs/50450253904) with fifteen unit-mode checks and fourteen direct checks. The earlier green run for `9286725` proved nothing for these steps. They piped the script into `tee`, and the default run shell has no pipefail, so a failing script would still have passed. The job now sets an explicit bash shell. `bash -eo pipefail -c 'false | tee /dev/null'` exits 1 and the same command without pipefail exits 0.
+
+Limits: the unit started under `ProtectSystem=strict` with a read-only home and served database reads. No request has loaded a model inside that sandbox. Restart behaviour and boot ordering are untested.
+
 ### Next step
 
-Install [atlas.service](../deploy/atlas.service) under systemd on the CI runner with an unprivileged atlas user and confirm the hardened unit starts and answers its health check. Keep the loopback demo and local tracking available independently.
+Answer one question through the unit with cached models and Ollama on a Linux runner, then run the frozen v6 workflow there to measure CPU latency. Keep the loopback demo and local tracking available independently.
