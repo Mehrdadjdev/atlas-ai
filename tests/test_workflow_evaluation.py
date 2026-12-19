@@ -3,10 +3,12 @@ from hashlib import sha256
 from unittest.mock import Mock
 
 import pytest
+from fastapi.testclient import TestClient
 
 from app import tool_workflow
 from app.answers import EvidenceDraft, EvidenceSelection
 from app.ingestion import TextChunk
+from app.main import app
 from app.support import build_workflow
 from app.tool_workflow import ToolContext, ToolTrace
 from evaluation.answers import score_answer
@@ -35,7 +37,8 @@ def test_v6_pairs_late_document_reads_with_search_for_the_same_evidence():
 
 @pytest.mark.parametrize(
     ("version", "variant"),
-    [(v, mode) for v in DATASETS for mode in ("typed", "masked", "extended")]
+    # These corpora hold one passage per line. The v7 stress report has its own test.
+    [(v, mode) for v in ("v5", "v6") for mode in ("typed", "masked", "extended")]
     + [("v6", "ranked")],
 )
 def test_workflow_report_is_reproducible_from_recorded_evidence(version, variant):
@@ -70,6 +73,55 @@ def test_workflow_report_is_reproducible_from_recorded_evidence(version, variant
             assert not row["retrieved"] and row["tool_input"] is None
         assert row["route_correct"] == route_ok
         assert len(row["retrieved"]) <= report["answer_passage_limit"]
+        for chunk in row["retrieved"]:
+            if row["actual_tool"] == "read_indexed_document":
+                assert chunk["source_id"] == row["tool_input"]
+            assert chunk in corpus[chunk["source_id"]]
+        for citation in row["response"]["citations"]:
+            assert citation["chunk"] in row["retrieved"]
+        refs = case["expected_citations"]
+        hits = [{"chunk": chunk} for chunk in row["retrieved"]]
+        assert row["ranking"] == (
+            score_ranking(hits, refs, report["answer_passage_limit"]) if refs else None
+        )
+        scores = score_answer(case, row["response"], corpus)
+        assert scores.pop("passed") == row["answer_correct"]
+        assert scores.items() <= row.items()
+        assert row["passed"] == (row["answer_correct"] and route_ok)
+    assert report["summary"] == summarize(rows) | {
+        "correct_routes": sum(r["route_correct"] for r in rows)
+    }
+
+
+def test_stress_report_is_reproducible_from_recorded_evidence():
+    """The stress corpus has multi-line passages, so rebuild them with Atlas's own chunking."""
+    dataset = DATASETS["v7"]
+    data = json.loads(dataset.read_bytes())
+    report = json.loads(
+        (ROOT / "frontend/public/evaluation/answers-v7-extended.json").read_bytes()
+    )
+    assert report["dataset_sha256"] == sha256(dataset.read_bytes()).hexdigest()
+    corpus = {}
+    with TestClient(app) as client:
+        for doc in data["documents"]:
+            path = ROOT / doc["path"]
+            source = doc["source_id"]
+            assert (
+                report["corpus_sha256"][source] == sha256(path.read_bytes()).hexdigest()
+            )
+            preview = client.post(
+                "/ingestion/preview",
+                data={"source_id": source},
+                files={"file": (path.name, path.read_bytes())},
+            )
+            corpus[source] = preview.json()["chunks"]
+    rows = report["cases"]
+    for row, case in zip(rows, data["cases"], strict=True):
+        assert row["id"] == case["id"] and row["group"] == case["group"]
+        route_ok = case["expected_tool"] == row["actual_tool"]
+        if row["actual_tool"]:
+            route_ok &= row["tool_input"] == case.get("source_id", row["question"])
+        assert row["route_correct"] == route_ok
         for chunk in row["retrieved"]:
             if row["actual_tool"] == "read_indexed_document":
                 assert chunk["source_id"] == row["tool_input"]

@@ -31,7 +31,9 @@ A source-specific read used to return the first four passages. It missed every t
 | [Ranked document reads](frontend/public/evaluation/answers-v6-ranked.json) | 19/24 | 88.9% | 53.3% |
 | [Support workflow](frontend/public/evaluation/answers-v6-extended.json) | 24/24 | 100% | 100% |
 
-These are single local runs on synthetic data. The final workflow was tuned using these cases. Scores describe regression coverage and do not estimate accuracy on customer documents. See [local MLflow tracking](evaluation/README.md#local-mlflow-tracking) to compare saved runs.
+A later [stress set](evaluation/README.md#stress-set-on-realistic-documents) with headings, tables, wrapped prose and near-miss questions passed 39/58. It showed that Atlas answers when the requested detail is missing, that text under a heading loses its subject and that line-wrapped text defeats quote verification. A separate probe showed that real documents, including this README, exceed the upload limits.
+
+These are single local runs on synthetic data. The final workflow was tuned using the v6 cases. Scores describe regression coverage and do not estimate accuracy on customer documents. See [local MLflow tracking](evaluation/README.md#local-mlflow-tracking) to compare saved runs.
 
 ## Verified on Linux
 
