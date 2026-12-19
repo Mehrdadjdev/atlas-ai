@@ -1,0 +1,14 @@
+Orrin status page guide
+
+The status page shows the health of every Orrin component in each
+region. It is refreshed every 60 seconds.
+
+An incident is opened when a component fails its health check for 5
+minutes in a row. Subscribers are notified by email and webhook.
+
+Planned maintenance is announced at least 7 days in advance. Emergency
+maintenance can be announced with 1 hour of notice.
+
+Incident reports are published within 5 working days of resolution.
+
+Past incidents stay visible on the status page for 12 months.

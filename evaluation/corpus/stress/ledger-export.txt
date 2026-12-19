@@ -1,0 +1,21 @@
+Orrin Ledger export guide
+
+Orrin Ledger can export billing records as CSV or Parquet files. An
+export covers at most 31 days of records. Larger ranges must be split
+into several exports.
+
+Exports are prepared in the background. When one is ready, a download
+link is sent to the requesting user. It stays valid for 72 hours and
+can be used at most 5 times.
+
+Scheduled exports run on the first day of each month at 04:00 UTC.
+They always cover the previous calendar month.
+
+Amounts are exported in minor units. A value of 1999 in the amount
+column means 19.99 in the account currency.
+
+Exports larger than 2 GB are split into parts of 500 MB each. The
+parts are numbered from 001.
+
+Only users with the Billing Auditor role can start an export. The
+Billing Viewer role can download finished exports but cannot start one.

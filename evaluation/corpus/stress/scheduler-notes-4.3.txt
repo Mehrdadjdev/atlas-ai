@@ -1,0 +1,18 @@
+Orrin Scheduler 4.3 release notes
+
+Orrin Scheduler 4.3 raises the maximum job runtime to 12 hours. Jobs
+that exceed it are cancelled and marked as timed out.
+
+In Scheduler 4.3 a failed job is retried 5 times with exponential
+backoff starting at 10 seconds.
+
+Scheduler 4.3 keeps the history of finished jobs for 90 days. The
+nightly cleanup task now starts at 03:00 UTC.
+
+The 4.3 release adds job dependencies. A job can now wait for another
+job to finish successfully before it starts.
+
+The midnight scheduling issue reported in 4.2 is fixed in 4.3.
+
+Upgrade to 4.3 requires Scheduler 4.2. Back up the job database before
+upgrading, because the history table is rewritten.
