@@ -164,3 +164,63 @@ def test_answer_reports_provider_failures(answer_context, monkeypatch, error, st
 
 def test_answer_rejects_a_blank_question(answer_context):
     assert client.post("/answer", json={"question": " "}).status_code == 422
+
+
+class QuoteAll:
+    """Select every passage whole, as a model does when it finds a near match."""
+
+    def select_evidence(self, question, passages, sections):
+        return EvidenceDraft(
+            evidence=[
+                EvidenceSelection(passage=number, quote=passage)
+                for number, passage in enumerate(passages, start=1)
+            ]
+        )
+
+
+def answer_status(question, passages, sections=None):
+    return answers.answer_from_passages(
+        QuoteAll(), question=question, passages=passages, sections=sections
+    ).status
+
+
+@pytest.mark.parametrize(
+    ("question", "passage", "status"),
+    [
+        ("What does GW-1042 mean?", "GW-1042 means the upstream refused.", "answered"),
+        ("What does GW-3001 mean?", "GW-1042 means the upstream refused.", "abstained"),
+        ("What does GW-104 mean?", "GW-1042 means the upstream refused.", "abstained"),
+        ("What does ATLAS402 mean?", "Restart after ATLAS402.", "answered"),
+        ("What does ATLAS403 mean?", "Restart after ATLAS402.", "abstained"),
+        ("What is the limit in 4.2?", "Release 4.2 raises the limit.", "answered"),
+        ("What is the limit in 4.1?", "Release 4.2 raises the limit.", "abstained"),
+        ("What is the limit in 4.1?", "Release 4.12 raises the limit.", "abstained"),
+        ("What is the limit in 4.1?", "Release 4.1.3 raises the limit.", "abstained"),
+        ("What is the limit in 4.1?", "The limit rose in 4.1.", "answered"),
+        ("Can I go from 3.8 to 4.2?", "Upgrade from 3.x to 4.2 directly.", "answered"),
+        ("Can I go from 3.8 to 4.2?", "Upgrades need a backup first.", "abstained"),
+        ("What changed after 2 hours?", "Nothing changed.", "answered"),
+        ("What is the limit for 10 MB files?", "Small files upload fast.", "answered"),
+    ],
+)
+def test_answer_abstains_when_evidence_lacks_the_code_or_version_asked_about(
+    question, passage, status
+):
+    assert answer_status(question, [TextChunk("guide.txt", 1, 1, passage)]) == status
+
+
+def test_code_or_version_may_be_named_by_the_section_document_or_another_quote():
+    limit = TextChunk("scheduler.md", 5, 5, "The maximum runtime is 6 hours.")
+    notes = TextChunk(
+        "scheduler-notes-4.2.txt", 3, 3, "The maximum runtime is 6 hours."
+    )
+    retries = TextChunk("scheduler.md", 9, 9, "Release 4.3 retries a job twice.")
+    question = "What is the maximum runtime in Scheduler 4.2?"
+
+    assert answer_status(question, [limit]) == "abstained"
+    assert answer_status(question, [limit], ["Scheduler > Release 4.2"]) == "answered"
+    assert answer_status(question, [notes]) == "answered"
+    assert answer_status("Compare 4.2 and 4.3.", [notes, retries]) == "answered"
+    # Each error code must be covered, while one matching version is enough.
+    codes = TextChunk("errors.txt", 1, 1, "GW-1042 means the upstream refused.")
+    assert answer_status("Compare GW-1042 and GW-3001.", [codes]) == "abstained"

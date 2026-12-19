@@ -94,6 +94,10 @@ def answer_from_passages(
 
     if not citations:
         return Answer("abstained", None, [])
+    if not _evidence_names_the_subject(
+        question, citations, passages, sections or [None] * len(passages)
+    ):
+        return Answer("abstained", None, [])
 
     answer = "\n\n".join(
         f"{citation.quote} [{citation.number}]" for citation in citations
@@ -113,3 +117,41 @@ def _passage_wording(quote: str, text: str) -> str | None:
     words = r"\s+".join(re.escape(word) for word in quote.split())
     match = re.search(words, text)
     return match.group() if match else None
+
+
+_CODE = re.compile(r"\b[A-Z][A-Z0-9]*-?\d+[A-Z0-9-]*\b")
+_VERSION = re.compile(r"\b\d+(?:\.\d+)+\b")
+
+
+def _evidence_names_the_subject(
+    question: str,
+    citations: list[AnswerCitation],
+    passages: list[PdfChunk | TextChunk],
+    sections: list[str | None],
+) -> bool:
+    """Check error codes and version numbers that the question names.
+
+    The model tends to answer a question about GW-3001 with the passage for GW-1042,
+    or one about release 4.1 with the notes for 4.2. Each code in the question must
+    appear in a cited passage, its section or its document ID. A document may write a
+    version as a range such as 3.x, so versions are held to a weaker rule: when the
+    question names any, the evidence must mention at least one code or version from it.
+    """
+    codes = set(_CODE.findall(question))
+    versions = set(_VERSION.findall(question)) - codes
+    if not codes and not versions:
+        return True
+
+    section_of = {id(passage): section for passage, section in zip(passages, sections)}
+    evidence = " ".join(
+        f"{citation.chunk.source_id} {section_of.get(id(citation.chunk)) or ''} "
+        f"{citation.chunk.text}"
+        for citation in citations
+    )
+    named = {term for term in codes | versions if _mentions(evidence, term)}
+    return codes <= named and bool(named)
+
+
+def _mentions(text: str, term: str) -> bool:
+    """Find the term as a whole code or number, so 4.1 is not found inside 4.12."""
+    return re.search(rf"(?<![\w.]){re.escape(term)}(?![\w]|\.\d)", text) is not None
