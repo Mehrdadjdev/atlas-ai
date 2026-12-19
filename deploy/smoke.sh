@@ -7,10 +7,14 @@
 # ATLAS_SMOKE_UNIT=1 installs under /opt/atlas as a new atlas user and starts deploy/atlas.service.
 # That mode needs Linux with systemd and sudo. It refuses to touch an existing installation.
 # Use it only on a disposable machine.
+#
+# ATLAS_SMOKE_MODEL=1 also caches the embedding and reranking models, indexes a synthetic document
+# and asks one question. It needs Ollama running on its default port with the configured answer model.
 set -euo pipefail
 
 archive="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 unit="${ATLAS_SMOKE_UNIT:-}"
+model="${ATLAS_SMOKE_MODEL:-}"
 project="atlas-smoke-$$"
 work="$(mktemp -d)"
 server=""
@@ -120,6 +124,11 @@ as_service "$uv" sync --locked --extra embeddings --no-dev
 as_service .venv/bin/python -c "import sentence_transformers, torch"
 echo "ok   embedding runtime imports"
 as_service .venv/bin/alembic upgrade head
+if [[ -n "$model" ]]; then
+  # The site runs with HF_HUB_OFFLINE=1, so the service account needs both models in its cache.
+  as_service .venv/bin/python -m app.embeddings
+  as_service .venv/bin/python -m app.reranker
+fi
 
 keys="$(as_service .venv/bin/python -m app.access --database atlas_ai --output .atlas/access.json)"
 reader="$(awk '$1 == "reader" { print $2 }' <<<"$keys")"
@@ -176,5 +185,27 @@ grep -q '"role":"editor"' "$work/body" || fail "the editor key did not map to th
 expect 200 "reader lists documents" -H "Authorization: Bearer $reader" "$base/api/ingestion/documents/catalog"
 expect 200 "reader lists history" -H "Authorization: Bearer $reader" "$base/api/answer/history"
 expect 403 "reader cannot upload" -X POST -H "Authorization: Bearer $reader" "$base/api/ingestion/documents"
+
+if [[ -n "$model" ]]; then
+  printf '%s\n\n' \
+    "The Quartz relay retains delivery logs for 23 days." \
+    "The Quartz relay retries a failed transmission 4 times." \
+    "The Quartz relay runs in the north zone." >"$work/quartz-relay.txt"
+  expect 201 "editor indexes a synthetic document" --max-time 300 \
+    -H "Authorization: Bearer $editor" -F "source_id=smoke/quartz-relay.txt" \
+    -F "file=@$work/quartz-relay.txt;type=text/plain" "$base/api/ingestion/documents"
+  # The site keeps its default 60 second model timeout, so a slow host fails here with status 504.
+  start=$SECONDS
+  expect 200 "reader asks a question through the support workflow" --max-time 300 \
+    -H "Authorization: Bearer $reader" -H "Content-Type: application/json" \
+    -d '{"workflow": "support", "question": "How many days does the Quartz relay keep delivery logs?"}' \
+    "$base/api/tools/answer"
+  echo "ok   answer returned in about $((SECONDS - start)) seconds"
+  if ! grep -q '"status":"answered"' "$work/body" || ! grep -q 'smoke/quartz-relay.txt' "$work/body" ||
+    ! grep -q 'retains delivery logs for 23 days' "$work/body"; then
+    fail "the answer does not cite the indexed passage: $(head -c 400 "$work/body")"
+  fi
+  echo "ok   answer cites the indexed passage"
+fi
 
 echo "Release smoke test passed for $(basename "$archive")"
