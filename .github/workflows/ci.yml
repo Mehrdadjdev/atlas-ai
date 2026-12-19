@@ -82,6 +82,10 @@ jobs:
   release:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    defaults:
+      run:
+        # An explicit shell enables pipefail, so a failed script is not hidden by tee.
+        shell: bash
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -108,16 +112,25 @@ jobs:
         run: bash deploy/package.sh
 
       - name: Install the archive on Linux and check the protected site
-        run: bash deploy/smoke.sh .atlas/atlas-*.tar.gz 2>&1 | tee "$RUNNER_TEMP/smoke.log"
+        run: bash deploy/smoke.sh .atlas/atlas-*.tar.gz 2>&1 | tee "$RUNNER_TEMP/smoke-site.log"
 
       - name: Install as the atlas user and check the systemd unit
         env:
           ATLAS_SMOKE_UNIT: "1"
-        run: bash deploy/smoke.sh .atlas/atlas-*.tar.gz 2>&1 | tee "$RUNNER_TEMP/smoke.log"
+        run: bash deploy/smoke.sh .atlas/atlas-*.tar.gz 2>&1 | tee "$RUNNER_TEMP/smoke-unit.log"
 
-      - name: Annotate a failed check with its last output
-        if: failure()
+      - name: Publish check results as annotations
+        if: always()
         run: |
-          [ -f "$RUNNER_TEMP/smoke.log" ] || exit 0
-          grep -v '::add-mask::' "$RUNNER_TEMP/smoke.log" | tail -n 50 |
-            awk 'BEGIN { printf "::error title=Release smoke test::" } { gsub(/%/, "%25"); printf "%s%%0A", $0 } END { print "" }'
+          for log in "$RUNNER_TEMP/smoke-site.log" "$RUNNER_TEMP/smoke-unit.log"; do
+            [ -f "$log" ] || continue
+            if grep -q '^Release smoke test passed' "$log"; then
+              level=notice
+              lines="$(grep -E '^(ok   |Release smoke)| [+] torch==' "$log")"
+            else
+              level=error
+              lines="$(grep -v '::add-mask::' "$log" | tail -n 50)"
+            fi
+            printf '%s\n' "$lines" | awk -v head="::$level title=$(basename "$log" .log)::" \
+              'BEGIN { printf "%s", head } { gsub(/%/, "%25"); printf "%s%%0A", $0 } END { print "" }'
+          done
