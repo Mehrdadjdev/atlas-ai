@@ -1,0 +1,131 @@
+name: Linux inference
+
+# Downloads about 4 GB and runs CPU inference, so it runs on request or when this file changes.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/linux-inference.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    defaults:
+      run:
+        # An explicit shell enables pipefail, so a failed script is not hidden by tee.
+        shell: bash
+    env:
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_VERSION: "0.40.19"
+      OLLAMA_SHA256: 8eb99f9dd91c82f4c51a2c891415bfbdf07bd43f627d82514c47dfd613d2070f
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.12.10"
+          require-checksums: true
+          enable-cache: false
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Record runner hardware
+        run: |
+          {
+            echo "cpus $(nproc)"
+            lscpu | sed -n 's/^Model name: *//p' | head -n 1
+            free -g | awk '/^Mem:/ { print "memory_gb " $2 }'
+            df -h / | awk 'NR == 2 { print "disk_free " $4 }'
+          } | tee "$RUNNER_TEMP/runner.log"
+
+      - name: Install the pinned Ollama release and answer model
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/ollama.tar.zst" \
+            "https://github.com/ollama/ollama/releases/download/v$OLLAMA_VERSION/ollama-linux-amd64.tar.zst"
+          echo "$OLLAMA_SHA256  $RUNNER_TEMP/ollama.tar.zst" | sha256sum --check
+          mkdir "$RUNNER_TEMP/ollama"
+          tar --zstd -xf "$RUNNER_TEMP/ollama.tar.zst" -C "$RUNNER_TEMP/ollama" --exclude='*cuda*' --exclude='*mlx*'
+          rm "$RUNNER_TEMP/ollama.tar.zst"
+          ollama="$(find "$RUNNER_TEMP/ollama" -type f -name ollama | head -n 1)"
+          nohup "$ollama" serve >"$RUNNER_TEMP/ollama.log" 2>&1 &
+          for _ in $(seq 30); do
+            if curl -fsS -o /dev/null http://127.0.0.1:11434/api/version; then break; fi
+            sleep 1
+          done
+          "$ollama" pull qwen3:4b
+          curl -fsS http://127.0.0.1:11434/api/tags |
+            jq -r '.models[] | select(.name == "qwen3:4b") | "model_digest " + .digest' | tee -a "$RUNNER_TEMP/runner.log"
+          # Load the model with the application's context size so the first question does not pay for a reload.
+          curl -fsS -o /dev/null --max-time 600 http://127.0.0.1:11434/api/generate \
+            -d '{"model": "qwen3:4b", "prompt": "ok", "stream": false, "think": false, "options": {"num_ctx": 4096, "num_predict": 1}}'
+
+      - name: Install locked frontend dependencies
+        run: npm --prefix frontend ci
+
+      - name: Build the release archive
+        run: bash deploy/package.sh
+
+      - name: Answer one question through the systemd unit
+        env:
+          ATLAS_SMOKE_UNIT: "1"
+          ATLAS_SMOKE_MODEL: "1"
+        run: bash deploy/smoke.sh .atlas/atlas-*.tar.gz 2>&1 | tee "$RUNNER_TEMP/smoke-model.log"
+
+      - name: Run the frozen v6 workflow on this runner
+        if: ${{ !cancelled() }}
+        env:
+          # Measure every case to completion. The application default stays at 60 seconds.
+          OLLAMA_TIMEOUT_SECONDS: "600"
+        run: |
+          POSTGRES_PASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$POSTGRES_PASSWORD"
+          export POSTGRES_PASSWORD
+          trap 'docker compose -p atlas-inference down --volumes' EXIT
+          docker compose -p atlas-inference up -d --wait --wait-timeout 60 postgres
+          uv sync --locked --extra embeddings
+          uv run --no-sync python -m app.embeddings
+          uv run --no-sync python -m app.reranker
+          HF_HUB_OFFLINE=1 uv run --no-sync python -m evaluation.workflow \
+            --version v6 --extended --output "$RUNNER_TEMP/report" 2>&1 | tee "$RUNNER_TEMP/workflow.log"
+
+      - name: Publish results as annotations
+        if: always()
+        run: |
+          annotate() {
+            awk -v head="::$1 title=$2::" \
+              'BEGIN { printf "%s", head } { gsub(/%/, "%25"); printf "%s%%0A", $0 } END { print "" }'
+          }
+          if [ -f "$RUNNER_TEMP/runner.log" ]; then annotate notice runner <"$RUNNER_TEMP/runner.log"; fi
+          log="$RUNNER_TEMP/smoke-model.log"
+          if [ -f "$log" ]; then
+            if grep -q '^Release smoke test passed' "$log"; then
+              grep -E '^(ok   |Release smoke)' "$log" | annotate notice question-through-unit
+            else
+              grep -v '::add-mask::' "$log" | tail -n 50 | annotate error question-through-unit
+            fi
+          fi
+          report="$RUNNER_TEMP/report/answers-v6-extended.json"
+          if [ -f "$report" ]; then
+            jq -r --slurpfile base frontend/public/evaluation/answers-v6-extended.json '
+              def pct(p): sort | .[((length - 1) * p) | floor] | floor;
+              ($base[0].cases | map({key: .id, value: .passed}) | from_entries) as $committed |
+              "passed \(.summary.passed)/\(.summary.questions), citations \(.summary.matched_citations)/\(.summary.required_citations), abstentions \(.summary.correct_abstentions)/\(.summary.expected_abstentions), routes \(.summary.correct_routes)/\(.summary.questions)",
+              "ollama \(.ollama.version), model digest matches committed report: \(.ollama.digest == $base[0].ollama.digest)",
+              ([.cases[].latency_ms] | "latency ms: min \(pct(0)) median \(pct(0.5)) p90 \(pct(0.9)) max \(pct(1)), cases over 60 s: \(map(select(. > 60000)) | length)"),
+              (.cases[] | "\(.id): passed \(.passed) (committed \($committed[.id])), \(.latency_ms | floor) ms, tool \(.actual_tool)")
+            ' "$report" | annotate notice v6-extended-on-runner
+          elif [ -f "$RUNNER_TEMP/workflow.log" ]; then
+            tail -n 50 "$RUNNER_TEMP/workflow.log" | annotate error v6-extended-on-runner
+          fi
