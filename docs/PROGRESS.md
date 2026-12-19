@@ -780,6 +780,27 @@ Commit `db0be6c` passed in [run 50450253904](https://github.com/Mehrdadjdev/atla
 
 Limits: the unit started under `ProtectSystem=strict` with a read-only home and served database reads. No request has loaded a model inside that sandbox. Restart behaviour and boot ordering are untested.
 
+### Phase 6 — Model inference verified on Linux
+
+`ATLAS_SMOKE_MODEL=1` extends the smoke script. It caches both Hugging Face models for the service account, indexes a three-line synthetic document as an editor and asks one question as a reader through the support workflow. The [Linux inference workflow](../.github/workflows/linux-inference.yml) installs Ollama 0.40.19 from the release archive after checking its SHA-256, pulls qwen3:4b, runs the model mode under the systemd unit and then runs `python -m evaluation.workflow --version v6 --extended` from the checkout. It publishes runner hardware, per-case results and latency as annotations.
+
+Commit `4cca61d` passed in [run 50480312567](https://github.com/Mehrdadjdev/atlas-ai/actions/runs/50480312567) on a four-CPU Intel Xeon 6975P-C runner with 15 GB of memory. The whole job took under seven minutes.
+
+| Check on the Linux runner | Result |
+| --- | --- |
+| Question through the hardened unit | Cited answer in about 20 seconds, with the unit's default 60 second timeout, `ProtectSystem=strict` and a read-only home |
+| Frozen v6 support workflow | 24/24 passed, 18/18 citations, 6/6 abstentions, 24/24 routes |
+| Agreement with the committed Apple Silicon report | Every case passed in both runs, same model digest `359d7dd4bcda` |
+| Latency | Median 10.2 s, 90th percentile 10.7 s, maximum 10.8 s, no case over 60 s |
+
+The same benchmark has a 1.5 second median on Apple Silicon, so CPU inference on this runner is about 6.6 times slower. The benchmark step raised `OLLAMA_TIMEOUT_SECONDS` to 600 so that a slow case would be measured instead of aborting the run. No case needed it. `POSTGRES_PORT=55432 ATLAS_SMOKE_PORT=18080 ATLAS_SMOKE_MODEL=1 bash deploy/smoke.sh .atlas/atlas-4cca61d.tar.gz` also passed locally in direct mode.
+
+Limits: one run on one shared runner, with a processor that differs from the planned m6i instance. The v6 cases informed development, so 24/24 shows the workflow is portable across these two platforms and says nothing new about accuracy on unseen documents. The full report was not kept, and GitHub retains run logs for a limited time. Restart behaviour, boot ordering and a real EC2 host remain untested.
+
+### Phase 6 status
+
+Complete for the free, local-first scope: controlled LangGraph tools, MCP, protected workspaces, MLflow tracking, a release archive, a hardened systemd unit and Linux verification in CI. The only open item is a live cloud host. It is deferred by decision and documented in the [cost review](DEPLOYMENT.md#cost-review).
+
 ### Next step
 
-Answer one question through the unit with cached models and Ollama on a Linux runner, then run the frozen v6 workflow there to measure CPU latency. Keep the loopback demo and local tracking available independently.
+No Phase 6 work remains within the free scope. Choose the next milestone from the future roadmap before starting new work. If cloud provisioning is approved later, resolve the cost review findings first.

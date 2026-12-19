@@ -33,6 +33,10 @@ A source-specific read used to return the first four passages. It missed every t
 
 These are single local runs on synthetic data. The final workflow was tuned using these cases. Scores describe regression coverage and do not estimate accuracy on customer documents. See [local MLflow tracking](evaluation/README.md#local-mlflow-tracking) to compare saved runs.
 
+## Verified on Linux
+
+The demo runs locally by design. GitHub Actions still installs the release archive on Ubuntu for every push to main, the way the [deployment guide](docs/DEPLOYMENT.md) describes and starts the hardened systemd unit as an unprivileged user. A separate [Linux inference run](https://github.com/Mehrdadjdev/atlas-ai/actions/runs/50480312567) answered a question through that unit with local models and reproduced the frozen v6 workflow on four x86_64 CPUs: 24/24 with a 10.2 second median, against 1.5 seconds on Apple Silicon. A cloud host is [costed](docs/DEPLOYMENT.md#cost-review) and deferred.
+
 ## Five-minute demo after setup
 
 1. Index `evaluation/corpus/amber-relay.txt` as `eval/amber-relay.txt` and the Indigo file as `eval/indigo-relay.txt`.
