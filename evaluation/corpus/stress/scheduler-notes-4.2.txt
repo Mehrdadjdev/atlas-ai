@@ -1,0 +1,20 @@
+Orrin Scheduler 4.2 release notes
+
+Orrin Scheduler 4.2 raises the maximum job runtime to 6 hours. Jobs
+that run longer are stopped and marked as timed out.
+
+In Scheduler 4.2 a failed job is retried 3 times with a fixed delay of
+30 seconds between attempts.
+
+Scheduler 4.2 keeps the history of finished jobs for 30 days. Older
+history entries are removed by the nightly cleanup task, which starts at
+01:30 UTC.
+
+The 4.2 release adds calendar-based triggers. A trigger can now skip
+public holidays when a holiday calendar is attached to the schedule.
+
+Known issue in 4.2: jobs scheduled exactly at midnight UTC on the last
+day of a month may start one minute late.
+
+Upgrade to 4.2 requires Scheduler 4.0 or later. Direct upgrades from
+the 3.x series are not supported.

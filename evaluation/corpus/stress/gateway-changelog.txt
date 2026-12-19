@@ -1,0 +1,15 @@
+Orrin Gateway changelog
+
+Gateway 3.4 removes support for TLS 1.1. Clients must use TLS 1.2 or
+newer.
+
+Gateway 3.3 renames the X-Orrin-Trace header to X-Orrin-Request-Id. The
+old header is still accepted until Gateway 4.0.
+
+Gateway 3.2 adds per-route response caching. Cached responses are
+stored for 300 seconds unless the route sets another value.
+
+Gateway 3.1 adds weighted routing between two upstream pools.
+
+Gateway 3.0 moves configuration from XML files to the console. Existing
+XML files are imported once during the upgrade.

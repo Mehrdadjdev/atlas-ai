@@ -24,7 +24,11 @@ from evaluation.retrieval import score_ranking
 DATASET = Path(__file__).with_name("v5.json")
 
 
-DATASETS = {"v5": DATASET, "v6": DATASET.with_name("v6.json")}
+DATASETS = {
+    "v5": DATASET,
+    "v6": DATASET.with_name("v6.json"),
+    "v7": DATASET.with_name("v7.json"),
+}
 
 
 def evaluate(graph, context, case, corpus):
