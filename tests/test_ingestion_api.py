@@ -209,6 +209,42 @@ def test_store_and_read_document_preserve_passages_and_vectors(
     assert [chunk["start_line"] for chunk in loaded.json()["chunks"]] == [1, 3]
 
 
+def test_store_embeds_and_saves_each_passage_under_its_section(
+    database_engine, monkeypatch
+):
+    saved = []
+    embedded = []
+
+    def embed(texts):
+        embedded.extend(texts)
+        return [[1.0] * MODEL_DIMENSIONS] * len(texts)
+
+    monkeypatch.setattr(
+        ingestion_api, "save_document", lambda engine, document: saved.append(document)
+    )
+    monkeypatch.setattr(ingestion_api, "embed_passages", embed)
+
+    response = client.post(
+        "/ingestion/documents",
+        files={"file": ("gateway.md", b"# Gateway\n\n## Sandbox tier\n\nLimit 40.\n")},
+    )
+
+    assert response.status_code == 201
+    assert embedded == [
+        "# Gateway",
+        "Gateway\n## Sandbox tier",
+        "Gateway > Sandbox tier\nLimit 40.",
+    ]
+    assert list(saved[0].sections) == [None, "Gateway", "Gateway > Sandbox tier"]
+    # A section is search context. The cited passage text stays as written.
+    assert [chunk["text"] for chunk in response.json()["chunks"]] == [
+        "# Gateway",
+        "## Sandbox tier",
+        "Limit 40.",
+    ]
+    assert "sections" not in response.json()
+
+
 def test_store_accepts_more_passages_than_the_interactive_preview(
     database_engine, monkeypatch
 ):

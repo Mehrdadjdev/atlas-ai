@@ -41,7 +41,12 @@ def evaluate(benchmark, selector, case, variant):
     response.raise_for_status()
     hits = response.json()
     passages = [TextChunk(**hit["chunk"]) for hit in hits]
-    answer = answer_from_passages(selector, question=question, passages=passages)
+    answer = answer_from_passages(
+        selector,
+        question=question,
+        passages=passages,
+        sections=[hit.get("section") for hit in hits],
+    )
     latency = (perf_counter() - start) * 1000
     references = case["expected_citations"]
     ranking = (

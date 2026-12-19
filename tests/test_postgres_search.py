@@ -10,6 +10,7 @@ from alembic.config import Config
 from fastapi.testclient import TestClient
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
+from sqlalchemy import text
 
 from app import answer_api, ingestion_api, retrieval, tool_workflow
 from app.answers import Answer, AnswerCitation, EvidenceDraft, EvidenceSelection
@@ -18,6 +19,7 @@ from app.document_store import (
     HYBRID_CANDIDATE_LIMIT,
     StoredDocument,
     find_keyword_chunks,
+    load_document,
     save_document,
 )
 from app.embeddings import MODEL_DIMENSIONS, MODEL_ID, MODEL_REVISION
@@ -54,18 +56,33 @@ def migrated_corpus(monkeypatch):
             toml_file=Path(__file__).resolve().parents[1] / "pyproject.toml"
         )
 
-        # Insert a document before full-text search exists to exercise the backfill.
+        # Insert a document before full-text search and sections exist to exercise
+        # both backfills. The current model no longer fits that schema, so use SQL.
         command.upgrade(config, "00230cb919cd")
-        save_document(
-            engine,
-            StoredDocument(
-                "worker.pdf",
-                [SEMANTIC_ONLY, SHARED],
-                MODEL_ID,
-                MODEL_REVISION,
-                [QUERY_VECTOR, OTHER_VECTOR],
-            ),
-        )
+        with engine.begin() as connection:
+            connection.execute(
+                text("INSERT INTO documents VALUES ('worker.pdf', :model, :revision)"),
+                {"model": MODEL_ID, "revision": MODEL_REVISION},
+            )
+            connection.execute(
+                text(
+                    "INSERT INTO document_chunks "
+                    "(source_id, position, text, page_number, embedding) "
+                    "VALUES ('worker.pdf', :position, :text, 1, :embedding)"
+                ),
+                [
+                    {
+                        "position": 0,
+                        "text": SEMANTIC_ONLY.text,
+                        "embedding": str(QUERY_VECTOR),
+                    },
+                    {
+                        "position": 1,
+                        "text": SHARED.text,
+                        "embedding": str(OTHER_VECTOR),
+                    },
+                ],
+            )
         command.upgrade(config, "head")
         save_document(
             engine,
@@ -245,7 +262,7 @@ def test_document_tool_reads_limited_passages_in_read_only_postgres(
                 ]
             }
 
-        def select_evidence(self, question, passages):
+        def select_evidence(self, question, passages, sections):
             assert question == "What does guide.pdf say?"
             assert passages == [chunk.text for chunk in chunks[:4]]
             return EvidenceDraft(
@@ -377,7 +394,7 @@ def test_answer_benchmark_uses_real_ingestion_and_retrieval(tmp_path, monkeypatc
     )
 
     class Selector:
-        def select_evidence(self, question, passages):
+        def select_evidence(self, question, passages, sections):
             assert passages[0] == quote
             return EvidenceDraft(
                 evidence=[EvidenceSelection(passage=1, quote=quote)]
@@ -435,14 +452,15 @@ def test_named_read_filters_both_rankings_before_limits(migrated_corpus, monkeyp
         return [float(text == SHARED.text) for text in passages]
 
     monkeypatch.setattr(retrieval, "score_passages", score)
-    passages, trace = tool_workflow.run_document_tool(
+    passages, sections, trace = tool_workflow.run_document_tool(
         migrated_corpus,
         tool_workflow.ReadArguments(source_id="worker.pdf"),
         read_query="ATLAS402",
     )
     assert passages == [SHARED, SEMANTIC_ONLY]
+    assert sections == [None, None]
     assert trace.input == "worker.pdf"
-    missing, _ = tool_workflow.run_document_tool(
+    missing, _, _ = tool_workflow.run_document_tool(
         migrated_corpus,
         tool_workflow.ReadArguments(source_id="Worker.pdf"),
         read_query="ATLAS402",
@@ -493,3 +511,47 @@ def test_workspace_keys_isolate_document_and_history_databases(monkeypatch, tmp_
             for name in names:
                 workspace_engine(name).dispose()
             workspace_engine.cache_clear()
+
+
+def test_section_is_searchable_and_travels_with_each_hit(migrated_corpus, monkeypatch):
+    limit = TextChunk("gateway.md", 5, 5, "The limit is 40 requests per minute.")
+    heading = TextChunk("gateway.md", 3, 3, "## Sandbox tier")
+    save_document(
+        migrated_corpus,
+        StoredDocument(
+            "gateway.md",
+            [heading, limit],
+            MODEL_ID,
+            MODEL_REVISION,
+            [OTHER_VECTOR, QUERY_VECTOR],
+            sections=["Gateway", "Gateway > Sandbox tier"],
+        ),
+    )
+
+    # The passage never names its tier. Only its section does.
+    keyword = find_keyword_chunks(migrated_corpus, query="sandbox limit", limit=5)
+    assert [(hit.chunk, hit.section) for hit in keyword] == [
+        (limit, "Gateway > Sandbox tier")
+    ]
+    # A document saved before sections existed is still found by its text.
+    old = find_keyword_chunks(migrated_corpus, query="ATLAS402", limit=5)
+    assert {hit.section for hit in old} == {None}
+
+    loaded = load_document(migrated_corpus, "gateway.md")
+    assert list(loaded.sections) == ["Gateway", "Gateway > Sandbox tier"]
+
+    monkeypatch.setattr(retrieval, "embed_passages", lambda texts: [QUERY_VECTOR])
+    seen = []
+
+    def score(query, passages):
+        seen.extend(passages)
+        return [float("Sandbox tier\nThe limit" in text) for text in passages]
+
+    monkeypatch.setattr(retrieval, "score_passages", score)
+    top = retrieval.retrieve_reranked(
+        migrated_corpus, query="sandbox limit", limit=1, source_id="gateway.md"
+    )
+    assert "Gateway > Sandbox tier\nThe limit is 40 requests per minute." in seen
+    assert [(hit.chunk, hit.section) for hit in top] == [
+        (limit, "Gateway > Sandbox tier")
+    ]

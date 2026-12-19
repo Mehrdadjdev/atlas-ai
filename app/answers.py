@@ -27,7 +27,9 @@ class EvidenceDraft(BaseModel):
 
 
 class EvidenceSelector(Protocol):
-    def select_evidence(self, question: str, passages: list[str]) -> EvidenceDraft: ...
+    def select_evidence(
+        self, question: str, passages: list[str], sections: list[str | None]
+    ) -> EvidenceDraft: ...
 
 
 @dataclass(frozen=True)
@@ -47,20 +49,35 @@ class Answer:
 def answer_question(
     engine: Engine, selector: EvidenceSelector, *, question: str
 ) -> Answer:
-    passages = [
-        hit.chunk
-        for hit in retrieve_reranked(engine, query=question, limit=ANSWER_PASSAGE_LIMIT)
-    ]
-    return answer_from_passages(selector, question=question, passages=passages)
+    hits = retrieve_reranked(engine, query=question, limit=ANSWER_PASSAGE_LIMIT)
+    return answer_from_passages(
+        selector,
+        question=question,
+        passages=[hit.chunk for hit in hits],
+        sections=[hit.section for hit in hits],
+    )
 
 
 def answer_from_passages(
-    selector: EvidenceSelector, *, question: str, passages: list[PdfChunk | TextChunk]
+    selector: EvidenceSelector,
+    *,
+    question: str,
+    passages: list[PdfChunk | TextChunk],
+    sections: list[str | None] | None = None,
 ) -> Answer:
+    """Ask for quotes and keep an answer only when each one is in its passage.
+
+    A section names the headings above a passage. The model reads it to tell which
+    subject a passage is about. A quote is checked against the passage text alone.
+    """
     if not passages:
         return Answer("abstained", None, [])
 
-    draft = selector.select_evidence(question, [passage.text for passage in passages])
+    draft = selector.select_evidence(
+        question,
+        [passage.text for passage in passages],
+        sections or [None] * len(passages),
+    )
     citations = []
     seen = set()
     for selected in draft.evidence:

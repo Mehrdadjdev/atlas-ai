@@ -95,6 +95,7 @@ class ToolState(TypedDict):
     question: str
     arguments: NotRequired[SearchArguments | ReadArguments]
     passages: NotRequired[list[TextChunk | PdfChunk]]
+    sections: NotRequired[list[str | None]]
     trace: NotRequired[ToolTrace]
     result: NotRequired[ToolAnswer]
 
@@ -139,50 +140,55 @@ def run_document_tool(
     arguments: SearchArguments | ReadArguments,
     *,
     read_query: str | None = None,
-) -> tuple[list[TextChunk | PdfChunk], ToolTrace]:
+) -> tuple[list[TextChunk | PdfChunk], list[str | None], ToolTrace]:
+    """Return the passages a tool found, the section of each and a trace of the call."""
     read_only = engine.execution_options(postgresql_readonly=True)
+    hits = None
     if isinstance(arguments, SearchArguments):
         name = "search_index"
         tool_input = arguments.query
-        passages = [
-            hit.chunk
-            for hit in retrieve_reranked(
-                read_only, query=tool_input, limit=ANSWER_PASSAGE_LIMIT
-            )
-        ]
+        hits = retrieve_reranked(
+            read_only, query=tool_input, limit=ANSWER_PASSAGE_LIMIT
+        )
     else:
         name = "read_indexed_document"
         tool_input = arguments.source_id
-        if read_query is None:
-            passages = load_document_passages(
-                read_only, tool_input, limit=ANSWER_PASSAGE_LIMIT
+        if read_query is not None:
+            hits = retrieve_reranked(
+                read_only,
+                query=read_query,
+                source_id=tool_input,
+                limit=ANSWER_PASSAGE_LIMIT,
             )
-        else:
-            passages = [
-                hit.chunk
-                for hit in retrieve_reranked(
-                    read_only,
-                    query=read_query,
-                    source_id=tool_input,
-                    limit=ANSWER_PASSAGE_LIMIT,
-                )
-            ]
 
-    return passages, ToolTrace(name=name, input=tool_input, passages=len(passages))
+    if hits is None:
+        passages = load_document_passages(
+            read_only, tool_input, limit=ANSWER_PASSAGE_LIMIT
+        )
+        sections: list[str | None] = [None] * len(passages)
+    else:
+        passages = [hit.chunk for hit in hits]
+        sections = [hit.section for hit in hits]
+
+    trace = ToolTrace(name=name, input=tool_input, passages=len(passages))
+    return passages, sections, trace
 
 
 def execute(state: ToolState, runtime: Runtime[ToolContext]) -> dict:
-    passages, trace = run_document_tool(
+    passages, sections, trace = run_document_tool(
         runtime.context.engine,
         state["arguments"],
         read_query=state["question"] if runtime.context.rank_reads else None,
     )
-    return {"passages": passages, "trace": trace}
+    return {"passages": passages, "sections": sections, "trace": trace}
 
 
 def verify(state: ToolState, runtime: Runtime[ToolContext]) -> dict:
     answer = answer_from_passages(
-        runtime.context.model, question=state["question"], passages=state["passages"]
+        runtime.context.model,
+        question=state["question"],
+        passages=state["passages"],
+        sections=state.get("sections"),
     )
     return {"result": ToolAnswer(answer=answer, tool=state["trace"])}
 

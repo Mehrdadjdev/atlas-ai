@@ -4,6 +4,7 @@ from sqlalchemy import Engine
 
 from app.document_store import HybridHit, find_hybrid_chunks
 from app.embeddings import MODEL_ID, MODEL_REVISION, embed_passages
+from app.ingestion import searchable_text
 from app.reranker import score_passages
 
 RERANK_CANDIDATE_LIMIT = 20
@@ -35,10 +36,17 @@ def retrieve_reranked(
     candidates = retrieve_hybrid(
         engine, query=query, limit=RERANK_CANDIDATE_LIMIT, source_id=source_id
     )
-    scores = score_passages(query, [hit.chunk.text for hit in candidates])
+    scores = score_passages(
+        query, [searchable_text(hit.chunk.text, hit.section) for hit in candidates]
+    )
     hits = [
         RerankedHit(
-            hit.chunk, hit.rrf_score, hit.semantic_rank, hit.keyword_rank, score
+            hit.chunk,
+            hit.rrf_score,
+            hit.semantic_rank,
+            hit.keyword_rank,
+            score,
+            section=hit.section,
         )
         for hit, score in zip(candidates, scores, strict=True)
     ]

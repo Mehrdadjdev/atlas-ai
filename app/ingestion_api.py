@@ -30,9 +30,10 @@ from app.ingestion import (
     TextChunk,
     chunk_pdf_pages,
     chunk_plain_text,
-    extract_markdown,
+    extract_markdown_sections,
     extract_pdf,
     extract_plain_text,
+    searchable_text,
 )
 
 router = APIRouter(prefix="/ingestion", tags=["ingestion"])
@@ -75,11 +76,11 @@ def preview_document(
     embed: Annotated[bool, Query(description="Generate local embeddings.")] = False,
 ) -> IngestionPreview:
     """Preview the extracted passages and citations for one uploaded document."""
-    document_id, chunks = _read_upload(file, source_id)
+    document_id, chunks, sections = _read_upload(file, source_id)
     return IngestionPreview(
         source_id=document_id,
         chunks=chunks,
-        embeddings=_embed_preview(chunks) if embed else None,
+        embeddings=_embed_preview(chunks, sections) if embed else None,
     )
 
 
@@ -97,7 +98,7 @@ def store_document(
     source_id: Annotated[str | None, Form()] = None,
 ) -> IngestionPreview:
     """Extract, embed, and save one document under its source ID."""
-    document_id, chunks = _read_upload(file, source_id)
+    document_id, chunks, sections = _read_upload(file, source_id)
     if not chunks:
         raise HTTPException(422, "The document has no passages to save.")
     if len(chunks) > MAX_STORED_PASSAGES:
@@ -107,13 +108,14 @@ def store_document(
             f"Store up to {MAX_STORED_PASSAGES} per document.",
         )
 
-    embeddings = _embed_chunks(chunks)
+    embeddings = _embed_chunks(chunks, sections)
     document = StoredDocument(
         source_id=document_id,
         chunks=chunks,
         model=embeddings.model,
         revision=embeddings.revision,
         vectors=embeddings.vectors,
+        sections=sections,
     )
     try:
         save_document(engine, document)
@@ -170,7 +172,7 @@ def read_document(
 
 def _read_upload(
     file: UploadFile, source_id: str | None
-) -> tuple[str, list[TextChunk] | list[PdfChunk]]:
+) -> tuple[str, list[TextChunk] | list[PdfChunk], list[str | None]]:
     filename = PureWindowsPath(file.filename or "").name
     suffix = Path(filename).suffix.lower()
     if suffix not in {".txt", ".md", ".pdf"}:
@@ -181,6 +183,7 @@ def _read_upload(
         raise HTTPException(422, "Enter a nonblank document ID.")
 
     chunks: list[TextChunk] | list[PdfChunk]
+    sections: list[str | None] | None = None
     with TemporaryDirectory() as work:
         path = Path(work) / "document"
         with path.open("wb") as target:
@@ -190,7 +193,9 @@ def _read_upload(
             if suffix == ".pdf":
                 chunks = chunk_pdf_pages(extract_pdf(path, source_id=document_id))
             elif suffix == ".md":
-                chunks = extract_markdown(path, source_id=document_id)
+                chunks, sections = extract_markdown_sections(
+                    path, source_id=document_id
+                )
             else:
                 chunks = chunk_plain_text(
                     extract_plain_text(path, source_id=document_id)
@@ -200,21 +205,31 @@ def _read_upload(
         except PdfReadError as error:
             raise HTTPException(422, "Could not read the PDF.") from error
 
-    return document_id, chunks
+    return document_id, chunks, sections or [None] * len(chunks)
 
 
-def _embed_preview(chunks: list[TextChunk] | list[PdfChunk]) -> PreviewEmbeddings:
+def _embed_preview(
+    chunks: list[TextChunk] | list[PdfChunk], sections: list[str | None]
+) -> PreviewEmbeddings:
     if len(chunks) > MAX_UPLOAD_EMBEDDINGS:
         raise HTTPException(
             422, f"Embed up to {MAX_UPLOAD_EMBEDDINGS} passages at a time."
         )
-    return _embed_chunks(chunks)
+    return _embed_chunks(chunks, sections)
 
 
-def _embed_chunks(chunks: list[TextChunk] | list[PdfChunk]) -> PreviewEmbeddings:
+def _embed_chunks(
+    chunks: list[TextChunk] | list[PdfChunk], sections: list[str | None]
+) -> PreviewEmbeddings:
+    """Embed each passage under its section headings so the vector knows its subject."""
     return PreviewEmbeddings(
         model=MODEL_ID,
         revision=MODEL_REVISION,
         dimensions=MODEL_DIMENSIONS,
-        vectors=embed_passages([chunk.text for chunk in chunks]),
+        vectors=embed_passages(
+            [
+                searchable_text(chunk.text, section)
+                for chunk, section in zip(chunks, sections, strict=True)
+            ]
+        ),
     )

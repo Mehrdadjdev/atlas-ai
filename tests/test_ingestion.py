@@ -14,8 +14,10 @@ from app.ingestion import (
     chunk_pdf_pages,
     chunk_plain_text,
     extract_markdown,
+    extract_markdown_sections,
     extract_pdf,
     extract_plain_text,
+    searchable_text,
 )
 from app.token_budget import TOKEN_LIMIT, count_tokens
 
@@ -307,3 +309,95 @@ def test_chunk_pdf_divides_a_page_the_embedding_model_cannot_read_whole():
         PdfChunk("manual.pdf", 4, "\n".join([SENTENCE] * 10)),
         PdfChunk("manual.pdf", 4, "\n".join([SENTENCE] * 10)),
     ]
+
+
+def test_markdown_passages_know_the_headings_they_sit_under(tmp_path):
+    path = tmp_path / "gateway.md"
+    path.write_text(
+        "Preface.\n\n"
+        "# Gateway\n\n"
+        "Overview.\n\n"
+        "## Sandbox tier\n\n"
+        "The limit is 40 requests.\n\n"
+        "### Bursts\n\n"
+        "Rejected.\n\n"
+        "## Production tier\n\n"
+        "```sh\n# not a heading\n```\n\n"
+        "Setext title\n============\n\n"
+        "Closing.\n",
+        encoding="utf-8",
+    )
+
+    chunks, sections = extract_markdown_sections(path, source_id="gateway.md")
+
+    assert chunks == extract_markdown(path, source_id="gateway.md")
+    assert list(zip([chunk.text for chunk in chunks], sections, strict=True)) == [
+        ("Preface.", None),
+        ("# Gateway", None),
+        ("Overview.", "Gateway"),
+        ("## Sandbox tier", "Gateway"),
+        ("The limit is 40 requests.", "Gateway > Sandbox tier"),
+        ("### Bursts", "Gateway > Sandbox tier"),
+        ("Rejected.", "Gateway > Sandbox tier > Bursts"),
+        ("## Production tier", "Gateway"),
+        ("```sh\n# not a heading\n```", "Gateway > Production tier"),
+        ("Setext title\n============", None),
+        ("Closing.", "Setext title"),
+    ]
+    assert searchable_text("Rejected.", sections[6]) == (
+        "Gateway > Sandbox tier > Bursts\nRejected."
+    )
+    assert searchable_text("Preface.", None) == "Preface."
+
+
+def test_markdown_passage_keeps_its_boundaries_when_the_section_does_not_fit(tmp_path):
+    path = tmp_path / "relay.md"
+    title = "Relay retention rules for accepted messages, consumer confirmations, audits and exports"
+    paragraph = "\n".join([SENTENCE] * 16)
+    path.write_text(f"# Guide\n\n## {title}\n\n{paragraph}\n", encoding="utf-8")
+    assert count_tokens(paragraph) <= TOKEN_LIMIT
+    assert count_tokens(searchable_text(paragraph, title)) > TOKEN_LIMIT
+
+    chunks, sections = extract_markdown_sections(path, source_id="relay.md")
+
+    assert [chunk.text for chunk in chunks] == ["# Guide", f"## {title}", paragraph]
+    assert sections == [None, "Guide", None]
+
+
+def test_divided_markdown_block_leaves_room_for_its_section(tmp_path):
+    path = tmp_path / "relay.md"
+    path.write_text(
+        "# Relay\n\n## Retention\n\n" + "\n".join([SENTENCE] * 40) + "\n",
+        encoding="utf-8",
+    )
+
+    chunks, sections = extract_markdown_sections(path, source_id="relay.md")
+
+    parts = list(zip(chunks, sections, strict=True))[2:]
+    assert len(parts) == 3
+    assert {section for _, section in parts} == {"Relay > Retention"}
+    assert_fits_and_covers([chunk for chunk, _ in parts], 5, 44)
+    assert all(
+        count_tokens(searchable_text(chunk.text, section)) <= TOKEN_LIMIT
+        for chunk, section in parts
+    )
+
+
+def test_long_heading_paths_fall_back_to_the_nearest_heading_or_nothing(tmp_path):
+    path = tmp_path / "long.md"
+    long_title = " ".join(["Retention"] * 63)
+    very_long_title = " ".join(["Retention"] * 80)
+    path.write_text(
+        f"# {long_title}\n\n## Limits\n\nFirst.\n\n### {very_long_title}\n\nSecond.\n",
+        encoding="utf-8",
+    )
+
+    chunks, sections = extract_markdown_sections(path, source_id="long.md")
+
+    assert dict(zip([chunk.text for chunk in chunks], sections, strict=True)) == {
+        f"# {long_title}": None,
+        "## Limits": long_title,
+        "First.": "Limits",
+        f"### {very_long_title}": "Limits",
+        "Second.": None,
+    }

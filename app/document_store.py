@@ -1,5 +1,5 @@
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from pgvector.sqlalchemy import VECTOR
 from sqlalchemy import (
@@ -51,9 +51,13 @@ document_chunks = Table(
     Column(
         "search_terms",
         TSVECTOR,
-        Computed("to_tsvector('pg_catalog.english', text)", persisted=True),
+        Computed(
+            "to_tsvector('pg_catalog.english', coalesce(section, '') || ' ' || text)",
+            persisted=True,
+        ),
         nullable=False,
     ),
+    Column("section", Text),
     Column("start_line", Integer),
     Column("end_line", Integer),
     Column("page_number", Integer),
@@ -76,23 +80,28 @@ Index(
 
 @dataclass(frozen=True)
 class StoredDocument:
+    """A document's passages with one vector each, and one section when given."""
+
     source_id: str
     chunks: Sequence[TextChunk | PdfChunk]
     model: str
     revision: str
     vectors: list[list[float]]
+    sections: Sequence[str | None] = ()
 
 
 @dataclass(frozen=True)
 class SearchHit:
     chunk: TextChunk | PdfChunk
     similarity: float
+    section: str | None = field(default=None, kw_only=True)
 
 
 @dataclass(frozen=True)
 class KeywordHit:
     chunk: TextChunk | PdfChunk
     keyword_score: float
+    section: str | None = field(default=None, kw_only=True)
 
 
 @dataclass(frozen=True)
@@ -101,6 +110,7 @@ class HybridHit:
     rrf_score: float
     semantic_rank: int | None
     keyword_rank: int | None
+    section: str | None = field(default=None, kw_only=True)
 
 
 class DocumentAlreadyExists(Exception):
@@ -114,15 +124,17 @@ def save_document(engine: Engine, document: StoredDocument) -> None:
     if any(chunk.source_id != document.source_id for chunk in document.chunks):
         raise ValueError("every passage must have the document's source ID")
 
+    sections = document.sections or [None] * len(document.chunks)
     rows = []
-    for position, (chunk, vector) in enumerate(
-        zip(document.chunks, document.vectors, strict=True)
+    for position, (chunk, vector, section) in enumerate(
+        zip(document.chunks, document.vectors, sections, strict=True)
     ):
         rows.append(
             {
                 "source_id": document.source_id,
                 "position": position,
                 "text": chunk.text,
+                "section": section,
                 "start_line": chunk.start_line
                 if isinstance(chunk, TextChunk)
                 else None,
@@ -179,6 +191,7 @@ def load_document(engine: Engine, source_id: str) -> StoredDocument | None:
             documents.c.embedding_model,
             documents.c.embedding_revision,
             document_chunks.c.text,
+            document_chunks.c.section,
             document_chunks.c.start_line,
             document_chunks.c.end_line,
             document_chunks.c.page_number,
@@ -199,6 +212,7 @@ def load_document(engine: Engine, source_id: str) -> StoredDocument | None:
         model=rows[0].embedding_model,
         revision=rows[0].embedding_revision,
         vectors=[row.embedding for row in rows],
+        sections=[row.section for row in rows],
     )
 
 
@@ -209,7 +223,11 @@ def find_similar_chunks(
     statement = _semantic_candidates(vector, model, revision, limit)
     with engine.connect() as connection:
         return [
-            SearchHit(_read_chunk(row.source_id, row), similarity=1.0 - row.distance)
+            SearchHit(
+                _read_chunk(row.source_id, row),
+                similarity=1.0 - row.distance,
+                section=row.section,
+            )
             for row in connection.execute(statement)
         ]
 
@@ -237,7 +255,11 @@ def find_keyword_chunks(engine: Engine, *, query: str, limit: int) -> list[Keywo
     statement = _keyword_candidates(query, limit)
     with engine.connect() as connection:
         return [
-            KeywordHit(_read_chunk(row.source_id, row), keyword_score=row.keyword_score)
+            KeywordHit(
+                _read_chunk(row.source_id, row),
+                keyword_score=row.keyword_score,
+                section=row.section,
+            )
             for row in connection.execute(statement)
         ]
 
@@ -304,7 +326,11 @@ def _fuse_rankings(semantic: Sequence[Row], keyword: Sequence[Row]) -> list[Hybr
         row = rows[key]
         hits.append(
             HybridHit(
-                _read_chunk(row.source_id, row), score, semantic_rank, keyword_rank
+                _read_chunk(row.source_id, row),
+                score,
+                semantic_rank,
+                keyword_rank,
+                section=row.section,
             )
         )
     return sorted(hits, key=lambda hit: hit.rrf_score, reverse=True)
@@ -315,6 +341,7 @@ def _select_passages() -> Select:
         document_chunks.c.source_id,
         document_chunks.c.position,
         document_chunks.c.text,
+        document_chunks.c.section,
         document_chunks.c.start_line,
         document_chunks.c.end_line,
         document_chunks.c.page_number,

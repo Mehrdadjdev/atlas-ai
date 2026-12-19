@@ -72,12 +72,17 @@ class OllamaEvidenceSelector:
         self.model = model
         self.last_completion: dict = {}
 
-    def select_evidence(self, question: str, passages: list[str]) -> EvidenceDraft:
+    def select_evidence(
+        self, question: str, passages: list[str], sections: list[str | None]
+    ) -> EvidenceDraft:
         inputs = [f"Question: {json.dumps(question, ensure_ascii=False)}"]
-        inputs.extend(
-            f"Passage {number}: {json.dumps(passage, ensure_ascii=False)}"
-            for number, passage in enumerate(passages, start=1)
-        )
+        for number, (passage, section) in enumerate(
+            zip(passages, sections, strict=True), start=1
+        ):
+            label = f"Passage {number}"
+            if section:
+                label += f" (section {json.dumps(section, ensure_ascii=False)})"
+            inputs.append(f"{label}: {json.dumps(passage, ensure_ascii=False)}")
         message = self.chat_message(
             format=EvidenceDraft.model_json_schema(),
             messages=[

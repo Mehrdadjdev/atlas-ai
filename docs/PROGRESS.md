@@ -842,6 +842,23 @@ Evidence, support workflow with the frozen settings: v7 went from 39/58 to 42/58
 
 The runs used a second local Ollama 0.40.19 server on another port because a different project was using the default one. Scores are unaffected. Latencies from these runs are not comparable with earlier ones and are not recorded.
 
+### Phase 7 — Headings carried with passages
+
+Step 3 gives each Markdown passage its section, the headings above it. Migration `c3d94f7a21be` adds a nullable `section` column and rebuilds the generated keyword column to cover section and text. `extract_markdown_sections` computes the path, `searchable_text` composes what the embedding model, keyword index and reranker read, and the evidence prompt labels each passage with its section. Search hits carry `section`. The passage itself, its line range, its JSON and the quote check are unchanged.
+
+Decisions:
+
+- Keep the section beside the passage and out of its text. Prepending the heading to the text would have let the model quote a heading as evidence and would have changed every stored citation.
+- Carry the section on search hits and pass it through the workflow state. A hidden field on the passage type was tried first and rejected because `dataclasses.asdict` would have leaked it into MCP output, saved history and benchmark scoring.
+- Never divide a passage to make room for its section. Passage boundaries for all 31 corpus and fixture documents are still byte-identical, so the v7 and v8 labels remain valid.
+- Leave the system prompt alone. One explanatory sentence was tried once on v7, changed nothing and was removed.
+
+Evidence: v7 Recall@4 rose from 86.3% to 95.8% for semantic search and from 87.9% to 97.5% after reranking. The support workflow went from 42/58 to 47/58, citation recall from 81.8% to 94.5% and precision from 71.4% to 82.5%, with faithfulness at 100%. `heading-context` passes 4/4. Two cases, `multi-tier-limits` and `howto-clear-cache`, now fail with extra quotes. v5 stayed 20/20 and v6 24/24 with no changed answers.
+
+`ATLAS_TEST_POSTGRES=1 HF_HUB_OFFLINE=1 uv run --locked --extra embeddings pytest -q -W error --tb=short` passed 567 tests, including the migration backfill for a document stored before sections existed. Ruff checks passed.
+
+Limits: plain text and PDF have no sections. Documents already stored keep their old vectors until uploaded again under a new ID. An existing database needs `uv run alembic upgrade head` before this version can read it.
+
 ### Next step
 
-Carry each section's heading with its passages so that a question naming the section can find and cite the right one.
+Make keyword search contribute to hybrid retrieval: it requires every query word today and finds 22.9% of v7 evidence.
