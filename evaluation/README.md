@@ -225,6 +225,10 @@ Use `--repeats 3` for repeated trials over the same corpus. The report retains i
 
 Use `HF_HUB_OFFLINE=1 uv run --locked --extra embeddings python -m evaluation.workflow --version v6 --extended --output /tmp/atlas-support` and repeat with `v5`. The Tools screen and this runner use the same graph with source-specific ranking. [Support v6](../frontend/public/evaluation/answers-v6-extended.json) expands the suffix allowlist and treats product pricing as a documentation topic. [Support v5](../frontend/public/evaluation/answers-v5-extended.json) checks for regressions. These are development results on known cases.
 
+### Linux CPU run
+
+The [Linux inference workflow](../.github/workflows/linux-inference.yml) reruns the frozen v6 support workflow on a GitHub-hosted x86_64 runner with the same Ollama version and model digest. [Run 50480312567](https://github.com/Mehrdadjdev/atlas-ai/actions/runs/50480312567) on four Intel Xeon CPUs passed 24/24, as the committed Apple Silicon report does. Median latency was 10.2 seconds against 1.5 seconds locally. It is a single run on shared hardware. Start it from the Actions tab to repeat the measurement. The report is not committed, so the dashboard still shows the local runs.
+
 ## Local MLflow tracking
 
 ```sh
