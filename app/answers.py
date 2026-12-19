@@ -1,3 +1,4 @@
+import re
 from dataclasses import dataclass
 from typing import Annotated, Literal, Protocol
 
@@ -66,12 +67,13 @@ def answer_from_passages(
         if selected.passage > len(passages):
             return Answer("abstained", None, [])
         chunk = passages[selected.passage - 1]
-        if selected.quote not in chunk.text:
+        quote = _passage_wording(selected.quote, chunk.text)
+        if quote is None:
             return Answer("abstained", None, [])
-        key = (selected.passage, selected.quote)
+        key = (selected.passage, quote)
         if key not in seen:
             seen.add(key)
-            citations.append(AnswerCitation(len(citations) + 1, selected.quote, chunk))
+            citations.append(AnswerCitation(len(citations) + 1, quote, chunk))
 
     if not citations:
         return Answer("abstained", None, [])
@@ -80,3 +82,17 @@ def answer_from_passages(
         f"{citation.quote} [{citation.number}]" for citation in citations
     )
     return Answer("answered", answer, citations)
+
+
+def _passage_wording(quote: str, text: str) -> str | None:
+    """Return the quote as the passage words it, or None when the passage lacks it.
+
+    A model often returns a sentence that wraps across lines with a space in place of
+    the line break. Only whitespace may differ. The citation shows the passage's own
+    characters, so it stays a verbatim extract.
+    """
+    if quote in text:
+        return quote
+    words = r"\s+".join(re.escape(word) for word in quote.split())
+    match = re.search(words, text)
+    return match.group() if match else None

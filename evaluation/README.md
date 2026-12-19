@@ -320,6 +320,19 @@ Passage boundaries for every document in the v1 to v8 corpora are byte-identical
 
 Limits: a divided table keeps its header row only in the first part. Saving is one synchronous request, and a worst-case document of 512 full-length passages took 23 seconds to embed on Apple Silicon. A document already stored is not re-divided, and there is still no route to replace one.
 
+### Quotes that wrap across lines
+
+Finding 4 was that a correct quote was thrown away when the model returned a wrapped sentence with a space in place of the line break. The check now accepts a quote whose words appear in the passage in the same order with only whitespace differing, and the citation shows the passage's own characters, line break included. Case, punctuation and word order must still match exactly, and an answer is still built only from text copied out of a passage.
+
+| Support workflow | v7 before | v7 after | v5 | v6 |
+| --- | ---: | ---: | ---: | ---: |
+| Passed | 39/58 | 42/58 | 20/20, unchanged | 24/24, unchanged |
+| Citation recall | 76.4% | 81.8% | | |
+| Citation precision | 70.0% | 71.4% | | |
+| Faithfulness | 100% | 100% | | |
+
+The three cases that changed are the three the stage table listed as "abstained with evidence": `wrapped-cleanup`, `wrapped-link` and `typo-export-range`. No other case changed its answer in v5, v6 or v7, so runs with temperature 0 and a fixed seed repeated exactly on this machine.
+
 ## Local MLflow tracking
 
 ```sh

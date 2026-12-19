@@ -834,6 +834,14 @@ Evidence: the ingestion probe saved README.md (84 passages), docs/DEPLOYMENT.md 
 
 Limits: a divided table keeps its header row only in its first part. Saving stays synchronous. Stored documents are not re-divided.
 
+### Phase 7 — Quotes that wrap across lines
+
+Step 2 accepts a quote that differs from the passage only in whitespace and cites the passage's own wording. `app/answers.py` first tries the exact match, then matches the quote's words with any whitespace between them. Case, punctuation and order must still match, so the answer remains a verbatim extract.
+
+Evidence, support workflow with the frozen settings: v7 went from 39/58 to 42/58, citation recall from 76.4% to 81.8%, faithfulness stayed 100%. The fixed cases are `wrapped-cleanup`, `wrapped-link` and `typo-export-range`, exactly the three diagnosed as "abstained with evidence". v5 stayed 20/20 and v6 24/24, and no other case in the three sets changed its answer.
+
+The runs used a second local Ollama 0.40.19 server on another port because a different project was using the default one. Scores are unaffected. Latencies from these runs are not comparable with earlier ones and are not recorded.
+
 ### Next step
 
-Accept a quote that differs from the passage only in line breaks and spaces, and cite the passage's own wording.
+Carry each section's heading with its passages so that a question naming the section can find and cite the right one.

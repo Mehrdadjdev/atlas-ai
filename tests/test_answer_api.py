@@ -87,12 +87,38 @@ def test_answer_uses_verbatim_quotes_and_server_owned_citations(
     ]
 
 
+def test_answer_cites_the_passage_wording_when_only_whitespace_differs(
+    answer_context, monkeypatch
+):
+    joined = EvidenceSelection(
+        passage=2, quote="Verify the worker status.  End of checklist."
+    )
+    monkeypatch.setattr(
+        answer_context,
+        "select_evidence",
+        lambda *_args: EvidenceDraft(evidence=[joined, joined]),
+    )
+
+    response = client.post("/answer", json={"question": "How do I recover?"})
+
+    wording = "Verify the worker status.\nEnd of checklist."
+    result = response.json()
+    assert wording in TEXT.text
+    assert result["status"] == "answered"
+    assert result["answer"] == f"{wording} [1]"
+    assert [citation["quote"] for citation in result["citations"]] == [wording]
+
+
 @pytest.mark.parametrize(
     "evidence",
     [
         [],
         [EvidenceSelection(passage=3, quote=PDF.text)],
         [EvidenceSelection(passage=2, quote=PDF.text)],
+        [EvidenceSelection(passage=2, quote="verify the worker status.")],
+        [EvidenceSelection(passage=2, quote="Verify worker status.")],
+        [EvidenceSelection(passage=2, quote="Checklist End of checklist.")],
+        [EvidenceSelection(passage=2, quote="Verify the workerstatus.")],
     ],
 )
 def test_answer_abstains_when_evidence_is_missing_or_invalid(
