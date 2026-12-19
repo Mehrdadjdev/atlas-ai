@@ -877,30 +877,42 @@ Evidence: a replay on recorded answers predicted two v7 near-miss cases fixed an
 
 The target of five of six near-miss cases was missed: three pass. The remaining three differ in an ordinary word, which a pattern cannot catch and qwen3:4b cannot judge reliably.
 
-### Phase 7 — Final measurement and holdout
+### Phase 7 — Final measurement, a late regression and the holdout
 
 [Results](../evaluation/README.md#results-at-the-end-of-phase-7). Support workflow, single runs, frozen model settings:
 
-| Set | Before | After | Citation precision | Citation recall | Correct abstentions |
-| --- | ---: | ---: | --- | --- | --- |
-| v7 stress, tuned on | 39/58 | 49/58 | 70.0% to 86.7% | 76.4% to 94.5% | 5/10 to 7/10 |
-| v8 holdout, run once each | 31/42 | 32/42 | 70.2% to 81.8% | 80.5% to 87.8% | 4/7 to 6/7 |
-| v5 and v6 regression | 20/20, 24/24 | 20/20, 24/24 | 100% | 100% | all |
+| Set | Before | First run | Final | Citation precision | Correct abstentions |
+| --- | ---: | ---: | ---: | --- | --- |
+| v7 stress, tuned on | 39/58 | 49/58 | 48/58 | 70.0% to 81.3% | 5/10 to 7/10 |
+| v8 holdout | 31/42 | 32/42 | 31/42 | 70.2% to 81.4% | 4/7 to 6/7 |
+| v1 and v2 Ask path | 12/14, 9/10 | 13/14, 7/10 | 13/14, 9/10 | | |
+| v4 masking, v5, v6 | unchanged | unchanged | unchanged | | |
 
-Faithfulness stayed at 100% everywhere. The Ask path on v7 went from 38/58 to 47/58. The v8 baseline ran in a detached worktree at the sealing commit, and the final run followed directly on the same machine.
+Faithfulness stayed at 100% everywhere. The v8 baseline ran in a detached worktree at the sealing commit, and the first run followed directly on the same machine.
 
-Lesson: v7 gained ten cases and the holdout gained one. On the holdout three cases were fixed and two were lost, both abstentions where the right passage was ranked first and the model returned no usable quote. The fixes are real, as the citation and abstention numbers on both sets show, but choosing them from v7 failures made v7 an optimistic measure. v8 has now been used and is no longer a holdout.
+What went wrong in the process: the plan required v1 to v6 to stay unchanged, and only v5, v6 and v7 were rerun during the steps. The claim that v1 to v4 hold plain text only was false, since v1 and v2 each include a Markdown document. Rerunning them after the holdout run showed v2 at 7/10. With section labels in the prompt the model rewrote "20 seconds" as "2:00 seconds" and answered a question the documents do not cover.
 
-`ATLAS_TEST_POSTGRES=1 HF_HUB_OFFLINE=1 uv run --locked --extra embeddings pytest -q -W error --tb=short` passed 586 tests, including a test that rebuilds the scores of the v7 and v8 workflow reports, before and after, from their recorded evidence. `npm --prefix frontend test` passed 27 browser tests with the five new reports in the Evaluation tab. Ruff checks passed.
+Fix: `answer_from_passages` shows sections to the evidence model only when the retrieved passages come from at least two different sections. Of four measured variants it is the one that restores v2, keeps the v1 gain and loses the fewest v7 cases. v2 returned to 9/10, v1 stayed at 13/14 and v7 went from 49/58 to 48/58, where one injection case now quotes a planted sentence next to the right answer.
+
+Lessons:
+
+- v7 gained nine cases and the holdout gained none. Three holdout cases were fixed and three lost. Citation precision and correct refusals improved on both sets. Fixes chosen from v7 failures made v7 an optimistic measure.
+- A replay of the three lost holdout cases found the cause. In two the model rewrote a number while section labels were shown, "400 days" as "40:00 days", and quote verification rejected the quote. Verification did its job, since no wrong number reached an answer. The label still costs correct answers.
+- Run every earlier benchmark before the one-shot holdout run. The first v8 run at 32/42 is the only clean holdout measurement. The final run at 31/42 came after its results were known.
+- The laptop slept on battery during part of the session, so latency from it is not comparable. On mains power at the end the v7 median was 2.2 seconds against 2.4 seconds before the phase.
+
+`ATLAS_TEST_POSTGRES=1 HF_HUB_OFFLINE=1 uv run --locked --extra embeddings pytest -q -W error --tb=short` passed 593 tests, including a test that rebuilds the scores of five v7 and v8 workflow reports from their recorded evidence. `npm --prefix frontend test` passed 27 browser tests with the six new reports in the Evaluation tab. Ruff checks passed.
 
 ### Phase 7 status
 
-Complete. Five steps shipped: realistic document sizes, whitespace-tolerant quotes, sections carried with passages, any-word keyword matching in hybrid search and a code and version check. Two planned checks were missed and are recorded as such: hybrid Recall@4 is not above semantic on v7, and near-miss abstention reached three of six.
+Complete. Five steps shipped: realistic document sizes, whitespace-tolerant quotes, sections carried with passages, any-word keyword matching in hybrid search and a code and version check. Three planned checks were missed and are recorded as such: hybrid Recall@4 is not above semantic on v7, near-miss abstention reached three of six, and the holdout pass count did not rise.
 
-Open weaknesses, in the order the evidence suggests: answers with extra quotes, near-miss questions that differ in an ordinary word, questions needing more than four passages, questions in another language, tables that lose their header when divided, and sections for plain text and PDF.
+Open weaknesses, in the order the evidence suggests: numbers rewritten by the evidence model when section labels are shown, answers with extra quotes including one planted sentence, near-miss questions that differ in an ordinary word, questions needing more than four passages, questions in another language, tables that lose their header when divided, and sections for plain text and PDF.
+
+An existing database needs `uv run alembic upgrade head` before this version can read it. Documents stored earlier keep their old vectors and have no sections until they are uploaded again under a new ID.
 
 Repository note: commit messages from `3acd01b` onwards were rewritten on 2026-12-19 to correct their metadata. File contents and dates are unchanged. Commit hashes cited in this log are the new ones. The linked CI runs and the archive file names in recorded commands refer to the same content under its earlier hashes.
 
 ### Next step
 
-Decide what Phase 8 should address. The evidence points first at answer precision: a larger evidence model or a trained verifier, measured on a new holdout written before any tuning.
+Decide the scope of Phase 8. The evidence points first at the evidence model itself: test a label format or a larger local model that keeps numbers intact, on a new holdout written before any tuning.
