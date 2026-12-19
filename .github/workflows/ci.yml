@@ -78,3 +78,34 @@ jobs:
 
       - name: Build and test the question and citation flows
         run: npm test
+
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.12.10"
+          require-checksums: true
+          enable-cache: false
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Install locked frontend dependencies
+        run: npm --prefix frontend ci
+
+      - name: Build the release archive
+        run: bash deploy/package.sh
+
+      - name: Install the archive on Linux and check the protected site
+        run: bash deploy/smoke.sh .atlas/atlas-*.tar.gz
