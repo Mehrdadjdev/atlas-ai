@@ -19,9 +19,17 @@ Open http://127.0.0.1:8080/ and enter a reader key. Confirm the editor key can i
 
 From a clean checkout after `npm --prefix frontend ci`, run `bash deploy/package.sh`. The archive contains the committed runtime, migrations, deployment files, documentation, lockfile and freshly built UI. Credentials, development environments and tracking databases stay outside the package. Verify the printed SHA-256 digest after transfer.
 
+Check the archive before using it. The smoke script extracts it into an empty directory, starts a disposable PostgreSQL project, installs the locked runtime, applies migrations and serves the protected site with the command from the systemd unit. It checks the built UI, the public reports, key and role enforcement, and authenticated reads from the migrated database. It removes its database and files on exit.
+
+```sh
+bash deploy/smoke.sh .atlas/atlas-<commit>.tar.gz
+```
+
+Set `POSTGRES_PORT` and `ATLAS_SMOKE_PORT` when ports 5432 and 8080 are in use, for example beside a development database. CI builds the archive and runs this script on Ubuntu 24.04 x86_64 for pushes and pull requests to main. The script does not download models, call Ollama, index a document or install the systemd unit.
+
 ## Optional AWS host
 
-[private-host.yaml](../deploy/private-host.yaml) defines one EC2 instance, encrypted root disk, a security group without ingress and an instance profile for Systems Manager. The template creates infrastructure only. It has been linted locally. A live cloud deployment has not been verified.
+[private-host.yaml](../deploy/private-host.yaml) defines one EC2 instance, encrypted root disk, a security group without ingress and an instance profile for Systems Manager. The template creates infrastructure only. It has been linted locally. The release archive installs and serves on Linux in CI. A live cloud deployment and the systemd unit have not been verified.
 
 Before provisioning, confirm the personal AWS account, region, compute, disk, egress and network charges. Set a budget alarm and an explicit cleanup time. Use an existing VPC and private subnet with outbound connectivity for package downloads and Systems Manager. Choose a trusted Ubuntu 24.04 x86_64 AMI with SSM Agent and the root device named in the template. The host size is a starting point for CPU inference. Performance is unmeasured.
 
