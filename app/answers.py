@@ -73,10 +73,9 @@ def answer_from_passages(
     if not passages:
         return Answer("abstained", None, [])
 
+    sections = sections or [None] * len(passages)
     draft = selector.select_evidence(
-        question,
-        [passage.text for passage in passages],
-        sections or [None] * len(passages),
+        question, [passage.text for passage in passages], _telling_sections(sections)
     )
     citations = []
     seen = set()
@@ -94,15 +93,23 @@ def answer_from_passages(
 
     if not citations:
         return Answer("abstained", None, [])
-    if not _evidence_names_the_subject(
-        question, citations, passages, sections or [None] * len(passages)
-    ):
+    if not _evidence_names_the_subject(question, citations, passages, sections):
         return Answer("abstained", None, [])
 
     answer = "\n\n".join(
         f"{citation.quote} [{citation.number}]" for citation in citations
     )
     return Answer("answered", answer, citations)
+
+
+def _telling_sections(sections: list[str | None]) -> list[str | None]:
+    """Show sections to the model only when they tell the passages apart.
+
+    A label changes how a small model reads a prompt. On passages that share one
+    section it adds nothing, and it was measured to cost correct answers.
+    """
+    distinct = {section for section in sections if section}
+    return sections if len(distinct) > 1 else [None] * len(sections)
 
 
 def _passage_wording(quote: str, text: str) -> str | None:

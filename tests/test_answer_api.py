@@ -39,7 +39,7 @@ def answer_context(monkeypatch):
         assert query == "How do I recover?"
         assert limit == 4
         return [
-            RerankedHit(PDF, 0.03, 1, 1, 5.0),
+            RerankedHit(PDF, 0.03, 1, 1, 5.0, section="Guide > Restart"),
             RerankedHit(TEXT, 0.02, 2, None, 4.0, section="Guide > Checklist"),
         ]
 
@@ -53,7 +53,7 @@ def test_answer_uses_verbatim_quotes_and_server_owned_citations(
     def select(question, passages, sections):
         assert question == "How do I recover?"
         assert passages == [PDF.text, TEXT.text]
-        assert sections == [None, "Guide > Checklist"]
+        assert sections == ["Guide > Restart", "Guide > Checklist"]
         verify = EvidenceSelection(passage=2, quote="Verify the worker status.")
         return EvidenceDraft(
             evidence=[EvidenceSelection(passage=1, quote=PDF.text), verify, verify]
@@ -224,3 +224,45 @@ def test_code_or_version_may_be_named_by_the_section_document_or_another_quote()
     # Each error code must be covered, while one matching version is enough.
     codes = TextChunk("errors.txt", 1, 1, "GW-1042 means the upstream refused.")
     assert answer_status("Compare GW-1042 and GW-3001.", [codes]) == "abstained"
+
+
+@pytest.mark.parametrize(
+    ("sections", "shown"),
+    [
+        (
+            ["Guide > Sandbox", "Guide > Production"],
+            ["Guide > Sandbox", "Guide > Production"],
+        ),
+        (["Guide", "Guide"], [None, None]),
+        (["Guide", None], [None, None]),
+        ([None, None], [None, None]),
+        (None, [None, None]),
+    ],
+)
+def test_model_sees_sections_only_when_they_tell_passages_apart(sections, shown):
+    seen = []
+
+    class Selector:
+        def select_evidence(self, question, passages, sections):
+            seen.append(sections)
+            return EvidenceDraft(evidence=[])
+
+    answers.answer_from_passages(
+        Selector(),
+        question="What is the limit?",
+        passages=[TEXT, TEXT],
+        sections=sections,
+    )
+
+    assert seen == [shown[:2]]
+
+
+def test_hidden_section_still_names_the_version_asked_about():
+    limit = TextChunk("scheduler.md", 5, 5, "The maximum runtime is 6 hours.")
+
+    assert (
+        answer_status(
+            "What is the runtime in 4.2?", [limit], ["Scheduler > Release 4.2"]
+        )
+        == "answered"
+    )

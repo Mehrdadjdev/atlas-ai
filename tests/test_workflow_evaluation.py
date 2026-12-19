@@ -200,7 +200,8 @@ def test_masked_question_reaches_all_stages_once(monkeypatch, keep_type, marker)
     assert model.chat_message.call_args.kwargs["messages"][-1]["content"] == expected
     tool.assert_called_once()
     assert tool.call_args.args[1].query == expected
-    model.select_evidence.assert_called_once_with(expected, [chunk.text], ["Limits"])
+    # One section tells nothing apart, so the model is not shown it.
+    model.select_evidence.assert_called_once_with(expected, [chunk.text], [None])
     assert state["result"].answer.status == "abstained"
     assert not state["result"].answer.citations
 
