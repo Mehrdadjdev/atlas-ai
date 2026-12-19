@@ -859,6 +859,16 @@ Evidence: v7 Recall@4 rose from 86.3% to 95.8% for semantic search and from 87.9
 
 Limits: plain text and PDF have no sections. Documents already stored keep their old vectors until uploaded again under a new ID. An existing database needs `uv run alembic upgrade head` before this version can read it.
 
+### Phase 7 — Keyword search that contributes
+
+Step 4 of the work, listed fifth in the plan and moved ahead of abstention because the section change had already altered the keyword index. The keyword half of hybrid search now matches any word of the question and ranks passages that hold more of the words close together. `_keyword_candidates(..., any_term=True)` rewrites the `plainto_tsquery` form from AND to OR. `POST /search/keyword` keeps web search syntax.
+
+Evidence on v7: the keyword half alone found 49 of 55 expected passages in its top 4, up from 11. Hybrid MRR rose from 0.826 to 0.872 and is now above semantic at 0.837. Hybrid Recall@4 moved from 95.8% to 94.6%, so the planned check "hybrid recall above semantic" is not met on that metric. Reranked retrieval is unchanged at 97.5% because 54 of 55 passages already reached the reranker. The support workflow on v7 stays 47/58. A comparison without the language model showed identical top-four passages for all 44 questions of v5 and v6 under both query forms.
+
+Decision: keep the change and leave the rank fusion constants alone. Tuning them to v7 would fit the one set where semantic search already finds nearly everything.
+
+Operational lesson: these runs were slow because the laptop slept on battery and woke for about 20 seconds every five minutes. Latency from this session is not recorded.
+
 ### Next step
 
-Make keyword search contribute to hybrid retrieval: it requires every query word today and finds 22.9% of v7 evidence.
+Abstain when the evidence lacks the error code, version or qualifier that the question names.
