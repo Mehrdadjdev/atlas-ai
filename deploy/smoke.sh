@@ -3,15 +3,37 @@
 # Usage: bash deploy/smoke.sh .atlas/atlas-<commit>.tar.gz
 # Starts its own disposable PostgreSQL project and removes it on exit.
 # Set POSTGRES_PORT and ATLAS_SMOKE_PORT when the default ports are in use.
+#
+# ATLAS_SMOKE_UNIT=1 installs under /opt/atlas as a new atlas user and starts deploy/atlas.service.
+# That mode needs Linux with systemd and sudo. It refuses to touch an existing installation.
+# Use it only on a disposable machine.
 set -euo pipefail
 
 archive="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
-port="${ATLAS_SMOKE_PORT:-8080}"
-base="http://127.0.0.1:$port"
+unit="${ATLAS_SMOKE_UNIT:-}"
 project="atlas-smoke-$$"
 work="$(mktemp -d)"
-root="$work/atlas"
 server=""
+installed=""
+
+fail() {
+  echo "FAIL $1" >&2
+  exit 1
+}
+
+if [[ -n "$unit" ]]; then
+  root=/opt/atlas
+  port=8080
+  as_admin() { sudo "$@"; }
+  as_service() { sudo -u atlas -H "$@"; }
+else
+  root="$work/atlas"
+  port="${ATLAS_SMOKE_PORT:-8080}"
+  export POSTGRES_PORT="${POSTGRES_PORT:-5432}"
+  as_admin() { "$@"; }
+  as_service() { "$@"; }
+fi
+base="http://127.0.0.1:$port"
 
 cleanup() {
   status=$?
@@ -19,21 +41,29 @@ cleanup() {
     kill "$server" 2>/dev/null || true
     wait "$server" 2>/dev/null || true
   fi
-  if [[ $status -ne 0 && -f "$work/site.log" ]]; then
+  if [[ $status -ne 0 ]]; then
     echo "--- last site log lines" >&2
-    tail -n 40 "$work/site.log" >&2
+    if [[ -n "$installed" ]]; then
+      sudo journalctl -u atlas.service -n 40 --no-pager >&2 || true
+    elif [[ -f "$work/site.log" ]]; then
+      tail -n 40 "$work/site.log" >&2
+    fi
+  fi
+  if [[ -n "$installed" ]]; then
+    sudo systemctl disable --now atlas.service >/dev/null 2>&1 || true
+    sudo rm -f /etc/systemd/system/atlas.service
+    sudo systemctl daemon-reload || true
   fi
   if [[ -f "$root/compose.yaml" ]]; then
-    (cd "$root" && docker compose -p "$project" down --volumes) >/dev/null 2>&1 || true
+    (cd "$root" && as_admin docker compose -p "$project" down --volumes) >/dev/null 2>&1 || true
+  fi
+  if [[ -n "$installed" ]]; then
+    sudo rm -rf /opt/atlas
+    sudo userdel --remove atlas >/dev/null 2>&1 || true
   fi
   rm -rf "$work"
 }
 trap cleanup EXIT
-
-fail() {
-  echo "FAIL $1" >&2
-  exit 1
-}
 
 # Keep generated credentials out of public CI logs.
 mask() {
@@ -49,46 +79,80 @@ expect() {
   echo "ok   $name"
 }
 
+running() {
+  if [[ -n "$unit" ]]; then
+    systemctl is-active --quiet atlas.service
+  else
+    kill -0 "$server" 2>/dev/null
+  fi
+}
+
 if tar -tzf "$archive" | grep -E '(^|/)(\.env|\.git|\.venv|\.atlas|node_modules)(/|$)'; then
   fail "the archive contains private or development files"
 fi
 echo "ok   archive excludes credentials and development files"
 
-mkdir "$root"
-tar -xzf "$archive" -C "$root"
+uv="$(command -v uv)"
+if [[ -n "$unit" ]]; then
+  [[ "$(uname -s)" == "Linux" ]] || fail "unit mode needs Linux with systemd"
+  if [[ -e /opt/atlas || -e /etc/systemd/system/atlas.service ]] || id atlas >/dev/null 2>&1; then
+    fail "unit mode refuses to replace an existing installation or atlas user"
+  fi
+  installed=1
+  sudo useradd --system --create-home --home-dir /home/atlas --shell /usr/sbin/nologin atlas
+  sudo mkdir "$root"
+  sudo tar -xzf "$archive" -C "$root"
+  sudo chown -R atlas:atlas "$root"
+else
+  mkdir "$root"
+  tar -xzf "$archive" -C "$root"
+fi
 cd "$root"
 unset VIRTUAL_ENV
 
-export POSTGRES_PORT="${POSTGRES_PORT:-5432}"
-POSTGRES_PASSWORD="$(openssl rand -hex 24)"
-mask "$POSTGRES_PASSWORD"
-export POSTGRES_PASSWORD
-docker compose -p "$project" up -d --wait --wait-timeout 60 postgres
+# The guide keeps the database password in a private .env file readable by the service account.
+password="$(openssl rand -hex 24)"
+mask "$password"
+printf 'POSTGRES_PASSWORD=%s\n' "$password" | as_service sh -c 'umask 077 && cat > .env'
+as_admin docker compose -p "$project" up -d --wait --wait-timeout 60 postgres
 
-uv sync --locked --extra embeddings --no-dev
-.venv/bin/python -c "import sentence_transformers, torch"
+as_service "$uv" sync --locked --extra embeddings --no-dev
+as_service .venv/bin/python -c "import sentence_transformers, torch"
 echo "ok   embedding runtime imports"
-.venv/bin/alembic upgrade head
+as_service .venv/bin/alembic upgrade head
 
-keys="$(.venv/bin/python -m app.access --database atlas_ai --output .atlas/access.json)"
+keys="$(as_service .venv/bin/python -m app.access --database atlas_ai --output .atlas/access.json)"
 reader="$(awk '$1 == "reader" { print $2 }' <<<"$keys")"
 editor="$(awk '$1 == "editor" { print $2 }' <<<"$keys")"
 mask "$reader"
 mask "$editor"
 
-# Same command as deploy/atlas.service apart from the port.
-ATLAS_MODE=protected ATLAS_ACCESS_FILE="$root/.atlas/access.json" HF_HUB_OFFLINE=1 \
-  .venv/bin/python -m uvicorn app.site:create_site --factory \
-  --host 127.0.0.1 --port "$port" --no-access-log >"$work/site.log" 2>&1 &
-server=$!
+if [[ -n "$unit" ]]; then
+  sudo install -m 644 deploy/atlas.service /etc/systemd/system/atlas.service
+  sudo systemctl daemon-reload
+  sudo systemctl enable --now atlas.service
+else
+  # Same command as deploy/atlas.service apart from the port.
+  ATLAS_MODE=protected ATLAS_ACCESS_FILE="$root/.atlas/access.json" HF_HUB_OFFLINE=1 \
+    .venv/bin/python -m uvicorn app.site:create_site --factory \
+    --host 127.0.0.1 --port "$port" --no-access-log >"$work/site.log" 2>&1 &
+  server=$!
+fi
 
 for _ in $(seq 60); do
   if curl -fsS -o /dev/null "$base/api/health" 2>/dev/null; then break; fi
-  kill -0 "$server" 2>/dev/null || fail "the site exited during startup"
+  running || fail "the site exited during startup"
   sleep 1
 done
 # A different process on the same port must not satisfy the checks.
-kill -0 "$server" 2>/dev/null || fail "the site is not running"
+running || fail "the site is not running"
+
+if [[ -n "$unit" ]]; then
+  pid="$(systemctl show -p MainPID --value atlas.service)"
+  [[ "$(ps -o user= -p "$pid" | tr -d ' ')" == "atlas" ]] || fail "the unit does not run as the atlas user"
+  [[ "$(systemctl is-enabled atlas.service)" == "enabled" ]] || fail "the unit is not enabled for restarts"
+  echo "ok   systemd unit is enabled and runs as the atlas user"
+fi
 
 expect 200 "health without a key" "$base/api/health"
 expect 200 "built index" -D "$work/headers" "$base/"
