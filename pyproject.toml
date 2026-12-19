@@ -16,6 +16,7 @@ dependencies = [
     "pydantic-settings>=2.16.4",
     "pypdf>=7.3.1",
     "sqlalchemy>=2.1.10",
+    "tokenizers>=0.23.3",
 ]
 
 [project.scripts]

@@ -106,7 +106,7 @@ uv run --extra embeddings python -m app.embeddings
 uv run --extra embeddings uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-In [the upload preview](http://127.0.0.1:8000/docs#/ingestion/preview_document), set `embed` to `true` before selecting **Execute**. Each passage gets a normalized 384-dimensional vector. `embeddings.vectors[0]` corresponds to `chunks[0]`, including that chunk's citation. Inference uses the cached model on the CPU. The preview accepts up to 32 passages and returns an error if a passage exceeds the model's 256-token limit.
+In [the upload preview](http://127.0.0.1:8000/docs#/ingestion/preview_document), set `embed` to `true` before selecting **Execute**. Each passage gets a normalized 384-dimensional vector. `embeddings.vectors[0]` corresponds to `chunks[0]`, including that chunk's citation. Inference uses the cached model on the CPU. The preview embeds up to 32 passages. Saving a document accepts up to 512. A paragraph, table or code block longer than the model's 256-token limit is divided at line ends, or between sentences when it is a single line, so each vector covers the whole passage it cites.
 
 ### Save and read back a document
 

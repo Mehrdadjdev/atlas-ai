@@ -1,4 +1,5 @@
 from codecs import BOM_UTF8
+from itertools import pairwise
 from pathlib import Path
 
 import pytest
@@ -16,6 +17,7 @@ from app.ingestion import (
     extract_pdf,
     extract_plain_text,
 )
+from app.token_budget import TOKEN_LIMIT, count_tokens
 
 
 @pytest.mark.parametrize(
@@ -209,3 +211,99 @@ def test_chunk_pdf_preserves_pages_across_splits():
 def test_chunk_pdf_rejects_nonpositive_line_limit_without_pages():
     with pytest.raises(ValueError, match="max_lines"):
         chunk_pdf_pages([], max_lines=0)
+
+
+SENTENCE = (
+    "The relay keeps a copy of every accepted message until the consumer confirms it."
+)
+
+
+def assert_fits_and_covers(chunks, first_line, last_line):
+    assert all(count_tokens(chunk.text) <= TOKEN_LIMIT for chunk in chunks)
+    assert chunks[0].start_line == first_line
+    assert chunks[-1].end_line == last_line
+    for previous, following in pairwise(chunks):
+        assert following.start_line == previous.end_line + 1
+
+
+def test_chunk_divides_a_group_the_embedding_model_cannot_read_whole():
+    lines = [TextLine("guide", number, SENTENCE) for number in range(1, 21)]
+
+    chunks = chunk_plain_text(lines)
+
+    assert [(chunk.start_line, chunk.end_line) for chunk in chunks] == [
+        (1, 10),
+        (11, 20),
+    ]
+    assert chunks[0].text == "\n".join([SENTENCE] * 10)
+    assert_fits_and_covers(chunks, 1, 20)
+
+
+def test_chunk_cuts_one_long_line_between_sentences_and_cites_that_line():
+    lines = [
+        TextLine("guide", 1, "Intro."),
+        TextLine("guide", 2, " ".join([SENTENCE] * 22)),
+        TextLine("guide", 3, "Outro."),
+    ]
+
+    chunks = chunk_plain_text(lines)
+
+    assert chunks == [
+        TextChunk("guide", 1, 1, "Intro."),
+        TextChunk("guide", 2, 2, " ".join([SENTENCE] * 11)),
+        TextChunk("guide", 2, 2, " ".join([SENTENCE] * 11)),
+        TextChunk("guide", 3, 3, "Outro."),
+    ]
+
+
+def test_extract_markdown_divides_a_long_table_at_row_ends(tmp_path):
+    path = tmp_path / "codes.md"
+    rows = [
+        f"| E{number:03} | The relay rejected request type {number}. |"
+        for number in range(60)
+    ]
+    path.write_text(
+        "# Codes\n\n| Code | Meaning |\n| --- | --- |\n" + "\n".join(rows) + "\n",
+        encoding="utf-8",
+    )
+
+    heading, *table = extract_markdown(path, source_id="codes.md")
+
+    assert heading == TextChunk("codes.md", 1, 1, "# Codes")
+    assert len(table) > 1
+    assert_fits_and_covers(table, 3, 64)
+    assert "\n".join(chunk.text for chunk in table).splitlines()[2:] == rows
+
+
+def test_extract_markdown_divides_a_long_code_block_without_blank_edges(tmp_path):
+    path = tmp_path / "commands.md"
+    commands = [
+        f"relayctl queue inspect --shard {number} --verbose" if number % 5 else ""
+        for number in range(1, 81)
+    ]
+    path.write_text("```sh\n" + "\n".join(commands) + "\n```\n", encoding="utf-8")
+
+    chunks = extract_markdown(path, source_id="commands.md")
+
+    assert len(chunks) > 1
+    assert all(count_tokens(chunk.text) <= TOKEN_LIMIT for chunk in chunks)
+    assert all(chunk.text == chunk.text.strip("\n") for chunk in chunks)
+    assert all(
+        chunk.text.count("\n") == chunk.end_line - chunk.start_line for chunk in chunks
+    )
+    assert [line for chunk in chunks for line in chunk.text.splitlines() if line] == [
+        "```sh",
+        *[command for command in commands if command],
+        "```",
+    ]
+
+
+def test_chunk_pdf_divides_a_page_the_embedding_model_cannot_read_whole():
+    page = PdfPage("manual.pdf", 4, "\n".join([SENTENCE] * 20))
+
+    chunks = chunk_pdf_pages([page])
+
+    assert chunks == [
+        PdfChunk("manual.pdf", 4, "\n".join([SENTENCE] * 10)),
+        PdfChunk("manual.pdf", 4, "\n".join([SENTENCE] * 10)),
+    ]

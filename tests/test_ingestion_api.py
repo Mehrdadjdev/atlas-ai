@@ -12,7 +12,9 @@ from app.embeddings import (
     MODEL_REVISION,
     EmbeddingModelUnavailable,
 )
+from app.ingestion_api import MAX_STORED_PASSAGES
 from app.main import app
+from app.token_budget import TOKEN_LIMIT, count_tokens
 
 client = TestClient(app)
 
@@ -135,6 +137,27 @@ def test_preview_rejects_too_many_passages_for_embeddings():
     assert response.json() == {"detail": "Embed up to 32 passages at a time."}
 
 
+def test_preview_divides_passages_to_fit_the_embedding_model(monkeypatch):
+    sentence = "The relay keeps every accepted message until the consumer confirms it. "
+
+    def embed(texts):
+        assert len(texts) == 2
+        assert all(count_tokens(text) <= TOKEN_LIMIT for text in texts)
+        return [[1.0] * MODEL_DIMENSIONS] * len(texts)
+
+    monkeypatch.setattr(ingestion_api, "embed_passages", embed)
+
+    response = client.post(
+        "/ingestion/preview?embed=true",
+        files={"file": ("guide.txt", (sentence * 25).encode())},
+    )
+
+    assert response.status_code == 200
+    assert [
+        (chunk["start_line"], chunk["end_line"]) for chunk in response.json()["chunks"]
+    ] == [(1, 1), (1, 1)]
+
+
 def test_preview_explains_how_to_prepare_missing_model(monkeypatch):
     def unavailable(texts):
         raise EmbeddingModelUnavailable
@@ -184,6 +207,45 @@ def test_store_and_read_document_preserve_passages_and_vectors(
     assert loaded.json() == stored.json()
     assert loaded.json()["embeddings"]["vectors"] == vectors
     assert [chunk["start_line"] for chunk in loaded.json()["chunks"]] == [1, 3]
+
+
+def test_store_accepts_more_passages_than_the_interactive_preview(
+    database_engine, monkeypatch
+):
+    saved = []
+    monkeypatch.setattr(
+        ingestion_api, "save_document", lambda engine, document: saved.append(document)
+    )
+    monkeypatch.setattr(
+        ingestion_api,
+        "embed_passages",
+        lambda texts: [[1.0] * MODEL_DIMENSIONS] * len(texts),
+    )
+
+    response = client.post(
+        "/ingestion/documents",
+        files={"file": ("guide.txt", b"Step\n\n" * MAX_STORED_PASSAGES)},
+    )
+
+    assert response.status_code == 201
+    assert len(saved[0].chunks) == len(saved[0].vectors) == MAX_STORED_PASSAGES
+
+
+def test_store_rejects_a_document_with_too_many_passages(database_engine, monkeypatch):
+    def embed(texts):
+        raise AssertionError("An oversized document must not reach the model.")
+
+    monkeypatch.setattr(ingestion_api, "embed_passages", embed)
+
+    response = client.post(
+        "/ingestion/documents",
+        files={"file": ("guide.txt", b"Step\n\n" * (MAX_STORED_PASSAGES + 1))},
+    )
+
+    assert response.status_code == 422
+    assert response.json() == {
+        "detail": "The document has 513 passages. Store up to 512 per document."
+    }
 
 
 def test_store_reports_duplicate_document_id(database_engine, monkeypatch):

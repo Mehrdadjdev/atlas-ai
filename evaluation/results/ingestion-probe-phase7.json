@@ -1,0 +1,145 @@
+{
+  "token_limit": 256,
+  "documents": [
+    {
+      "document": "README.md",
+      "bytes": 17450,
+      "passages": 84,
+      "longest_passage_tokens": 172,
+      "passages_over_token_limit": 0,
+      "status": 201,
+      "seconds": 1.18,
+      "detail": null
+    },
+    {
+      "document": "docs/ACCESS.md",
+      "bytes": 2621,
+      "passages": 9,
+      "longest_passage_tokens": 124,
+      "passages_over_token_limit": 0,
+      "status": 201,
+      "seconds": 0.2,
+      "detail": null
+    },
+    {
+      "document": "docs/DEPLOYMENT.md",
+      "bytes": 9846,
+      "passages": 30,
+      "longest_passage_tokens": 224,
+      "passages_over_token_limit": 0,
+      "status": 201,
+      "seconds": 1.62,
+      "detail": null
+    },
+    {
+      "document": "docs/PROGRESS.md",
+      "bytes": 82714,
+      "passages": 274,
+      "longest_passage_tokens": 240,
+      "passages_over_token_limit": 0,
+      "status": 201,
+      "seconds": 6.91,
+      "detail": null
+    },
+    {
+      "document": "evaluation/README.md",
+      "bytes": 27946,
+      "passages": 100,
+      "longest_passage_tokens": 245,
+      "passages_over_token_limit": 0,
+      "status": 201,
+      "seconds": 2.61,
+      "detail": null
+    },
+    {
+      "document": "tests/fixtures/pdf-pagination.pdf",
+      "bytes": 2212,
+      "passages": 2,
+      "longest_passage_tokens": 6,
+      "passages_over_token_limit": 0,
+      "status": 201,
+      "seconds": 0.03,
+      "detail": null
+    },
+    {
+      "document": "32 short paragraphs",
+      "bytes": 2654,
+      "passages": 32,
+      "longest_passage_tokens": 17,
+      "passages_over_token_limit": 0,
+      "status": 201,
+      "seconds": 0.12,
+      "detail": null
+    },
+    {
+      "document": "33 short paragraphs",
+      "bytes": 2737,
+      "passages": 33,
+      "longest_passage_tokens": 17,
+      "passages_over_token_limit": 0,
+      "status": 201,
+      "seconds": 0.14,
+      "detail": null
+    },
+    {
+      "document": "513 short paragraphs",
+      "bytes": 42577,
+      "passages": 513,
+      "longest_passage_tokens": 17,
+      "passages_over_token_limit": 0,
+      "status": 422,
+      "seconds": 0.04,
+      "detail": "The document has 513 passages. Store up to 512 per document."
+    },
+    {
+      "document": "One 300-word paragraph on one line",
+      "bytes": 1782,
+      "passages": 2,
+      "longest_passage_tokens": 167,
+      "passages_over_token_limit": 0,
+      "status": 201,
+      "seconds": 0.07,
+      "detail": null
+    },
+    {
+      "document": "One paragraph wrapped over 45 lines",
+      "bytes": 3645,
+      "passages": 5,
+      "longest_passage_tokens": 152,
+      "passages_over_token_limit": 0,
+      "status": 201,
+      "seconds": 0.14,
+      "detail": null
+    },
+    {
+      "document": "Markdown table with 40 rows",
+      "bytes": 2783,
+      "passages": 3,
+      "longest_passage_tokens": 254,
+      "passages_over_token_limit": 0,
+      "status": 201,
+      "seconds": 0.15,
+      "detail": null
+    },
+    {
+      "document": "Fenced code block with 60 lines",
+      "bytes": 2640,
+      "passages": 4,
+      "longest_passage_tokens": 226,
+      "passages_over_token_limit": 0,
+      "status": 201,
+      "seconds": 0.23,
+      "detail": null
+    },
+    {
+      "document": "PDF page without text",
+      "bytes": 431,
+      "passages": 0,
+      "longest_passage_tokens": 0,
+      "passages_over_token_limit": 0,
+      "status": 422,
+      "seconds": 0.01,
+      "detail": "The document has no passages to save."
+    }
+  ]
+}

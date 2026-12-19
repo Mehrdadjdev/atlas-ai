@@ -820,6 +820,20 @@ Ollama 0.40.19 ran qwen3:4b with the v6 settings. Single runs on Apple Silicon a
 
 `ATLAS_TEST_POSTGRES=1 HF_HUB_OFFLINE=1 uv run --locked --extra embeddings pytest -q -W error --tb=short` passed 519 tests, including label checks for v7 and v8, a hash check that pins the sealed set and a test that rebuilds the v7 report scores from its recorded evidence. `npm --prefix frontend test` passed 26 browser tests with the three v7 reports in the Evaluation tab. Ruff and whitespace checks passed. `uv run --script evaluation/track.py frontend/public/evaluation/answers-v7-extended.json` logged the baseline locally.
 
+### Phase 7 — Documents of realistic size
+
+Phase 7 was approved to close the [stress findings](../evaluation/README.md#stress-set-on-realistic-documents) in five steps: realistic document sizes, line-wrap tolerant quotes, headings carried with passages, stricter abstention and a keyword search that contributes. See [the measurements](../evaluation/README.md#phase-7-closing-the-stress-findings).
+
+Step 1 removes the two limits that rejected real documents. Saving accepts 512 passages instead of 32. A passage over the embedding model's 256 tokens is divided at line ends into even parts with their own line ranges, and a single long line is cut between sentences or words. `app/token_budget.py` counts tokens with the tokenizer file published at the pinned model revision, so chunking does not need the model and CI checks it without the embeddings extra.
+
+Decision: divide at ingestion and keep the model's own length check as a backstop. Truncating at embedding time would have been a smaller change, but the tail of a long table or code block would then be cited without ever being searchable by meaning.
+
+Evidence: the ingestion probe saved README.md (84 passages), docs/DEPLOYMENT.md (30), docs/PROGRESS.md (274, 6.9 seconds) and evaluation/README.md (100), all rejected before, plus the long table, code block and paragraph probes. No passage exceeded 256 tokens by the model's own tokenizer. Hashes of the preview response for all 31 corpus and fixture documents were identical before and after, so v1 to v8 passages and labels are unchanged.
+
+`ATLAS_TEST_POSTGRES=1 HF_HUB_OFFLINE=1 uv run --locked --extra embeddings pytest -q -W error --tb=short` passed 555 tests. Ruff checks passed.
+
+Limits: a divided table keeps its header row only in its first part. Saving stays synchronous. Stored documents are not re-divided.
+
 ### Next step
 
-Agree on the scope of a phase that addresses the stress findings, starting with the one that blocks real use: documents larger than the upload limits. Validate any change tuned on v7 against the sealed v8 set.
+Accept a quote that differs from the passage only in line breaks and spaces, and cite the passage's own wording.
