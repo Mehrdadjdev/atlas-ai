@@ -72,7 +72,8 @@ def main():
     )
     for path in args.reports:
         if not re.fullmatch(
-            r"answers-v\d+-(masked|typed|ranked|extended)\.json", path.name
+            r"answers-v\d+-([a-z0-9]+-)?(masked|typed|ranked|extended)\.json",
+            path.name,
         ):
             parser.error("Provide saved workflow reports only.")
         data = path.read_bytes()

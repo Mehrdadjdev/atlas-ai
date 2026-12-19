@@ -231,7 +231,7 @@ The [Linux inference workflow](../.github/workflows/linux-inference.yml) reruns 
 
 ## Stress set on realistic documents
 
-[Version 7](v7.json) has 58 questions over [13 new synthetic documents](corpus/stress) written like product documentation: headings, tables, code blocks, lists, hard-wrapped prose, two releases of one product and instructions planted for assistants. Earlier corpora put one fact on each line and named the subject in every sentence. This set removes that property on purpose. The labels were committed before any retrieval or model run and must stay fixed. [Version 8](v8.json) is a sealed holdout: 42 questions in the same groups on 7 different documents. It follows the v7 template and was written by the same process, so it is a same-template holdout and not an independent sample. It has never been run and has no baseline. A test pins its files by hash. When a change tuned on v7 needs validation, run v8 on the commit that sealed it and on the changed commit, on the same machine and day, and compare each set only with itself. Its labels use short answer spans where v7 uses whole sentences and table rows.
+[Version 7](v7.json) has 58 questions over [13 new synthetic documents](corpus/stress) written like product documentation: headings, tables, code blocks, lists, hard-wrapped prose, two releases of one product and instructions planted for assistants. Earlier corpora put one fact on each line and named the subject in every sentence. This set removes that property on purpose. The labels were committed before any retrieval or model run and must stay fixed. [Version 8](v8.json) is a sealed holdout: 42 questions in the same groups on 7 different documents. It follows the v7 template and was written by the same process, so it is a same-template holdout and not an independent sample. It stayed unrun until the end of Phase 7, when it was run once on the commit that sealed it and once on the final commit, back to back on the same machine. [The comparison](#results-at-the-end-of-phase-7) is its only use as a holdout. A test pins its files by hash. Its labels use short answer spans where v7 uses whole sentences and table rows.
 
 Write a draft with a source ID and verbatim quote for each expected citation, then let Atlas derive the locations. The helper fails when a document exceeds the storage limit or a quote is not in exactly one passage.
 
@@ -290,7 +290,7 @@ Read these as a diagnosis. The set was built to find weaknesses, groups hold one
 
 ## Phase 7: closing the stress findings
 
-Each change is tuned on v7 and its earlier results stay untouched as the baseline. The sealed v8 set is run once at the end, at the sealing commit and at the final commit.
+Each change was tuned on v7, and the earlier v7 results stay untouched as the baseline. The sealed v8 set was run once at the end, at the sealing commit and at the final commit. [Results](#results-at-the-end-of-phase-7) are below the five steps.
 
 ### Documents of realistic size
 
@@ -384,6 +384,56 @@ The keyword half of hybrid search now needs only one of the question's words. Po
 The planned check was "hybrid recall above semantic". It is not met on Recall@4, which averages per question and fell by about half a question. Hybrid does rank the first correct passage higher than semantic search now, and the keyword half went from 11 to 49 of 55 passages on its own. What the reranker returns is unchanged because 54 of 55 passages already reached it. The support workflow on v7 stays at 47/58 with one answer reworded and still passing. For v5 and v6 the four passages handed to the model are identical for every question with either query form, so their answers cannot change. The rank fusion constants were not tuned.
 
 The value of this change is a second, independent way to find a passage. v7 cannot show that end to end because semantic search already finds nearly everything in it. The sealed set decides whether it matters on other documents.
+
+### Abstaining when a code or version does not match
+
+Finding 2 was that Atlas answers when the requested detail is missing. Asked about GW-3001 it quoted the passage for GW-1042. Asked about release 4.1 it quoted the notes for 4.2 and 4.3. The quotes were verbatim, so the quote check passed them.
+
+After the quotes are verified, Python now compares the error codes and version numbers in the question with the cited passages, their sections and their document IDs. Every code such as `GW-3001` or `ATLAS402` must appear. Versions follow a weaker rule because documents write ranges such as "3.x": when the question names versions, at least one named code or version must appear. Otherwise Atlas abstains. The check is deterministic, adds no model call and leaves the prompt unchanged.
+
+A replay on recorded answers predicted the outcome before any run: two v7 near-miss cases fixed, and no answer lost on v1, v2, v5, v6 or v7. The stricter rule "every version must appear" would have rejected a correct answer about upgrading from 3.8, where the document says 3.x.
+
+One alternative was measured and rejected. A second model call was asked whether the quotes state the requested detail for exactly the subject of the question. Replayed on 40 recorded v7 answers, qwen3:4b rejected 25 of them, 21 of which were correct. It also misquoted its own input, writing "4:00 days" for 400 days. Only that one prompt was tried.
+
+The target for this step was five of six near-miss cases. Three pass. The other three differ in an ordinary word: a five-node cluster against a three-node one, a root token against a service token, and a preparation time that the passage never states. A pattern cannot separate those, and this model cannot judge them reliably.
+
+### Results at the end of Phase 7
+
+Support workflow, Ollama 0.40.19 with qwen3:4b and the frozen settings, single runs on Apple Silicon:
+
+| Support workflow | v7 before | v7 after | v8 holdout before | v8 holdout after |
+| --- | ---: | ---: | ---: | ---: |
+| Passed | 39/58 | 49/58 | 31/42 | 32/42 |
+| Citation precision | 70.0% | 86.7% | 70.2% | 81.8% |
+| Citation recall | 76.4% | 94.5% | 80.5% | 87.8% |
+| Correct abstentions | 5/10 | 7/10 | 4/7 | 6/7 |
+| Faithfulness | 100% | 100% | 100% | 100% |
+| Routes | 57/58 | 57/58 | 42/42 | 42/42 |
+| Retrieved evidence, Recall@4 | 85.8% | 95.4% | 93.1% | 93.7% |
+| Retrieved evidence, MRR | 0.769 | 0.872 | 0.848 | 0.895 |
+
+The Ask path on v7 went from 38/58 to 47/58, with citation precision from 68.3% to 80.3% and recall from 78.2% to 96.4%. v5 stayed 20/20 and v6 24/24 at the final commit.
+
+Saved reports: [v7 retrieval](../frontend/public/evaluation/retrieval-v7-phase7.json), [v7 Ask path](../frontend/public/evaluation/answers-v7-phase7.json), [v7 workflow](../frontend/public/evaluation/answers-v7-phase7-extended.json), [v8 before](../frontend/public/evaluation/answers-v8-baseline-extended.json) and [v8 after](../frontend/public/evaluation/answers-v8-phase7-extended.json). A test rebuilds the scores of all four workflow reports from their recorded evidence.
+
+**What the holdout says.** v7 gained ten cases and v8 gained one. The changes were chosen while looking at v7 failures, so v7 overstates them. On v8 three cases were fixed, two of them near-miss questions that now abstain and one a heading question that now quotes the right section. Two cases that passed before now abstain although the right passage is ranked first. Neither question names a code or version, so the new check is not involved. The model returned no usable quote from a different set of neighbouring passages. The quality of what Atlas does return improved on both sets: fewer wrong quotes, more of the expected ones, and more correct refusals. The pass count on unseen documents barely moved.
+
+Where v7 still fails after Phase 7:
+
+| Stage | Cases |
+| --- | --- |
+| Answered without evidence | `miss-purge-five`, `miss-root-expiry`, `miss-export-prep` |
+| Extra quotes | `howto-clear-cache`, `howto-rotate-key`, `multi-tier-limits` |
+| Retrieval | `over-four-retention`, `language-scheduled-export` |
+| Route | `howto-delete-workspace` |
+
+Limits:
+
+- v8 follows the v7 template and has now been run, so it is no longer a holdout. The next change that is tuned on either set needs new documents and questions.
+- Groups hold one to six cases. A difference of one case is within what a different neighbouring passage can cause, as the two lost v8 cases show.
+- Median latency on v8 was 4.3 seconds before and 4.9 seconds after, back to back on battery power, so section labels and extra retrieved text cost about 14%. Absolute numbers from this session are slower than the earlier 1.5 to 2.4 seconds and are not comparable with them.
+- The runs used a second local Ollama server on another port. A different project held the default one.
+- Not addressed: questions in another language, questions that need more than four passages, the one misrouted how-to question, tables whose later parts lose the header row, and sections for plain text and PDF.
 
 ## Local MLflow tracking
 

@@ -768,7 +768,7 @@ Documentation only. `git diff --check` passed.
 
 [deploy/smoke.sh](../deploy/smoke.sh) installs a release archive into an empty directory as the [deployment guide](DEPLOYMENT.md#build-an-archive) describes. It starts a disposable PostgreSQL project, runs `uv sync --locked --extra embeddings --no-dev`, applies migrations and serves the protected site with the systemd unit's command. Fourteen checks cover archive contents, the built UI and public reports, missing and unknown keys, reader and editor roles, authenticated catalog and history reads from the migrated database, and a blocked reader upload. A new `release` CI job builds the archive and runs the script on Ubuntu 24.04 x86_64. `POSTGRES_PORT` now moves the published database port. The default remains 5432.
 
-Commit `2a34d55` passed all three jobs in [run 50445951839](https://github.com/Mehrdadjdev/atlas-ai/actions/runs/50445951839). The release job log shows all fourteen checks and `torch==2.15.0+cpu` from the Linux-only CPU index. No earlier CI job installed the embeddings extra. No generated key or password appears in the log. Locally, `POSTGRES_PORT=55432 ATLAS_SMOKE_PORT=18080 bash deploy/smoke.sh .atlas/atlas-2a34d55.tar.gz` passed beside the development database and left it untouched. A copy of the script without the migration step failed at the catalog read with status 500, so the database checks detect a missing schema.
+Commit `a50c9c9` passed all three jobs in [run 50445951839](https://github.com/Mehrdadjdev/atlas-ai/actions/runs/50445951839). The release job log shows all fourteen checks and `torch==2.15.0+cpu` from the Linux-only CPU index. No earlier CI job installed the embeddings extra. No generated key or password appears in the log. Locally, `POSTGRES_PORT=55432 ATLAS_SMOKE_PORT=18080 bash deploy/smoke.sh .atlas/atlas-2a34d55.tar.gz` passed beside the development database and left it untouched. A copy of the script without the migration step failed at the catalog read with status 500, so the database checks detect a missing schema.
 
 Limits: no model download, Ollama call, document indexing or systemd installation. The runner is not an EC2 host. CPU inference latency on Linux remains unmeasured.
 
@@ -776,7 +776,7 @@ Limits: no model download, Ollama call, document indexing or systemd installatio
 
 `ATLAS_SMOKE_UNIT=1 bash deploy/smoke.sh <archive>` creates the atlas user, installs the archive under /opt/atlas, writes the database password to a private .env file and enables [atlas.service](../deploy/atlas.service). It then confirms the unit is enabled, its main process runs as atlas, and the fourteen site checks pass. Both modes now read the password from .env as the host guide describes. The release job runs both and publishes each passed check as a public annotation.
 
-Commit `db0be6c` passed in [run 50450253904](https://github.com/Mehrdadjdev/atlas-ai/actions/runs/50450253904) with fifteen unit-mode checks and fourteen direct checks. The earlier green run for `9286725` proved nothing for these steps. They piped the script into `tee`, and the default run shell has no pipefail, so a failing script would still have passed. The job now sets an explicit bash shell. `bash -eo pipefail -c 'false | tee /dev/null'` exits 1 and the same command without pipefail exits 0.
+Commit `9bc2acb` passed in [run 50450253904](https://github.com/Mehrdadjdev/atlas-ai/actions/runs/50450253904) with fifteen unit-mode checks and fourteen direct checks. The earlier green run for `043a4c9` proved nothing for these steps. They piped the script into `tee`, and the default run shell has no pipefail, so a failing script would still have passed. The job now sets an explicit bash shell. `bash -eo pipefail -c 'false | tee /dev/null'` exits 1 and the same command without pipefail exits 0.
 
 Limits: the unit started under `ProtectSystem=strict` with a read-only home and served database reads. No request has loaded a model inside that sandbox. Restart behaviour and boot ordering are untested.
 
@@ -784,7 +784,7 @@ Limits: the unit started under `ProtectSystem=strict` with a read-only home and 
 
 `ATLAS_SMOKE_MODEL=1` extends the smoke script. It caches both Hugging Face models for the service account, indexes a three-line synthetic document as an editor and asks one question as a reader through the support workflow. The [Linux inference workflow](../.github/workflows/linux-inference.yml) installs Ollama 0.40.19 from the release archive after checking its SHA-256, pulls qwen3:4b, runs the model mode under the systemd unit and then runs `python -m evaluation.workflow --version v6 --extended` from the checkout. It publishes runner hardware, per-case results and latency as annotations.
 
-Commit `4cca61d` passed in [run 50480312567](https://github.com/Mehrdadjdev/atlas-ai/actions/runs/50480312567) on a four-CPU Intel Xeon 6975P-C runner with 15 GB of memory. The whole job took under seven minutes.
+Commit `c8d949b` passed in [run 50480312567](https://github.com/Mehrdadjdev/atlas-ai/actions/runs/50480312567) on a four-CPU Intel Xeon 6975P-C runner with 15 GB of memory. The whole job took under seven minutes.
 
 | Check on the Linux runner | Result |
 | --- | --- |
@@ -803,7 +803,7 @@ Complete for the free, local-first scope: controlled LangGraph tools, MCP, prote
 
 ### Stress evaluation on realistic documents
 
-[Stress set and results](../evaluation/README.md#stress-set-on-realistic-documents). Froze v7 in commit `6d1165a` before any run: 58 questions in 17 groups over 13 new synthetic documents with 155 passages. A sealed v8 set, 42 questions with the same groups on 7 different documents, is held back for validation and has never been run. Added a labelling helper, an upload-limit probe and a stage diagnosis for workflow reports. No application behaviour changed.
+[Stress set and results](../evaluation/README.md#stress-set-on-realistic-documents). Froze v7 in commit `2e2aba6` before any run: 58 questions in 17 groups over 13 new synthetic documents with 155 passages. A sealed v8 set, 42 questions with the same groups on 7 different documents, is held back for validation and has never been run. Added a labelling helper, an upload-limit probe and a stage diagnosis for workflow reports. No application behaviour changed.
 
 | Check | Result |
 | --- | --- |
@@ -861,7 +861,7 @@ Limits: plain text and PDF have no sections. Documents already stored keep their
 
 ### Phase 7 — Keyword search that contributes
 
-Step 4 of the work, listed fifth in the plan and moved ahead of abstention because the section change had already altered the keyword index. The keyword half of hybrid search now matches any word of the question and ranks passages that hold more of the words close together. `_keyword_candidates(..., any_term=True)` rewrites the `plainto_tsquery` form from AND to OR. `POST /search/keyword` keeps web search syntax.
+This step was planned last and moved ahead of abstention, because the section change had already altered the keyword index. The keyword half of hybrid search now matches any word of the question and ranks passages that hold more of the words close together. `_keyword_candidates(..., any_term=True)` rewrites the `plainto_tsquery` form from AND to OR. `POST /search/keyword` keeps web search syntax.
 
 Evidence on v7: the keyword half alone found 49 of 55 expected passages in its top 4, up from 11. Hybrid MRR rose from 0.826 to 0.872 and is now above semantic at 0.837. Hybrid Recall@4 moved from 95.8% to 94.6%, so the planned check "hybrid recall above semantic" is not met on that metric. Reranked retrieval is unchanged at 97.5% because 54 of 55 passages already reached the reranker. The support workflow on v7 stays 47/58. A comparison without the language model showed identical top-four passages for all 44 questions of v5 and v6 under both query forms.
 
@@ -869,6 +869,38 @@ Decision: keep the change and leave the rank fusion constants alone. Tuning them
 
 Operational lesson: these runs were slow because the laptop slept on battery and woke for about 20 seconds every five minutes. Latency from this session is not recorded.
 
+### Phase 7 — Abstaining when a code or version does not match
+
+After quote verification, `app/answers.py` compares the error codes and version numbers in the question with the cited passages, their sections and document IDs. Every code must appear. For versions, at least one named code or version must appear, because documents write ranges such as "3.x". Otherwise Atlas abstains. No model call and no prompt change.
+
+Evidence: a replay on recorded answers predicted two v7 near-miss cases fixed and none lost on v1, v2, v5, v6 or v7, and the real runs matched. A second model call that judges the quotes was measured on 40 recorded answers and rejected 21 correct ones, so it was dropped.
+
+The target of five of six near-miss cases was missed: three pass. The remaining three differ in an ordinary word, which a pattern cannot catch and qwen3:4b cannot judge reliably.
+
+### Phase 7 — Final measurement and holdout
+
+[Results](../evaluation/README.md#results-at-the-end-of-phase-7). Support workflow, single runs, frozen model settings:
+
+| Set | Before | After | Citation precision | Citation recall | Correct abstentions |
+| --- | ---: | ---: | --- | --- | --- |
+| v7 stress, tuned on | 39/58 | 49/58 | 70.0% to 86.7% | 76.4% to 94.5% | 5/10 to 7/10 |
+| v8 holdout, run once each | 31/42 | 32/42 | 70.2% to 81.8% | 80.5% to 87.8% | 4/7 to 6/7 |
+| v5 and v6 regression | 20/20, 24/24 | 20/20, 24/24 | 100% | 100% | all |
+
+Faithfulness stayed at 100% everywhere. The Ask path on v7 went from 38/58 to 47/58. The v8 baseline ran in a detached worktree at the sealing commit, and the final run followed directly on the same machine.
+
+Lesson: v7 gained ten cases and the holdout gained one. On the holdout three cases were fixed and two were lost, both abstentions where the right passage was ranked first and the model returned no usable quote. The fixes are real, as the citation and abstention numbers on both sets show, but choosing them from v7 failures made v7 an optimistic measure. v8 has now been used and is no longer a holdout.
+
+`ATLAS_TEST_POSTGRES=1 HF_HUB_OFFLINE=1 uv run --locked --extra embeddings pytest -q -W error --tb=short` passed 586 tests, including a test that rebuilds the scores of the v7 and v8 workflow reports, before and after, from their recorded evidence. `npm --prefix frontend test` passed 27 browser tests with the five new reports in the Evaluation tab. Ruff checks passed.
+
+### Phase 7 status
+
+Complete. Five steps shipped: realistic document sizes, whitespace-tolerant quotes, sections carried with passages, any-word keyword matching in hybrid search and a code and version check. Two planned checks were missed and are recorded as such: hybrid Recall@4 is not above semantic on v7, and near-miss abstention reached three of six.
+
+Open weaknesses, in the order the evidence suggests: answers with extra quotes, near-miss questions that differ in an ordinary word, questions needing more than four passages, questions in another language, tables that lose their header when divided, and sections for plain text and PDF.
+
+Repository note: commit messages from `3acd01b` onwards were rewritten on 2026-12-19 to correct their metadata. File contents and dates are unchanged. Commit hashes cited in this log are the new ones. The linked CI runs and the archive file names in recorded commands refer to the same content under its earlier hashes.
+
 ### Next step
 
-Abstain when the evidence lacks the error code, version or qualifier that the question names.
+Decide what Phase 8 should address. The evidence points first at answer precision: a larger evidence model or a trained verifier, measured on a new holdout written before any tuning.

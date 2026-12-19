@@ -93,12 +93,21 @@ def test_workflow_report_is_reproducible_from_recorded_evidence(version, variant
     }
 
 
-def test_stress_report_is_reproducible_from_recorded_evidence():
-    """The stress corpus has multi-line passages, so rebuild them with Atlas's own chunking."""
-    dataset = DATASETS["v7"]
+@pytest.mark.parametrize(
+    ("version", "report_name"),
+    [
+        ("v7", "answers-v7-extended"),
+        ("v7", "answers-v7-phase7-extended"),
+        ("v8", "answers-v8-baseline-extended"),
+        ("v8", "answers-v8-phase7-extended"),
+    ],
+)
+def test_stress_report_is_reproducible_from_recorded_evidence(version, report_name):
+    """The stress corpora have multi-line passages, so rebuild them with Atlas's own chunking."""
+    dataset = DATASETS[version]
     data = json.loads(dataset.read_bytes())
     report = json.loads(
-        (ROOT / "frontend/public/evaluation/answers-v7-extended.json").read_bytes()
+        (ROOT / f"frontend/public/evaluation/{report_name}.json").read_bytes()
     )
     assert report["dataset_sha256"] == sha256(dataset.read_bytes()).hexdigest()
     corpus = {}

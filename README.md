@@ -33,6 +33,8 @@ A source-specific read used to return the first four passages. It missed every t
 
 A later [stress set](evaluation/README.md#stress-set-on-realistic-documents) with headings, tables, wrapped prose and near-miss questions passed 39/58. It showed that Atlas answers when the requested detail is missing, that text under a heading loses its subject and that line-wrapped text defeats quote verification. A separate probe showed that real documents, including this README, exceed the upload limits.
 
+[Phase 7](evaluation/README.md#phase-7-closing-the-stress-findings) worked through those findings: documents of realistic size, quotes that wrap across lines, section headings carried with passages, a keyword search that matches any question word and a check on error codes and version numbers. The stress set rose from 39/58 to 49/58. A holdout that had never been run, 42 questions on different documents, moved from 31/42 to 32/42, with citation precision up from 70% to 82% and correct refusals from 4/7 to 6/7. The gap between the two sets is the result to remember: fixes chosen while looking at one set of failures look better on that set than they are.
+
 These are single local runs on synthetic data. The final workflow was tuned using the v6 cases. Scores describe regression coverage and do not estimate accuracy on customer documents. See [local MLflow tracking](evaluation/README.md#local-mlflow-tracking) to compare saved runs.
 
 ## Verified on Linux

@@ -314,3 +314,19 @@ test("shows where the stress set fails by case group", async ({ page }) => {
   await reports.selectOption("answers-v7");
   await expect(panel.getByText("Cases passed").locator("..")).toContainText("38 / 58");
 });
+
+test("compares the stress set and the holdout before and after Phase 7", async ({ page }) => {
+  await page.goto("/evaluation");
+  const reports = page.getByRole("combobox", { name: "Report", exact: true });
+  const passed = page.getByRole("region", { name: "Answer quality" }).getByText("Cases passed").locator("..");
+  await reports.selectOption("answers-v7-phase7-extended");
+  await expect(passed).toContainText("49 / 58");
+  await reports.selectOption("answers-v7-phase7");
+  await expect(passed).toContainText("47 / 58");
+  await reports.selectOption("answers-v8-baseline-extended");
+  await expect(passed).toContainText("31 / 42");
+  await reports.selectOption("answers-v8-phase7-extended");
+  await expect(passed).toContainText("32 / 42");
+  await page.getByRole("combobox", { name: "Case group" }).selectOption("near-miss");
+  await expect(page.getByRole("region", { name: "Answer cases" }).locator("details")).toHaveCount(4);
+});
