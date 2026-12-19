@@ -51,6 +51,7 @@ def test_search_uses_local_embedding_and_returns_ranked_citations(
                 "text": "Restart the service.",
             },
             "similarity": 0.9,
+            "section": None,
         },
         {
             "chunk": {
@@ -60,6 +61,7 @@ def test_search_uses_local_embedding_and_returns_ranked_citations(
                 "text": "Check its status.",
             },
             "similarity": 0.4,
+            "section": None,
         },
     ]
 
@@ -113,6 +115,7 @@ def test_keyword_search_returns_cited_match_without_an_embedding(
                 "text": "Verify the status.",
             },
             "keyword_score": 0.1,
+            "section": None,
         }
     ]
 
@@ -149,6 +152,7 @@ def test_hybrid_search_passes_both_query_forms_and_returns_their_ranks(
             "rrf_score": 0.03,
             "semantic_rank": 1,
             "keyword_rank": 2,
+            "section": None,
         }
     ]
 
@@ -186,6 +190,7 @@ def test_rerank_search_reorders_shortlist_and_preserves_citations(
             "rrf_score": 0.02,
             "semantic_rank": 2,
             "keyword_rank": None,
+            "section": None,
             "rerank_score": 6.0,
         }
     ]

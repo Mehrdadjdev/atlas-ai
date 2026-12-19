@@ -7,7 +7,11 @@ from app.document_store import _fuse_rankings
 
 def _passage(position, text):
     return SimpleNamespace(
-        source_id="guide.pdf", position=position, page_number=1, text=text
+        source_id="guide.pdf",
+        position=position,
+        page_number=1,
+        text=text,
+        section=None,
     )
 
 

@@ -45,7 +45,7 @@ async def call_tool(name: str, arguments: dict) -> dict:
 
     # The SDK returns exception messages to clients. Keep database details private.
     try:
-        passages, _ = await asyncio.to_thread(
+        passages, _, _ = await asyncio.to_thread(
             run_document_tool, get_database_engine(), request
         )
     except ValidationError as error:

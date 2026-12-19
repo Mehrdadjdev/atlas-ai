@@ -28,7 +28,7 @@ def test_ollama_requests_and_validates_numbered_evidence():
         assert [line.split(": ", 1)[0] for line in records] == [
             "Question",
             "Passage 1",
-            "Passage 2",
+            'Passage 2 (section "Logs > Entries")',
         ]
         assert [json.loads(line.split(": ", 1)[1]) for line in records] == [
             question,
@@ -42,7 +42,7 @@ def test_ollama_requests_and_validates_numbered_evidence():
         transport=httpx.MockTransport(respond), base_url="http://test"
     ) as client:
         result = OllamaEvidenceSelector(client, "test-model").select_evidence(
-            question, passages
+            question, passages, [None, "Logs > Entries"]
         )
     assert result.model_dump() == selection
 
@@ -71,4 +71,6 @@ def test_ollama_reports_invalid_response(status, body, error):
         httpx.Client(transport=transport, base_url="http://test") as client,
         pytest.raises(error),
     ):
-        OllamaEvidenceSelector(client, "test-model").select_evidence("What?", ["Data"])
+        OllamaEvidenceSelector(client, "test-model").select_evidence(
+            "What?", ["Data"], [None]
+        )

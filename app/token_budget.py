@@ -13,6 +13,7 @@ from pathlib import Path
 from tokenizers import Tokenizer
 
 TOKEN_LIMIT = 256
+SECTION_TOKEN_LIMIT = 64
 SPECIAL_TOKENS = 2
 TOKENIZER_FILE = Path(__file__).with_name("data") / "all-MiniLM-L6-v2-tokenizer.json"
 

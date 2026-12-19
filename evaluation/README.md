@@ -333,6 +333,35 @@ Finding 4 was that a correct quote was thrown away when the model returned a wra
 
 The three cases that changed are the three the stage table listed as "abstained with evidence": `wrapped-cleanup`, `wrapped-link` and `typo-export-range`. No other case changed its answer in v5, v6 or v7, so runs with temperature 0 and a fixed seed repeated exactly on this machine.
 
+### Headings carried with passages
+
+Finding 3 was that a passage such as "The limit is 40 requests per minute for each API key." does not say which tier it describes. Its heading does, and the heading was a separate passage. A Markdown passage now carries its section, the headings above it joined as `Guide > Sandbox tier`.
+
+- The section is stored in its own column. The embedding, the keyword index and the reranker read the section followed by the passage. The evidence model sees it as a label, `Passage 2 (section "Guide > Sandbox tier")`.
+- A citation and its quote check still use the passage text alone, so a heading can never be quoted as evidence. Passage boundaries, line ranges and the JSON of a passage are unchanged. Search results gain a `section` field.
+- A section longer than 64 tokens falls back to the nearest heading. A passage that fits the embedding model only without its section loses the section and keeps its boundaries. A block that is divided anyway leaves room for the section in every part.
+- The system prompt is unchanged. One added sentence explaining the label was tried once on v7 and changed no result, so it was dropped.
+
+| v7, 48 answerable questions | Recall@4 before | Recall@4 after | MRR before | MRR after |
+| --- | ---: | ---: | ---: | ---: |
+| Keyword | 6.3% | 22.9% | 0.063 | 0.198 |
+| Semantic | 86.3% | 95.8% | 0.729 | 0.837 |
+| Hybrid | 86.3% | 95.8% | 0.729 | 0.826 |
+| Reranked | 87.9% | 97.5% | 0.790 | 0.892 |
+
+| Support workflow | v7 before | v7 after | v5 | v6 |
+| --- | ---: | ---: | ---: | ---: |
+| Passed | 42/58 | 47/58 | 20/20, unchanged | 24/24, unchanged |
+| Citation recall | 81.8% | 94.5% | | |
+| Citation precision | 71.4% | 82.5% | | |
+| Faithfulness | 100% | 100% | | |
+
+Seven cases were fixed: all four in `heading-context`, plus `para-audit-lookback`, `typo-gw2210` and `language-snapshot`. Two cases that passed before now fail with extra quotes. In `multi-tier-limits` the four passages of both tiers are now retrieved and the model also quotes the two burst rules. In `howto-clear-cache` it adds a changelog sentence about cache lifetime. Both answers contain the expected quotes. The strict scorer counts them as failures, and they are recorded as a cost of this change.
+
+Hybrid MRR is now slightly below semantic MRR: the keyword ranking finds more, and some of it is noise that rank fusion lets through. That is the subject of the keyword step.
+
+Limits: only Markdown has headings Atlas can read. Plain text and PDF passages carry no section. A document stored before this change keeps its old vectors until it is uploaded again under a new ID, because there is no route to replace one. v1 to v4 use plain text only and are unaffected by construction.
+
 ## Local MLflow tracking
 
 ```sh

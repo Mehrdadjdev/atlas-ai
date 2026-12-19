@@ -40,7 +40,7 @@ def answer_context(monkeypatch):
         assert limit == 4
         return [
             RerankedHit(PDF, 0.03, 1, 1, 5.0),
-            RerankedHit(TEXT, 0.02, 2, None, 4.0),
+            RerankedHit(TEXT, 0.02, 2, None, 4.0, section="Guide > Checklist"),
         ]
 
     monkeypatch.setattr(answers, "retrieve_reranked", retrieve)
@@ -50,9 +50,10 @@ def answer_context(monkeypatch):
 def test_answer_uses_verbatim_quotes_and_server_owned_citations(
     answer_context, monkeypatch
 ):
-    def select(question, passages):
+    def select(question, passages, sections):
         assert question == "How do I recover?"
         assert passages == [PDF.text, TEXT.text]
+        assert sections == [None, "Guide > Checklist"]
         verify = EvidenceSelection(passage=2, quote="Verify the worker status.")
         return EvidenceDraft(
             evidence=[EvidenceSelection(passage=1, quote=PDF.text), verify, verify]

@@ -6,6 +6,7 @@ from markdown_it import MarkdownIt
 from pypdf import PdfReader
 
 from app.token_budget import (
+    SECTION_TOKEN_LIMIT,
     SPECIAL_TOKENS,
     TOKEN_LIMIT,
     balanced_target,
@@ -89,16 +90,45 @@ def extract_markdown(path: Path, *, source_id: str) -> list[TextChunk]:
 
     A block that is too long for the embedding model is divided further.
     """
+    return extract_markdown_sections(path, source_id=source_id)[0]
+
+
+def extract_markdown_sections(
+    path: Path, *, source_id: str
+) -> tuple[list[TextChunk], list[str | None]]:
+    """Return the Markdown passages and, for each, the headings it sits under.
+
+    A section such as "Gateway > Sandbox tier" is search context. It is kept apart from
+    the passage text so that a citation still shows only what the passage says.
+    """
     lines = extract_plain_text(path, source_id=source_id)
     markdown = "".join(f"{line.text}\n" for line in lines)
+    tokens = MarkdownIt("commonmark").parse(markdown)
     chunks: list[TextChunk] = []
+    sections: list[str | None] = []
+    headings: list[tuple[int, str]] = []
 
-    for token in MarkdownIt("commonmark").parse(markdown):
-        if token.level == 0 and token.map is not None:
-            start, end = token.map
-            chunks.extend(_fit_chunks(lines[start:end]))
+    for index, token in enumerate(tokens):
+        if token.level != 0 or token.map is None:
+            continue
+        if token.type == "heading_open":
+            depth = int(token.tag[1:])
+            headings = [heading for heading in headings if heading[0] < depth]
+        section = _fitting_section([title for _, title in headings])
+        if token.type == "heading_open":
+            headings.append((depth, tokens[index + 1].content.strip()))
 
-    return chunks
+        start, end = token.map
+        parts, kept = _fit_section_chunks(lines[start:end], section)
+        chunks.extend(parts)
+        sections.extend([kept] * len(parts))
+
+    return chunks, sections
+
+
+def searchable_text(text: str, section: str | None) -> str:
+    """Return what the search models read: the passage under its section headings."""
+    return f"{section}\n{text}" if section else text
 
 
 def extract_pdf(path: Path, *, source_id: str) -> list[PdfPage]:
@@ -143,19 +173,45 @@ def _validate_max_lines(max_lines: int) -> None:
         raise ValueError("max_lines must be positive")
 
 
-def _fit_chunks(lines: list[TextLine]) -> list[TextChunk]:
+def _fitting_section(titles: list[str]) -> str | None:
+    """Join the headings above a passage, or keep the nearest one if they are long."""
+    for candidate in (titles, titles[-1:]):
+        section = " > ".join(title for title in candidate if title)
+        if section and count_tokens(section) - SPECIAL_TOKENS <= SECTION_TOKEN_LIMIT:
+            return section
+    return None
+
+
+def _fit_section_chunks(
+    lines: list[TextLine], section: str | None
+) -> tuple[list[TextChunk], str | None]:
+    """Fit a block for embedding together with its section, when there is room.
+
+    A block that fits on its own is never divided to make room for its section. It
+    loses the section instead, so passage boundaries do not depend on headings.
+    """
+    reserved = count_tokens(section) - SPECIAL_TOKENS if section else 0
+    total = count_tokens(_make_text_chunk(lines).text)
+    if total + reserved <= TOKEN_LIMIT:
+        return _fit_chunks(lines), section
+    if total <= TOKEN_LIMIT:
+        return _fit_chunks(lines), None
+    return _fit_chunks(lines, reserved=reserved), section
+
+
+def _fit_chunks(lines: list[TextLine], *, reserved: int = 0) -> list[TextChunk]:
     """Keep a group whole when the embedding model can read all of it.
 
     A longer group is divided at line ends into even parts, each with its own line
     range. A single line that is too long is cut between sentences or words, and every
-    piece cites that line.
+    piece cites that line. Reserved tokens leave room for a section in each part.
     """
     whole = _make_text_chunk(lines)
     total = count_tokens(whole.text)
     if total <= TOKEN_LIMIT:
         return [whole]
 
-    budget = TOKEN_LIMIT - SPECIAL_TOKENS
+    budget = TOKEN_LIMIT - SPECIAL_TOKENS - reserved
     target = balanced_target(total - SPECIAL_TOKENS, budget)
     chunks: list[TextChunk] = []
     current: list[TextLine] = []
@@ -178,7 +234,7 @@ def _fit_chunks(lines: list[TextLine]) -> list[TextChunk]:
             close()
             chunks.extend(
                 TextChunk(line.source_id, line.line_number, line.line_number, piece)
-                for piece in split_to_fit(line.text)
+                for piece in split_to_fit(line.text, limit=TOKEN_LIMIT - reserved)
             )
             continue
         if used + size > budget or used >= target:
