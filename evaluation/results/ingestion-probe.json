@@ -1,0 +1,122 @@
+{
+  "token_limit": 256,
+  "documents": [
+    {
+      "document": "README.md",
+      "bytes": 17036,
+      "passages": 83,
+      "longest_passage_tokens": 172,
+      "passages_over_token_limit": 0,
+      "status": 422,
+      "detail": "Embed up to 32 passages at a time."
+    },
+    {
+      "document": "docs/ACCESS.md",
+      "bytes": 2621,
+      "passages": 9,
+      "longest_passage_tokens": 124,
+      "passages_over_token_limit": 0,
+      "status": 200,
+      "detail": null
+    },
+    {
+      "document": "docs/DEPLOYMENT.md",
+      "bytes": 9846,
+      "passages": 28,
+      "longest_passage_tokens": 407,
+      "passages_over_token_limit": 2,
+      "status": 422,
+      "detail": "Passage 24 exceeds 256 tokens."
+    },
+    {
+      "document": "docs/PROGRESS.md",
+      "bytes": 80477,
+      "passages": 265,
+      "longest_passage_tokens": 353,
+      "passages_over_token_limit": 3,
+      "status": 422,
+      "detail": "Embed up to 32 passages at a time."
+    },
+    {
+      "document": "evaluation/README.md",
+      "bytes": 21857,
+      "passages": 85,
+      "longest_passage_tokens": 174,
+      "passages_over_token_limit": 0,
+      "status": 422,
+      "detail": "Embed up to 32 passages at a time."
+    },
+    {
+      "document": "tests/fixtures/pdf-pagination.pdf",
+      "bytes": 2212,
+      "passages": 2,
+      "longest_passage_tokens": 6,
+      "passages_over_token_limit": 0,
+      "status": 200,
+      "detail": null
+    },
+    {
+      "document": "32 short paragraphs",
+      "bytes": 2654,
+      "passages": 32,
+      "longest_passage_tokens": 17,
+      "passages_over_token_limit": 0,
+      "status": 200,
+      "detail": null
+    },
+    {
+      "document": "33 short paragraphs",
+      "bytes": 2737,
+      "passages": 33,
+      "longest_passage_tokens": 17,
+      "passages_over_token_limit": 0,
+      "status": 422,
+      "detail": "Embed up to 32 passages at a time."
+    },
+    {
+      "document": "One 300-word paragraph on one line",
+      "bytes": 1782,
+      "passages": 1,
+      "longest_passage_tokens": 332,
+      "passages_over_token_limit": 1,
+      "status": 422,
+      "detail": "Passage 1 exceeds 256 tokens."
+    },
+    {
+      "document": "One paragraph wrapped over 45 lines",
+      "bytes": 3645,
+      "passages": 3,
+      "longest_passage_tokens": 302,
+      "passages_over_token_limit": 2,
+      "status": 422,
+      "detail": "Passage 1 exceeds 256 tokens."
+    },
+    {
+      "document": "Markdown table with 40 rows",
+      "bytes": 2783,
+      "passages": 1,
+      "longest_passage_tokens": 736,
+      "passages_over_token_limit": 1,
+      "status": 422,
+      "detail": "Passage 1 exceeds 256 tokens."
+    },
+    {
+      "document": "Fenced code block with 60 lines",
+      "bytes": 2640,
+      "passages": 1,
+      "longest_passage_tokens": 849,
+      "passages_over_token_limit": 1,
+      "status": 422,
+      "detail": "Passage 1 exceeds 256 tokens."
+    },
+    {
+      "document": "PDF page without text",
+      "bytes": 431,
+      "passages": 0,
+      "longest_passage_tokens": 0,
+      "passages_over_token_limit": 0,
+      "status": 200,
+      "detail": null
+    }
+  ]
+}

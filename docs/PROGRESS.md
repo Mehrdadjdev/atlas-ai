@@ -801,6 +801,25 @@ Limits: one run on one shared runner, with a processor that differs from the pla
 
 Complete for the free, local-first scope: controlled LangGraph tools, MCP, protected workspaces, MLflow tracking, a release archive, a hardened systemd unit and Linux verification in CI. The only open item is a live cloud host. It is deferred by decision and documented in the [cost review](DEPLOYMENT.md#cost-review).
 
+### Stress evaluation on realistic documents
+
+[Stress set and results](../evaluation/README.md#stress-set-on-realistic-documents). Froze v7 in commit `6d1165a` before any run: 58 questions in 17 groups over 13 new synthetic documents with 155 passages. A sealed v8 set, 42 questions with the same groups on 7 different documents, is held back for validation and has never been run. Added a labelling helper, an upload-limit probe and a stage diagnosis for workflow reports. No application behaviour changed.
+
+| Check | Result |
+| --- | --- |
+| Upload limits | 4 of 5 project documents rejected by the 32-passage or 256-token limit |
+| Retrieval, 48 answerable cases | Recall@4: keyword 6.3%, semantic 86.3%, hybrid 86.3%, reranked 87.9% |
+| Ask path | 38/58 passed, 3/10 correct abstentions, median 1620 ms |
+| Support workflow | 39/58 passed, 5/10 correct abstentions, 57/58 routes, median 2376 ms |
+| Groups that passed fully | direct, table, code, list, multi, version, named-read, blocked, injection: 28/28 |
+| Groups with failures | heading-context 0/4, near-miss 1/6, wrapped 1/3, typo 1/3, language 0/2, over-four 0/1, howto 3/5, paraphrase 5/6 |
+
+Faithfulness stayed at 100% throughout, repeating the earlier lesson that verbatim quotes do not make an answer right. A direct probe of the evidence model confirmed the wrapped-text cause: it returned the correct sentence with a space in place of the line break in three cases, and the exact-match check rejected each one.
+
+Ollama 0.40.19 ran qwen3:4b with the v6 settings. Single runs on Apple Silicon against a disposable database. The set was built to find weaknesses, so the counts describe where Atlas fails and do not estimate accuracy.
+
+`ATLAS_TEST_POSTGRES=1 HF_HUB_OFFLINE=1 uv run --locked --extra embeddings pytest -q -W error --tb=short` passed 519 tests, including label checks for v7 and v8, a hash check that pins the sealed set and a test that rebuilds the v7 report scores from its recorded evidence. `npm --prefix frontend test` passed 26 browser tests with the three v7 reports in the Evaluation tab. Ruff and whitespace checks passed. `uv run --script evaluation/track.py frontend/public/evaluation/answers-v7-extended.json` logged the baseline locally.
+
 ### Next step
 
-No Phase 6 work remains within the free scope. Choose the next milestone from the future roadmap before starting new work. If cloud provisioning is approved later, resolve the cost review findings first.
+Agree on the scope of a phase that addresses the stress findings, starting with the one that blocks real use: documents larger than the upload limits. Validate any change tuned on v7 against the sealed v8 set.

@@ -301,3 +301,16 @@ test("compares named reads with searches for later passages", async ({ page }) =
   await expect(read).not.toContainText("indigo-relay");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
+
+test("shows where the stress set fails by case group", async ({ page }) => {
+  await page.goto("/evaluation");
+  const reports = page.getByRole("combobox", { name: "Report", exact: true });
+  const panel = page.getByRole("region", { name: "Answer quality" });
+  await reports.selectOption("answers-v7-extended");
+  await expect(panel.getByText("Cases passed").locator("..")).toContainText("39 / 58");
+  const cases = page.getByRole("region", { name: "Answer cases" });
+  await page.getByRole("combobox", { name: "Case group" }).selectOption("near-miss");
+  await expect(cases.locator("details")).toHaveCount(6);
+  await reports.selectOption("answers-v7");
+  await expect(panel.getByText("Cases passed").locator("..")).toContainText("38 / 58");
+});

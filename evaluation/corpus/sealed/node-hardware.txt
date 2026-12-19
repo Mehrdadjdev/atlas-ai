@@ -1,0 +1,52 @@
+Calder Node K2 installation notes
+
+The Calder Node K2 is a sensor node that reports to Calder Fleet once
+it has been enrolled. These notes cover mounting, power and the status
+light. Platform settings are described in the Calder Fleet guides.
+
+MOUNTING
+
+Fix the node to a flat surface with the four supplied screws or with
+the adhesive plate. Leave 5 cm of free space around the antenna side
+so that the radio signal is not blocked.
+
+The node may be mounted indoors or under a roof. It is not sealed
+against rain and must not be installed where water can reach it.
+
+POWER
+
+The node runs on a 12 V supply connected to the two-pin terminal. It
+draws about 3 W in normal operation and up to 7 W while it installs
+firmware.
+
+A built-in backup cell keeps the node running for roughly 40 minutes
+after a power cut. During that time the node keeps measuring but does
+not install firmware.
+
+STATUS LIGHT
+
+A slow blue blink means the node is powered and waiting to be
+enrolled. A steady green light means the node is enrolled and
+connected.
+
+A fast amber blink means the node is installing firmware and must not
+be unplugged. A steady red light means the last install failed and the
+node has returned to its previous firmware.
+
+SERVICE BUTTON
+
+Pressing the service button once makes the status light repeat its
+current pattern for ten seconds, which helps to find a node on a
+crowded shelf.
+
+Holding the service button for 15 seconds performs a factory reset. A
+factory reset erases the stored enrollment and returns the node to the
+firmware it shipped with, so the node has to be enrolled again.
+
+CLEANING AND DISPOSAL
+
+Wipe the housing with a dry cloth. Do not use solvents, which can
+damage the light window.
+
+Return nodes that are no longer needed to the collection address
+printed on the packaging so that the backup cell can be recycled.

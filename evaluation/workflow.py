@@ -28,6 +28,8 @@ DATASETS = {
     "v5": DATASET,
     "v6": DATASET.with_name("v6.json"),
     "v7": DATASET.with_name("v7.json"),
+    # Sealed: run v8 only to validate a change that was tuned on v7.
+    "v8": DATASET.with_name("v8.json"),
 }
 
 

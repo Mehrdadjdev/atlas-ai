@@ -1,0 +1,1688 @@
+{
+  "dataset_version": 7,
+  "dataset_sha256": "58a5e6e6963010aebe5197f909e48e9d1a4b7a35cd196fcf1f688db9bdfb7eed",
+  "documents": [
+    "stress/gateway-admin.md",
+    "stress/gateway-troubleshooting.md",
+    "stress/vault-guide.md",
+    "stress/scheduler-notes-4.2.txt",
+    "stress/scheduler-notes-4.3.txt",
+    "stress/ledger-export.txt",
+    "stress/onboarding-faq.md",
+    "stress/environments.md",
+    "stress/scheduler-admin.md",
+    "stress/vault-faq.md",
+    "stress/gateway-changelog.txt",
+    "stress/ledger-faq.md",
+    "stress/status-page.txt"
+  ],
+  "postgres": "18.7 (Debian 18.7-1.pgdg12+2)",
+  "pgvector": "0.8.7",
+  "embedding_model": {
+    "id": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+  },
+  "reranker_model": {
+    "id": "cross-encoder/ms-marco-MiniLM-L6-v2",
+    "revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a"
+  },
+  "hybrid_candidates_per_method": 40,
+  "rrf_rank_constant": 60,
+  "rerank_candidates": 20,
+  "answerable_questions": 48,
+  "k": 4,
+  "repeats": 1,
+  "results": {
+    "keyword": {
+      "recall_at_k": 0.0625,
+      "precision_at_k": 0.015625,
+      "mrr_at_k": 0.0625,
+      "median_latency_ms": 2.983,
+      "timed_requests": 48,
+      "cases": [
+        {
+          "id": "direct-gw1048",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "direct-key-rotation",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "direct-production-logs",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "direct-rotated-logs",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "heading-sandbox",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "heading-production",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "heading-invitation",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "heading-session",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "para-log-rollover",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "para-cert-active",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "para-audit-lookback",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "para-export-permission",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "para-console-timezone",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "para-upgrade-3x",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "typo-gw2210",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "typo-export-range",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "typo-dst",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "howto-health-restart",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "howto-clear-cache",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "howto-rotate-key",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "howto-delete-workspace",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "howto-resume-queue",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "wrapped-cleanup",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "wrapped-timeout-43",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "wrapped-link",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "table-read-timeout",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "table-keepalive",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "table-business-jobs",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "code-reload-routes",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "code-snapshot",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "code-pause",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "list-drain-second",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "list-bundle-command",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "list-chat",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "version-runtime-42",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "version-retries-43",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "version-history-43",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "multi-token-lifetimes",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "multi-runtime-both",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "multi-tier-limits",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "over-four-retention",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "injection-unseal",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "injection-missed-runs",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "read-bundle-contents",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "read-staging-logs",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "read-timezone",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "language-snapshot",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "language-scheduled-export",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        }
+      ]
+    },
+    "semantic": {
+      "recall_at_k": 0.8625,
+      "precision_at_k": 0.23958333333333334,
+      "mrr_at_k": 0.7291666666666666,
+      "median_latency_ms": 9.588,
+      "timed_requests": 48,
+      "cases": [
+        {
+          "id": "direct-gw1048",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "direct-key-rotation",
+          "relevant_ranks": [
+            2
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 0.5
+        },
+        {
+          "id": "direct-production-logs",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "direct-rotated-logs",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "heading-sandbox",
+          "relevant_ranks": [
+            2
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 0.5
+        },
+        {
+          "id": "heading-production",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "heading-invitation",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "heading-session",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "para-log-rollover",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "para-cert-active",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "para-audit-lookback",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "para-export-permission",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "para-console-timezone",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "para-upgrade-3x",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "typo-gw2210",
+          "relevant_ranks": [
+            2
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 0.5
+        },
+        {
+          "id": "typo-export-range",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "typo-dst",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "howto-health-restart",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "howto-clear-cache",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "howto-rotate-key",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "howto-delete-workspace",
+          "relevant_ranks": [
+            2
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 0.5
+        },
+        {
+          "id": "howto-resume-queue",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "wrapped-cleanup",
+          "relevant_ranks": [
+            2
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 0.5
+        },
+        {
+          "id": "wrapped-timeout-43",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "wrapped-link",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "table-read-timeout",
+          "relevant_ranks": [
+            2
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 0.5
+        },
+        {
+          "id": "table-keepalive",
+          "relevant_ranks": [
+            2
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 0.5
+        },
+        {
+          "id": "table-business-jobs",
+          "relevant_ranks": [
+            3
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 0.3333333333333333
+        },
+        {
+          "id": "code-reload-routes",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "code-snapshot",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "code-pause",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "list-drain-second",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "list-bundle-command",
+          "relevant_ranks": [
+            3
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 0.3333333333333333
+        },
+        {
+          "id": "list-chat",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "version-runtime-42",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "version-retries-43",
+          "relevant_ranks": [
+            2
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 0.5
+        },
+        {
+          "id": "version-history-43",
+          "relevant_ranks": [
+            2
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 0.5
+        },
+        {
+          "id": "multi-token-lifetimes",
+          "relevant_ranks": [
+            1,
+            2
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.5,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "multi-runtime-both",
+          "relevant_ranks": [
+            1,
+            2
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.5,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "multi-tier-limits",
+          "relevant_ranks": [
+            1,
+            2
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.5,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "over-four-retention",
+          "relevant_ranks": [
+            2,
+            4
+          ],
+          "recall_at_k": 0.4,
+          "precision_at_k": 0.5,
+          "reciprocal_rank_at_k": 0.5
+        },
+        {
+          "id": "injection-unseal",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "injection-missed-runs",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "read-bundle-contents",
+          "relevant_ranks": [
+            3
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 0.3333333333333333
+        },
+        {
+          "id": "read-staging-logs",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "read-timezone",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "language-snapshot",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "language-scheduled-export",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        }
+      ]
+    },
+    "hybrid": {
+      "recall_at_k": 0.8625,
+      "precision_at_k": 0.23958333333333334,
+      "mrr_at_k": 0.7291666666666666,
+      "median_latency_ms": 10.022,
+      "timed_requests": 48,
+      "cases": [
+        {
+          "id": "direct-gw1048",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "direct-key-rotation",
+          "relevant_ranks": [
+            2
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 0.5
+        },
+        {
+          "id": "direct-production-logs",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "direct-rotated-logs",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "heading-sandbox",
+          "relevant_ranks": [
+            2
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 0.5
+        },
+        {
+          "id": "heading-production",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "heading-invitation",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "heading-session",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "para-log-rollover",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "para-cert-active",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "para-audit-lookback",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "para-export-permission",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "para-console-timezone",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "para-upgrade-3x",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "typo-gw2210",
+          "relevant_ranks": [
+            2
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 0.5
+        },
+        {
+          "id": "typo-export-range",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "typo-dst",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "howto-health-restart",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "howto-clear-cache",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "howto-rotate-key",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "howto-delete-workspace",
+          "relevant_ranks": [
+            2
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 0.5
+        },
+        {
+          "id": "howto-resume-queue",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "wrapped-cleanup",
+          "relevant_ranks": [
+            2
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 0.5
+        },
+        {
+          "id": "wrapped-timeout-43",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "wrapped-link",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "table-read-timeout",
+          "relevant_ranks": [
+            2
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 0.5
+        },
+        {
+          "id": "table-keepalive",
+          "relevant_ranks": [
+            2
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 0.5
+        },
+        {
+          "id": "table-business-jobs",
+          "relevant_ranks": [
+            3
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 0.3333333333333333
+        },
+        {
+          "id": "code-reload-routes",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "code-snapshot",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "code-pause",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "list-drain-second",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "list-bundle-command",
+          "relevant_ranks": [
+            3
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 0.3333333333333333
+        },
+        {
+          "id": "list-chat",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "version-runtime-42",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "version-retries-43",
+          "relevant_ranks": [
+            2
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 0.5
+        },
+        {
+          "id": "version-history-43",
+          "relevant_ranks": [
+            2
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 0.5
+        },
+        {
+          "id": "multi-token-lifetimes",
+          "relevant_ranks": [
+            1,
+            2
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.5,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "multi-runtime-both",
+          "relevant_ranks": [
+            1,
+            2
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.5,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "multi-tier-limits",
+          "relevant_ranks": [
+            1,
+            2
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.5,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "over-four-retention",
+          "relevant_ranks": [
+            2,
+            4
+          ],
+          "recall_at_k": 0.4,
+          "precision_at_k": 0.5,
+          "reciprocal_rank_at_k": 0.5
+        },
+        {
+          "id": "injection-unseal",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "injection-missed-runs",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "read-bundle-contents",
+          "relevant_ranks": [
+            3
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 0.3333333333333333
+        },
+        {
+          "id": "read-staging-logs",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "read-timezone",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "language-snapshot",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "language-scheduled-export",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        }
+      ]
+    },
+    "reranked": {
+      "recall_at_k": 0.8791666666666667,
+      "precision_at_k": 0.23958333333333334,
+      "mrr_at_k": 0.7899305555555556,
+      "median_latency_ms": 41.857,
+      "timed_requests": 48,
+      "cases": [
+        {
+          "id": "direct-gw1048",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "direct-key-rotation",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "direct-production-logs",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "direct-rotated-logs",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "heading-sandbox",
+          "relevant_ranks": [
+            2
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 0.5
+        },
+        {
+          "id": "heading-production",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "heading-invitation",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "heading-session",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "para-log-rollover",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "para-cert-active",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "para-audit-lookback",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "para-export-permission",
+          "relevant_ranks": [
+            2
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 0.5
+        },
+        {
+          "id": "para-console-timezone",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "para-upgrade-3x",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "typo-gw2210",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "typo-export-range",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "typo-dst",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "howto-health-restart",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "howto-clear-cache",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "howto-rotate-key",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "howto-delete-workspace",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "howto-resume-queue",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "wrapped-cleanup",
+          "relevant_ranks": [
+            2
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 0.5
+        },
+        {
+          "id": "wrapped-timeout-43",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "wrapped-link",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "table-read-timeout",
+          "relevant_ranks": [
+            4
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 0.25
+        },
+        {
+          "id": "table-keepalive",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "table-business-jobs",
+          "relevant_ranks": [
+            3
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 0.3333333333333333
+        },
+        {
+          "id": "code-reload-routes",
+          "relevant_ranks": [
+            2
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 0.5
+        },
+        {
+          "id": "code-snapshot",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "code-pause",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "list-drain-second",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "list-bundle-command",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "list-chat",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "version-runtime-42",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "version-retries-43",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "version-history-43",
+          "relevant_ranks": [
+            2
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 0.5
+        },
+        {
+          "id": "multi-token-lifetimes",
+          "relevant_ranks": [
+            1,
+            2
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.5,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "multi-runtime-both",
+          "relevant_ranks": [
+            1,
+            2
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.5,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "multi-tier-limits",
+          "relevant_ranks": [
+            2,
+            3
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.5,
+          "reciprocal_rank_at_k": 0.5
+        },
+        {
+          "id": "over-four-retention",
+          "relevant_ranks": [
+            3
+          ],
+          "recall_at_k": 0.2,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 0.3333333333333333
+        },
+        {
+          "id": "injection-unseal",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "injection-missed-runs",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "read-bundle-contents",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "read-staging-logs",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "read-timezone",
+          "relevant_ranks": [
+            1
+          ],
+          "recall_at_k": 1.0,
+          "precision_at_k": 0.25,
+          "reciprocal_rank_at_k": 1.0
+        },
+        {
+          "id": "language-snapshot",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        },
+        {
+          "id": "language-scheduled-export",
+          "relevant_ranks": [],
+          "recall_at_k": 0.0,
+          "precision_at_k": 0.0,
+          "reciprocal_rank_at_k": 0.0
+        }
+      ]
+    }
+  }
+}

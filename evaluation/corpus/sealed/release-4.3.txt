@@ -1,0 +1,51 @@
+Calder Fleet 4.3 release notes
+
+This document lists the changes in Calder Fleet 4.3 for administrators
+and operators. The upgrade is applied to all regions during the same
+week and needs no action from customers.
+
+NEW FEATURES
+
+The alert router now groups repeated alerts that come from the same
+device. Instead of one message per alert it sends a single digest every
+25 minutes to each notification channel.
+
+A rollout can now target devices by custom tag as well as by device
+group. Tag targeting is available in the Fleet Console and in
+calderctl.
+
+Operators can subscribe to a weekly summary of rollout results. The
+summary is sent by email every Monday.
+
+CHANGES
+
+The default rollout batch size is 80 devices. A rollout installs
+firmware on one batch at a time and waits for every device in the
+batch to report before it starts the next batch.
+
+Device agents send a heartbeat every 75 seconds. The Fleet Console
+uses the latest heartbeat to decide whether a device is online.
+
+Version 4.3 accepts firmware images of up to 768 MB. Larger images are
+rejected at upload with a message that names the limit.
+
+The telemetry charts in the Fleet Console now load data in pages of
+500 points, which shortens the first render for long time ranges.
+
+FIXES
+
+Fixed an issue where devices with more than 64 custom tags failed to
+appear in search results. The search index is rebuilt automatically
+during the upgrade.
+
+Fixed an issue where the rollout page listed released devices as
+pending. Released devices are now left out of the ring totals.
+
+KNOWN ISSUES
+
+The weekly summary email shows times in the organization time zone
+without naming the zone. The zone is listed on the Organization page.
+
+Tag targeting ignores tags that were added less than ten minutes
+before the rollout started. Starting the rollout a little later avoids
+the gap.

@@ -1,0 +1,52 @@
+Calder Fleet 4.2 release notes
+
+This document lists the changes in Calder Fleet 4.2 for administrators
+and operators. Device agents update themselves to the matching agent
+build within one day of the platform upgrade.
+
+NEW FEATURES
+
+Rollout reports can now be exported as CSV files from the rollout page
+in the Fleet Console. Each export contains one row per device and is
+limited to 30000 rows, so larger rollouts must be exported ring by
+ring.
+
+Device groups can now be given a colour label. The label is shown next
+to the group name on every dashboard and has no effect on rollouts.
+
+Operators can add a free-text note when they pause a rollout. The note
+appears in the activity log entry for the pause.
+
+CHANGES
+
+The default rollout batch size is 50 devices. A rollout installs
+firmware on one batch at a time and waits for every device in the
+batch to report before it starts the next batch.
+
+Device agents send a heartbeat every 120 seconds. The Fleet Console
+uses the latest heartbeat to decide whether a device is online.
+
+Version 4.2 accepts firmware images of up to 512 MB. Larger images are
+rejected at upload with a message that names the limit.
+
+Fleet Console sessions now end after 35 minutes without activity.
+Unsaved rollout drafts are kept and restored at the next sign-in.
+
+FIXES
+
+Fixed an issue where the device list showed the enrollment date in the
+browser time zone while the export used the organization time zone.
+Both now use the organization time zone.
+
+Fixed an issue where an alert rule that referenced a removed device
+group kept firing. Such rules are now disabled and flagged for review.
+
+KNOWN ISSUES
+
+Searching the device list by serial number is slow in organizations
+with more than 3000 devices. Filtering by device group first avoids
+the delay.
+
+The rollout page may show a finished ring as still running for up to
+two minutes after its last device reports. Reloading the page corrects
+the display.

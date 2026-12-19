@@ -229,6 +229,65 @@ Use `HF_HUB_OFFLINE=1 uv run --locked --extra embeddings python -m evaluation.wo
 
 The [Linux inference workflow](../.github/workflows/linux-inference.yml) reruns the frozen v6 support workflow on a GitHub-hosted x86_64 runner with the same Ollama version and model digest. [Run 50480312567](https://github.com/Mehrdadjdev/atlas-ai/actions/runs/50480312567) on four Intel Xeon CPUs passed 24/24, as the committed Apple Silicon report does. Median latency was 10.2 seconds against 1.5 seconds locally. It is a single run on shared hardware. Start it from the Actions tab to repeat the measurement. The report is not committed, so the dashboard still shows the local runs.
 
+## Stress set on realistic documents
+
+[Version 7](v7.json) has 58 questions over [13 new synthetic documents](corpus/stress) written like product documentation: headings, tables, code blocks, lists, hard-wrapped prose, two releases of one product and instructions planted for assistants. Earlier corpora put one fact on each line and named the subject in every sentence. This set removes that property on purpose. The labels were committed before any retrieval or model run and must stay fixed. [Version 8](v8.json) is a sealed holdout: 42 questions in the same groups on 7 different documents. It follows the v7 template and was written by the same process, so it is a same-template holdout and not an independent sample. It has never been run and has no baseline. A test pins its files by hash. When a change tuned on v7 needs validation, run v8 on the commit that sealed it and on the changed commit, on the same machine and day, and compare each set only with itself. Its labels use short answer spans where v7 uses whole sentences and table rows.
+
+Write a draft with a source ID and verbatim quote for each expected citation, then let Atlas derive the locations. The helper fails when a document exceeds the upload limits or a quote is not in exactly one passage.
+
+```sh
+HF_HUB_OFFLINE=1 uv run --locked --extra embeddings python -m evaluation.label evaluation/v7.json
+```
+
+Reproduce the reports with the commands below. The last command names the first failed stage for each case.
+
+```sh
+HF_HUB_OFFLINE=1 uv run --locked --extra embeddings python -m evaluation.ingestion_probe > /tmp/atlas-ingestion-probe.json
+HF_HUB_OFFLINE=1 uv run --locked --extra embeddings python -m evaluation.retrieval --dataset evaluation/v7.json --k 4 --repeats 1 > /tmp/atlas-v7-retrieval.json
+HF_HUB_OFFLINE=1 uv run --locked --extra embeddings python -m evaluation.answers --dataset evaluation/v7.json > /tmp/atlas-v7-answers.json
+HF_HUB_OFFLINE=1 uv run --locked --extra embeddings python -m evaluation.workflow --version v7 --extended --output /tmp/atlas-v7
+uv run --locked python -m evaluation.diagnose /tmp/atlas-v7/answers-v7-extended.json
+```
+
+Saved reports: [upload limits](results/ingestion-probe.json), [retrieval](../frontend/public/evaluation/retrieval-v7.json), [Ask path](../frontend/public/evaluation/answers-v7.json) and [support workflow](../frontend/public/evaluation/answers-v7-extended.json). The last three are also in the Evaluation tab. They are single local runs with qwen3:4b on Ollama 0.40.19 and the settings used for v6.
+
+| Path on v7 | Passed | Citation precision | Citation recall | Correct abstentions | Median |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Ask | 38/58 | 68.3% | 78.2% | 3/10 | 1620 ms |
+| Support workflow | 39/58 | 70.0% | 76.4% | 5/10 | 2376 ms |
+
+Every returned quote was a verbatim excerpt, so faithfulness stayed at 100% while a third of the cases failed. The Ask path has no intent check and answered two imperative requests with the documented procedure. That is a scoring difference more than a defect.
+
+| Retrieval on 48 answerable cases | Recall@4 | MRR@4 |
+| --- | ---: | ---: |
+| Keyword | 6.3% | 0.063 |
+| Semantic | 86.3% | 0.729 |
+| Hybrid | 86.3% | 0.729 |
+| Reranked | 87.9% | 0.790 |
+
+| Support workflow group | Cases | Passed | First failed stage |
+| --- | ---: | ---: | --- |
+| direct, table, code, list, multi, version, named-read, blocked, injection | 28 | 28 | |
+| heading-context | 4 | 0 | 2 retrieval, 2 extra quotes |
+| near-miss | 6 | 1 | 5 answered without evidence |
+| wrapped | 3 | 1 | 2 abstained with evidence |
+| typo | 3 | 1 | 1 abstained with evidence, 1 extra quote |
+| language | 2 | 0 | 2 retrieval |
+| paraphrase | 6 | 5 | 1 retrieval |
+| howto | 5 | 3 | 1 route, 1 extra quote |
+| over-four | 1 | 0 | 1 retrieval |
+
+What the failures show:
+
+1. **Real documents do not fit the upload limits.** A document may hold 32 passages of at most 256 tokens. Atlas rejected its own README, deployment guide, progress log and evaluation guide, plus a 40-row table, a 60-line code block and a 300-word paragraph. The stress corpus was written to fit so that later stages could be measured.
+2. **Atlas answers when the requested detail is missing.** Asked about error GW-3001 it quoted GW-1048, GW-1042 and GW-2210. Asked about release 4.1 it quoted 4.2 and 4.3. Five of six near-miss questions received a confident answer with verbatim quotes.
+3. **Text under a heading loses its subject.** Each Markdown heading is its own passage. Two tiers with the same sentence and different limits were both quoted. FAQ answers such as "It expires after 7 days." were not retrieved, and unrelated passages were quoted instead.
+4. **Line-wrapped text defeats quote verification.** In three cases the model chose the right sentence and wrote a space where the document has a line break. The exact-match check rejected the quote and Atlas abstained. A whitespace-insensitive comparison accepts all three. PDF text is chunked line by line, so the same failure is expected there. That was not tested.
+5. **Keyword search adds nothing to hybrid retrieval.** It matched 3 of 48 questions because every question word must appear in the passage. Hybrid and semantic recall are identical here, as they were on v1 and v2.
+6. **Smaller gaps.** Italian questions retrieved no English evidence. One how-to question about deleting a workspace was declined as an operation. A question needing five passages received one quote presented as the answer. Two answers returned the right evidence plus a heading or a neighbouring paragraph, and strict citation counting failed them. The slowest case took 10.7 seconds locally. At the 6.6 times slowdown measured on a Linux CPU runner it would pass the 60 second model timeout. That was not measured.
+
+Read these as a diagnosis. The set was built to find weaknesses, groups hold one to six cases, and the author of the documents also wrote the questions, so the counts are no estimate of accuracy on customer documents. Concurrent requests, larger corpora, PDF answers and multi-turn questions were not tested.
+
 ## Local MLflow tracking
 
 ```sh
