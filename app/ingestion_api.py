@@ -38,6 +38,7 @@ from app.ingestion import (
 router = APIRouter(prefix="/ingestion", tags=["ingestion"])
 
 MAX_UPLOAD_EMBEDDINGS = 32
+MAX_STORED_PASSAGES = 512
 UPLOAD_BODY_LIMIT = 5 * 1024 * 1024
 UPLOAD_FORM_LIMITS = {"max_files": 1, "max_fields": 1}
 
@@ -78,7 +79,7 @@ def preview_document(
     return IngestionPreview(
         source_id=document_id,
         chunks=chunks,
-        embeddings=_embed_chunks(chunks) if embed else None,
+        embeddings=_embed_preview(chunks) if embed else None,
     )
 
 
@@ -99,6 +100,12 @@ def store_document(
     document_id, chunks = _read_upload(file, source_id)
     if not chunks:
         raise HTTPException(422, "The document has no passages to save.")
+    if len(chunks) > MAX_STORED_PASSAGES:
+        raise HTTPException(
+            422,
+            f"The document has {len(chunks)} passages. "
+            f"Store up to {MAX_STORED_PASSAGES} per document.",
+        )
 
     embeddings = _embed_chunks(chunks)
     document = StoredDocument(
@@ -196,12 +203,15 @@ def _read_upload(
     return document_id, chunks
 
 
-def _embed_chunks(chunks: list[TextChunk] | list[PdfChunk]) -> PreviewEmbeddings:
+def _embed_preview(chunks: list[TextChunk] | list[PdfChunk]) -> PreviewEmbeddings:
     if len(chunks) > MAX_UPLOAD_EMBEDDINGS:
         raise HTTPException(
             422, f"Embed up to {MAX_UPLOAD_EMBEDDINGS} passages at a time."
         )
+    return _embed_chunks(chunks)
 
+
+def _embed_chunks(chunks: list[TextChunk] | list[PdfChunk]) -> PreviewEmbeddings:
     return PreviewEmbeddings(
         model=MODEL_ID,
         revision=MODEL_REVISION,

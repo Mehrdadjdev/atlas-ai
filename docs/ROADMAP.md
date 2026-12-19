@@ -10,6 +10,7 @@ Build an enterprise knowledge and technical support assistant that ingests techn
 | 4. Automated evaluation | Measure retrieval, answer quality, and latency reproducibly | Track Recall@K, Precision@K, MRR, faithfulness, citation accuracy, abstention accuracy, and latency on a versioned evaluation dataset. Record baseline results and track experiments with MLflow later. |
 | 5. Frontend | Make the assistant and its evidence accessible through a web app | Build a React and TypeScript interface for document management, conversation history, cited answers, and an evaluation dashboard. |
 | 6. Agents and deployment | Extend the assistant with controlled tool use and deploy it | Implement LangGraph workflows, MCP integration, tool calling, security controls, and AWS deployment. |
+| 7. Realistic documents | Close the gaps the stress evaluation found on realistic documents | Accept documents of any practical size, tolerate line wraps in quoted evidence, carry section headings with passages, abstain when a code, version or qualifier does not match, and make keyword search contribute to hybrid retrieval. Tune on the v7 stress set and validate once on the sealed v8 set. |
 
 ## Release status
 

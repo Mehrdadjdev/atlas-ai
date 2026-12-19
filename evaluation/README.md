@@ -233,7 +233,7 @@ The [Linux inference workflow](../.github/workflows/linux-inference.yml) reruns 
 
 [Version 7](v7.json) has 58 questions over [13 new synthetic documents](corpus/stress) written like product documentation: headings, tables, code blocks, lists, hard-wrapped prose, two releases of one product and instructions planted for assistants. Earlier corpora put one fact on each line and named the subject in every sentence. This set removes that property on purpose. The labels were committed before any retrieval or model run and must stay fixed. [Version 8](v8.json) is a sealed holdout: 42 questions in the same groups on 7 different documents. It follows the v7 template and was written by the same process, so it is a same-template holdout and not an independent sample. It has never been run and has no baseline. A test pins its files by hash. When a change tuned on v7 needs validation, run v8 on the commit that sealed it and on the changed commit, on the same machine and day, and compare each set only with itself. Its labels use short answer spans where v7 uses whole sentences and table rows.
 
-Write a draft with a source ID and verbatim quote for each expected citation, then let Atlas derive the locations. The helper fails when a document exceeds the upload limits or a quote is not in exactly one passage.
+Write a draft with a source ID and verbatim quote for each expected citation, then let Atlas derive the locations. The helper fails when a document exceeds the storage limit or a quote is not in exactly one passage.
 
 ```sh
 HF_HUB_OFFLINE=1 uv run --locked --extra embeddings python -m evaluation.label evaluation/v7.json
@@ -287,6 +287,38 @@ What the failures show:
 6. **Smaller gaps.** Italian questions retrieved no English evidence. One how-to question about deleting a workspace was declined as an operation. A question needing five passages received one quote presented as the answer. Two answers returned the right evidence plus a heading or a neighbouring paragraph, and strict citation counting failed them. The slowest case took 10.7 seconds locally. At the 6.6 times slowdown measured on a Linux CPU runner it would pass the 60 second model timeout. That was not measured.
 
 Read these as a diagnosis. The set was built to find weaknesses, groups hold one to six cases, and the author of the documents also wrote the questions, so the counts are no estimate of accuracy on customer documents. Concurrent requests, larger corpora, PDF answers and multi-turn questions were not tested.
+
+## Phase 7: closing the stress findings
+
+Each change is tuned on v7 and its earlier results stay untouched as the baseline. The sealed v8 set is run once at the end, at the sealing commit and at the final commit.
+
+### Documents of realistic size
+
+Finding 1 was that real documents did not fit. Two limits caused it: the embedded preview's 32-passage cap also applied to saving, and any passage over 256 model tokens was rejected because the embedding model would have silently indexed only its opening.
+
+- Saving now accepts 512 passages per document. The embedded preview keeps its cap of 32.
+- A passage longer than 256 tokens is divided before it is embedded. Line ends are tried first, in even parts, and each part cites its own line range. A single line that is still too long is cut between sentences, or between words when it has no sentence ends, and every piece cites that line.
+- Token counts come from the tokenizer file published with the pinned model revision, read by the small `tokenizers` library. Chunking gives the same passages whether or not the model is installed, and a test compares the counts with the model's own tokenizer.
+
+`HF_HUB_OFFLINE=1 uv run --locked --extra embeddings python -m evaluation.ingestion_probe` now saves each probe in a disposable database. [Before](results/ingestion-probe.json) and [after](results/ingestion-probe-phase7.json):
+
+| Document | Before | After | Passages | Longest passage |
+| --- | --- | --- | ---: | ---: |
+| README.md | rejected | saved | 84 | 172 tokens |
+| docs/DEPLOYMENT.md | rejected | saved | 30 | 224 |
+| docs/PROGRESS.md | rejected | saved in 6.9 s | 274 | 240 |
+| evaluation/README.md | rejected | saved | 100 | 245 |
+| 33 short paragraphs | rejected | saved | 33 | 17 |
+| One 300-word paragraph on one line | rejected | saved | 2 | 167 |
+| One paragraph wrapped over 45 lines | rejected | saved | 5 | 152 |
+| Markdown table with 40 rows | rejected | saved | 3 | 254 |
+| Fenced code block with 60 lines | rejected | saved | 4 | 226 |
+| 513 short paragraphs | not probed | rejected: over 512 passages | 513 | 17 |
+| PDF page without text | previewed as empty | rejected: nothing to save | 0 | 0 |
+
+Passage boundaries for every document in the v1 to v8 corpora are byte-identical before and after the change, checked by hashing each preview response. No passage in those corpora exceeded the limit, so earlier benchmark results still describe the current code.
+
+Limits: a divided table keeps its header row only in the first part. Saving is one synchronous request, and a worst-case document of 512 full-length passages took 23 seconds to embed on Apple Silicon. A document already stored is not re-divided, and there is still no route to replace one.
 
 ## Local MLflow tracking
 

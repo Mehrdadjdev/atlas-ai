@@ -5,6 +5,14 @@ from pathlib import Path
 from markdown_it import MarkdownIt
 from pypdf import PdfReader
 
+from app.token_budget import (
+    SPECIAL_TOKENS,
+    TOKEN_LIMIT,
+    balanced_target,
+    count_tokens,
+    split_to_fit,
+)
+
 
 @dataclass(frozen=True)
 class TextLine:
@@ -49,7 +57,10 @@ def extract_plain_text(path: Path, *, source_id: str) -> list[TextLine]:
 def chunk_plain_text(
     lines: Iterable[TextLine], *, max_lines: int = 20
 ) -> list[TextChunk]:
-    """Group contiguous nonblank lines into chunks with inclusive source ranges."""
+    """Group contiguous nonblank lines into chunks with inclusive source ranges.
+
+    A group that is too long for the embedding model is divided further.
+    """
     _validate_max_lines(max_lines)
 
     chunks: list[TextChunk] = []
@@ -62,19 +73,22 @@ def chunk_plain_text(
             or line.source_id != current[-1].source_id
             or line.line_number != current[-1].line_number + 1
         ):
-            chunks.append(_make_text_chunk(current))
+            chunks.extend(_fit_chunks(current))
             current.clear()
 
         if not is_blank:
             current.append(line)
 
     if current:
-        chunks.append(_make_text_chunk(current))
+        chunks.extend(_fit_chunks(current))
     return chunks
 
 
 def extract_markdown(path: Path, *, source_id: str) -> list[TextChunk]:
-    """Return top-level CommonMark blocks with their original line ranges."""
+    """Return top-level CommonMark blocks with their original line ranges.
+
+    A block that is too long for the embedding model is divided further.
+    """
     lines = extract_plain_text(path, source_id=source_id)
     markdown = "".join(f"{line.text}\n" for line in lines)
     chunks: list[TextChunk] = []
@@ -82,7 +96,7 @@ def extract_markdown(path: Path, *, source_id: str) -> list[TextChunk]:
     for token in MarkdownIt("commonmark").parse(markdown):
         if token.level == 0 and token.map is not None:
             start, end = token.map
-            chunks.append(_make_text_chunk(lines[start:end]))
+            chunks.extend(_fit_chunks(lines[start:end]))
 
     return chunks
 
@@ -127,6 +141,52 @@ def _validate_source_id(source_id: str) -> None:
 def _validate_max_lines(max_lines: int) -> None:
     if max_lines < 1:
         raise ValueError("max_lines must be positive")
+
+
+def _fit_chunks(lines: list[TextLine]) -> list[TextChunk]:
+    """Keep a group whole when the embedding model can read all of it.
+
+    A longer group is divided at line ends into even parts, each with its own line
+    range. A single line that is too long is cut between sentences or words, and every
+    piece cites that line.
+    """
+    whole = _make_text_chunk(lines)
+    total = count_tokens(whole.text)
+    if total <= TOKEN_LIMIT:
+        return [whole]
+
+    budget = TOKEN_LIMIT - SPECIAL_TOKENS
+    target = balanced_target(total - SPECIAL_TOKENS, budget)
+    chunks: list[TextChunk] = []
+    current: list[TextLine] = []
+    used = 0
+
+    def close() -> None:
+        nonlocal used
+        while current and not current[0].text.strip():
+            current.pop(0)
+        while current and not current[-1].text.strip():
+            current.pop()
+        if current:
+            chunks.append(_make_text_chunk(current))
+        current.clear()
+        used = 0
+
+    for line in lines:
+        size = count_tokens(line.text) - SPECIAL_TOKENS
+        if size > budget:
+            close()
+            chunks.extend(
+                TextChunk(line.source_id, line.line_number, line.line_number, piece)
+                for piece in split_to_fit(line.text)
+            )
+            continue
+        if used + size > budget or used >= target:
+            close()
+        current.append(line)
+        used += size
+    close()
+    return chunks
 
 
 def _make_text_chunk(lines: list[TextLine]) -> TextChunk:

@@ -1,7 +1,7 @@
 """Fill in citation locations for a draft dataset from Atlas's own passage boundaries.
 
 Write each expected citation with a source_id and a verbatim quote. This command checks
-that every document fits the upload limits, finds the one passage containing each quote
+that every document fits the storage limit, finds the one passage containing each quote
 and writes its line range or page number back into the dataset file. Run it before the
 first benchmark run, then keep the labels fixed.
 """
@@ -12,6 +12,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
+from app.ingestion_api import MAX_STORED_PASSAGES
 from app.main import app
 from evaluation.benchmark import ROOT
 
@@ -24,7 +25,6 @@ def label(dataset_path: Path) -> None:
             path = ROOT / document["path"]
             response = client.post(
                 "/ingestion/preview",
-                params={"embed": True},
                 data={"source_id": document["source_id"]},
                 files={"file": (path.name, path.read_bytes())},
             )
@@ -33,6 +33,10 @@ def label(dataset_path: Path) -> None:
                     f"{document['source_id']}: {response.json()['detail']}"
                 )
             passages[document["source_id"]] = response.json()["chunks"]
+            if len(passages[document["source_id"]]) > MAX_STORED_PASSAGES:
+                raise SystemExit(
+                    f"{document['source_id']}: more than {MAX_STORED_PASSAGES} passages"
+                )
             print(
                 f"{len(passages[document['source_id']]):3} passages  {document['source_id']}"
             )
