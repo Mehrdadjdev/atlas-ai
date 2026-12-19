@@ -764,6 +764,14 @@ Decision: the project stays on free and local tooling for now, so cloud provisio
 
 Documentation only. `git diff --check` passed.
 
+### Phase 6 — Release archive verified on Linux
+
+[deploy/smoke.sh](../deploy/smoke.sh) installs a release archive into an empty directory as the [deployment guide](DEPLOYMENT.md#build-an-archive) describes. It starts a disposable PostgreSQL project, runs `uv sync --locked --extra embeddings --no-dev`, applies migrations and serves the protected site with the systemd unit's command. Fourteen checks cover archive contents, the built UI and public reports, missing and unknown keys, reader and editor roles, authenticated catalog and history reads from the migrated database, and a blocked reader upload. A new `release` CI job builds the archive and runs the script on Ubuntu 24.04 x86_64. `POSTGRES_PORT` now moves the published database port. The default remains 5432.
+
+Commit `2a34d55` passed all three jobs in [run 50445951839](https://github.com/Mehrdadjdev/atlas-ai/actions/runs/50445951839). The release job log shows all fourteen checks and `torch==2.15.0+cpu` from the Linux-only CPU index. No earlier CI job installed the embeddings extra. No generated key or password appears in the log. Locally, `POSTGRES_PORT=55432 ATLAS_SMOKE_PORT=18080 bash deploy/smoke.sh .atlas/atlas-2a34d55.tar.gz` passed beside the development database and left it untouched. A copy of the script without the migration step failed at the catalog read with status 500, so the database checks detect a missing schema.
+
+Limits: no model download, Ollama call, document indexing or systemd installation. The runner is not an EC2 host. CPU inference latency on Linux remains unmeasured.
+
 ### Next step
 
-Verify the Linux deployment without paid infrastructure. Confirm the release archive installs and the protected site answers its health check on Linux, using a free runner or a local virtual machine. Keep the loopback demo and local tracking available independently.
+Install [atlas.service](../deploy/atlas.service) under systemd on the CI runner with an unprivileged atlas user and confirm the hardened unit starts and answers its health check. Keep the loopback demo and local tracking available independently.
