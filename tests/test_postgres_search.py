@@ -555,3 +555,27 @@ def test_section_is_searchable_and_travels_with_each_hit(migrated_corpus, monkey
     assert [(hit.chunk, hit.section) for hit in top] == [
         (limit, "Gateway > Sandbox tier")
     ]
+
+
+def test_hybrid_keyword_ranking_needs_only_some_of_the_question_words(
+    migrated_corpus, monkeypatch
+):
+    question = "How do I restart the worker when ATLAS402 appears again?"
+    monkeypatch.setattr(retrieval, "embed_passages", lambda texts: [QUERY_VECTOR])
+
+    # Keyword search keeps web search syntax, where every word is required.
+    assert find_keyword_chunks(migrated_corpus, query=question, limit=5) == []
+
+    hits = retrieval.retrieve_hybrid(migrated_corpus, query=question, limit=5)
+    ranks = {hit.chunk: hit.keyword_rank for hit in hits}
+    # Three shared words close together outrank one repeated word.
+    assert ranks[SHARED] == 1
+    assert ranks[KEYWORD_ONLY] == 2
+    assert ranks[SEMANTIC_ONLY] == 3
+
+    # A question made only of stop words has no keyword ranking and still succeeds.
+    stop_words = retrieval.retrieve_hybrid(
+        migrated_corpus, query="what is the", limit=5
+    )
+    assert stop_words
+    assert {hit.keyword_rank for hit in stop_words} == {None}

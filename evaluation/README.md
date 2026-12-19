@@ -362,6 +362,29 @@ Hybrid MRR is now slightly below semantic MRR: the keyword ranking finds more, a
 
 Limits: only Markdown has headings Atlas can read. Plain text and PDF passages carry no section. A document stored before this change keeps its old vectors until it is uploaded again under a new ID, because there is no route to replace one. v1 to v4 use plain text only and are unaffected by construction.
 
+### Keyword search that contributes to hybrid retrieval
+
+Finding 2 was that keyword search found 6.3% of the v7 evidence, so hybrid retrieval was semantic retrieval with extra steps. The cause is the query form: `websearch_to_tsquery` requires every word of the question, and a question rarely shares all its words with the passage that answers it.
+
+The keyword half of hybrid search now needs only one of the question's words. PostgreSQL removes stop words and stems the rest, and `ts_rank_cd` ranks passages that hold more of the words close together first. `POST /search/keyword` keeps its web search syntax with quoted phrases, so that endpoint and its row in the tables are unchanged.
+
+| v7, 55 expected passages | All words | Any word |
+| --- | ---: | ---: |
+| Keyword half alone, found in its top 4 | 11 | 49 |
+| Keyword half alone, found in its top 40 | 11 | 54 |
+| Hybrid, found in the top 4 | 49 | 50 |
+| Hybrid, found in the 20 passed to the reranker | 54 | 54 |
+
+| v7, 48 answerable questions | Recall@4 before | Recall@4 after | MRR before | MRR after |
+| --- | ---: | ---: | ---: | ---: |
+| Semantic | 95.8% | 95.8% | 0.837 | 0.837 |
+| Hybrid | 95.8% | 94.6% | 0.826 | 0.872 |
+| Reranked | 97.5% | 97.5% | 0.892 | 0.892 |
+
+The planned check was "hybrid recall above semantic". It is not met on Recall@4, which averages per question and fell by about half a question. Hybrid does rank the first correct passage higher than semantic search now, and the keyword half went from 11 to 49 of 55 passages on its own. What the reranker returns is unchanged because 54 of 55 passages already reached it. The support workflow on v7 stays at 47/58 with one answer reworded and still passing. For v5 and v6 the four passages handed to the model are identical for every question with either query form, so their answers cannot change. The rank fusion constants were not tuned.
+
+The value of this change is a second, independent way to find a passage. v7 cannot show that end to end because semantic search already finds nearly everything in it. The sealed set decides whether it matters on other documents.
+
 ## Local MLflow tracking
 
 ```sh

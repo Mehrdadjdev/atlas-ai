@@ -15,11 +15,12 @@ from sqlalchemy import (
     Select,
     Table,
     Text,
+    cast,
     func,
     select,
     text,
 )
-from sqlalchemy.dialects.postgresql import TSVECTOR, insert
+from sqlalchemy.dialects.postgresql import TSQUERY, TSVECTOR, insert
 
 from app.embeddings import MODEL_DIMENSIONS
 from app.ingestion import PdfChunk, TextChunk
@@ -264,9 +265,21 @@ def find_keyword_chunks(engine: Engine, *, query: str, limit: int) -> list[Keywo
         ]
 
 
-def _keyword_candidates(query: str, limit: int) -> Select:
+def _keyword_candidates(query: str, limit: int, *, any_term: bool = False) -> Select:
+    """Rank passages by the text query.
+
+    The default follows web search syntax and requires every word. With any_term a
+    passage needs one of the words, and passages that hold more of them close together
+    rank higher. A question rarely shares all of its words with the passage that
+    answers it, so hybrid search uses the second form.
+    """
     terms = document_chunks.c.search_terms
-    parsed_query = func.websearch_to_tsquery(text("'pg_catalog.english'"), query)
+    language = text("'pg_catalog.english'")
+    if any_term:
+        every_word = cast(func.plainto_tsquery(language, query), Text)
+        parsed_query = cast(func.replace(every_word, " & ", " | "), TSQUERY)
+    else:
+        parsed_query = func.websearch_to_tsquery(language, query)
     score = func.ts_rank_cd(terms, parsed_query).label("keyword_score")
     return (
         _select_passages()
@@ -291,7 +304,7 @@ def find_hybrid_chunks(
     semantic_query = _semantic_candidates(
         vector, model, revision, HYBRID_CANDIDATE_LIMIT
     )
-    keyword_query = _keyword_candidates(query, HYBRID_CANDIDATE_LIMIT)
+    keyword_query = _keyword_candidates(query, HYBRID_CANDIDATE_LIMIT, any_term=True)
     if source_id is not None:
         # SQL applies this predicate before either candidate limit.
         scope = document_chunks.c.source_id == source_id
