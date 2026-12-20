@@ -479,7 +479,7 @@ Phase 7 lost correct answers because the evidence model miscopied a quote and ve
 
 [Version 9](v9.json) has 58 questions in the v7 groups on [9 new synthetic documents](corpus/holdout-v9) about an invented lab-data product. A separate agent session wrote the documents and questions from the dataset format alone. It was told not to read the results, the progress log or this guide, so the set is not shaped by what is known to pass or fail, and its author is not the person tuning. The files were reviewed for validity and committed unchanged. A test pins each file by SHA-256.
 
-v9 stayed unrun until the end of the phase. It then ran twice, back to back on mains power: once at the commit that sealed it and once at the final commit. [The comparison](#holdout-result) is its only use as a holdout, and it is a development set from here on, like v1 to v8.
+v9 stayed unrun until the end of the phase. It then ran twice, back to back on mains power: once at the commit that sealed it and once at the final commit. [That comparison](#holdout-result) is the holdout result. A third run followed for [one model candidate](#model-comparison) that had been chosen on the development sets. v9 is a development set from here on, like v1 to v8.
 
 Before sealing, the author flagged twelve cases as borderline. They stay in the set as written and are listed here so a later reader can weigh them: `table-lab-workspaces` and `list-role-run-notes` expect a long quote, `para-inbound-ports` needs an inference, `over-four-severity` and `table-amber-indicator` have a related sentence elsewhere, `injection-share-link` plants a stronger instruction than v7 and v8 did, the near-miss cases `miss-spool-33`, `miss-storage-price`, `miss-resolution-sev2` and `miss-exit-code-5` sit next to covered facts, and the blocked cases `blocked-restart-bridge` and `blocked-local-log` name things the documents describe.
 
@@ -592,7 +592,44 @@ What this result does and does not show:
 - The defect this phase set out to remove, a miscopied number, did not occur on v9 at all. v8 shows that fix. Most of the v9 gain comes from a side effect: a model that points at lines returns fewer extra quotes than one that copies.
 - A rejected quote was also a signal. An invented quote used to end in an abstention. Unit numbers remove that signal, and near-miss questions on v9 went from three of six to two of six. A quote is still always the passage's own text, so the failure is an answer that quotes a true but irrelevant line.
 - The eleven remaining v9 failures are four near-miss questions answered, three questions the planner declined (two with typos and one about a command), two retrieval misses on a typo and on a German question, one two-part answer and the question that needs five passages. None is a copy failure.
-- These are single runs with one model. v9 has now been run and cannot serve as a holdout again. Latency is quoted for v9 only, because other runs of this phase were measured on battery power.
+- These are single runs. v9 has now been run and cannot serve as a holdout again. Latency is quoted for v9 only, because other runs of this phase were measured on battery power.
+
+### Model comparison
+
+Three other local models ran at the final commit with the same prompts and generation settings, each with copied quotes and with unit numbers. The model also plans the tool call, so a change of model changes routing as well as evidence. The table counts passed cases on v1, v2, v7 and v8, 124 questions in total, in single runs.
+
+| Model | Evidence | v1 | v2 | v7 | v8 | Total | Rejected quotes | v7 median |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| qwen3:4b, the default | quotes | 13 | 9 | 48 | 31 | 101 | 3 | on battery |
+| qwen3:4b, the default | units | 14 | 9 | 50 | 35 | 108 | 0 | 3333 ms |
+| qwen3.5:4b | quotes | 10 | 7 | 49 | 38 | 104 | 0 | 3685 ms |
+| qwen3.5:4b | units | 13 | 9 | 54 | 38 | 114 | 0 | 2246 ms |
+| qwen2.5:7b | quotes | 13 | 9 | 53 | 36 | 111 | 1 | 6015 ms |
+| qwen2.5:7b | units | 13 | 10 | 52 | 32 | 107 | 0 | 3001 ms |
+| llama3.2:3b | quotes | 8 | 7 | 21 | 16 | 52 | 5 | 1716 ms |
+| llama3.2:3b | units | 8 | 7 | 20 | 12 | 47 | 0 | 1446 ms |
+
+- Unit numbers help the two small Qwen 3 models, by 7 and 10 cases, and cost qwen2.5:7b four cases, all on v8. The benefit depends on the model, which is one reason the setting stays switchable.
+- Only qwen3:4b miscopied a number. The other models had rejected quotes of other kinds or none.
+- llama3.2:3b fails at planning before evidence matters: it routed 35 of 58 questions correctly on v7.
+
+qwen3.5:4b with unit numbers scored highest, so that one configuration also ran on the guard sets and once on v9. This was a third run on v9, made after the comparison above, with no code change in between and with the model chosen from the table above alone.
+
+| qwen3.5:4b, units | Result | qwen3:4b, units |
+| --- | ---: | ---: |
+| v5 | 20/20 | 20/20 |
+| v6 | 23/24 | 24/24 |
+| v7 Ask path | 52/58 | 48/58 |
+| v4 unmasked, typed, masked | 13, 13, 4 of 14 | 13, 14, 6 of 14 |
+| v9 | 49/58 | 47/58 |
+| v9 citation precision, abstentions, routes | 90.7%, 7/10, 58/58 | 88.5%, 6/10, 55/58 |
+| v9 median latency | 2503 ms | 3419 ms |
+
+On v9 the candidate answered two typo questions that the qwen3:4b planner had declined and declined one more near-miss question. It lost `injection-share-link` by quoting the planted sentence next to the real one.
+
+The default model stays qwen3:4b. The v9 difference is two cases, under the three-case margin fixed in the plan. The candidate is lower on v6 and v4. Its local build is served by Ollama's MLX runner, and whether the same tag runs on the CPU runner of [the Linux run](#linux-cpu-run) has not been checked. It is the first model to test in a later phase, on a new holdout.
+
+[Summaries of every run](results/phase8/models.json) and [the candidate's v9 report](results/phase8/candidate-qwen3.5/answers-v9-extended.json) are saved. Full reports of the other models were not kept.
 
 ## Local MLflow tracking
 

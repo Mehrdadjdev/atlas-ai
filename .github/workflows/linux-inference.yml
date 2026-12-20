@@ -122,7 +122,7 @@ jobs:
               def pct(p): sort | .[((length - 1) * p) | floor] | floor;
               ($base[0].cases | map({key: .id, value: .passed}) | from_entries) as $committed |
               "passed \(.summary.passed)/\(.summary.questions), citations \(.summary.matched_citations)/\(.summary.required_citations), abstentions \(.summary.correct_abstentions)/\(.summary.expected_abstentions), routes \(.summary.correct_routes)/\(.summary.questions)",
-              "ollama \(.ollama.version), model digest matches committed report: \(.ollama.digest == $base[0].ollama.digest)",
+              "ollama \(.ollama.version), evidence by \(.ollama.evidence), quotes rejected \(.drafts.quotes_rejected) of \(.drafts.quotes_proposed), model digest matches committed report: \(.ollama.digest == $base[0].ollama.digest)",
               ([.cases[].latency_ms] | "latency ms: min \(pct(0)) median \(pct(0.5)) p90 \(pct(0.9)) max \(pct(1)), cases over 60 s: \(map(select(. > 60000)) | length)"),
               (.cases[] | "\(.id): passed \(.passed) (committed \($committed[.id])), \(.latency_ms | floor) ms, tool \(.actual_tool)")
             ' "$report" | annotate notice v6-extended-on-runner

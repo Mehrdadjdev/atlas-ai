@@ -993,6 +993,22 @@ Lessons:
 - Verification of copied quotes had a second use that was not planned for. When the model invented a table row for a code the documents lack, the invented quote failed verification and Atlas declined. A model that points at lines cannot invent, so it pointed at a neighbouring row. Near-miss questions are now the largest group of failures on v9, four of eleven.
 - Process: one repetition had to be rerun because a script was edited while it was running, and one commit was made before its test output was read, which let a failing test sit in a local commit until the next step. Benchmarks now run from a separate clean worktree at a named commit.
 
+### Phase 8 — Model comparison
+
+[Comparison](../evaluation/README.md#model-comparison) of qwen3:4b, qwen3.5:4b, qwen2.5:7b and llama3.2:3b at the final commit, each with copied quotes and with unit numbers, on v1, v2, v7 and v8. Totals of 124: qwen3:4b 101 and 108, qwen3.5:4b 104 and 114, qwen2.5:7b 111 and 107, llama3.2:3b 52 and 47.
+
+- Unit numbers are not a gain for every model. They help the two small Qwen 3 models and cost qwen2.5:7b four cases.
+- Only qwen3:4b miscopied a number.
+- The best configuration, qwen3.5:4b with unit numbers, ran once more on the guard sets and on v9: 49/58 against 47/58 for the default model, with v6 at 23/24 and v4 typed at 13/14.
+
+Decision: the default model stays qwen3:4b. Two cases on v9 are under the margin set in the plan, two guard sets are lower, and this build of qwen3.5:4b is served by Ollama's MLX runner, so it is unverified on the Linux CPU runner that CI uses. The maintainer can change the default with `OLLAMA_MODEL`.
+
+### Phase 8 status
+
+Complete. Atlas selects evidence by unit number, records every draft of the evidence model in its benchmarks, and has a holdout result from documents and questions it did not write or tune on: 42/58 to 47/58. Three of four acceptance checks were met and the fourth is recorded as missed.
+
+Open weaknesses, in the order of the v9 failures: questions the documents do not cover, which lost the rejected-quote signal, the planner declining questions with typos, retrieval of misspelled and non-English questions, answers that need two parts or more than four passages, and one v4 question that the model now declines. The first model to test next is qwen3.5:4b. v9 is spent, so the next tuning needs a new holdout by a separate author.
+
 ### Next step
 
-Record the model comparison, then decide the scope of Phase 9.
+Decide the scope of Phase 9. The evidence points at questions the documents do not cover: test a second check before answering, on a new sealed holdout.
