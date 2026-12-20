@@ -9,6 +9,7 @@ from app.ingestion import PdfChunk, TextChunk
 from app.retrieval import retrieve_reranked
 
 ANSWER_PASSAGE_LIMIT = 4
+QUOTE_LIMIT = 1000
 
 
 class EvidenceSelection(BaseModel):
@@ -16,7 +17,8 @@ class EvidenceSelection(BaseModel):
 
     passage: int = Field(ge=1, le=ANSWER_PASSAGE_LIMIT)
     quote: Annotated[
-        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)
+        str,
+        StringConstraints(strip_whitespace=True, min_length=1, max_length=QUOTE_LIMIT),
     ]
 
 

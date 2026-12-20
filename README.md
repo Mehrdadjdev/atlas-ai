@@ -148,6 +148,8 @@ ollama pull qwen3:4b
 
 By default Atlas uses `http://127.0.0.1:11434` and `qwen3:4b`. Set `OLLAMA_BASE_URL`, `OLLAMA_MODEL`, or `OLLAMA_TIMEOUT_SECONDS` in `.env` to configure the connection. The default timeout is 60 seconds.
 
+Atlas shows each passage to the model as numbered sentences, list items, table rows and code lines. The model returns numbers, and Atlas cuts the quotes out of the passages, so the model cannot change a quote while copying it. Set `OLLAMA_EVIDENCE=quotes` to have the model copy the quotes as earlier versions did.
+
 Open [Answer question](http://127.0.0.1:8000/docs#/answers/answer_question) and try this request against the saved sample PDF.
 
 ```json

@@ -192,3 +192,22 @@ def test_setting_chooses_how_evidence_is_selected(monkeypatch, mode, selector):
     finally:
         with_selector.close()
     assert OllamaSettings().evidence == mode
+
+
+def test_default_evidence_selection_is_by_unit_number(monkeypatch):
+    monkeypatch.delenv("OLLAMA_EVIDENCE", raising=False)
+
+    assert OllamaSettings(_env_file=None).evidence == "units"
+
+
+def test_neighbouring_units_stay_apart_when_the_joined_quote_would_be_too_long():
+    sentence = "The relay keeps " + "very " * 110 + "long records."
+    passage = f"{sentence} {sentence} Short tail."
+    assert len(sentence) < 1000 < len(passage)
+
+    draft = _unit_selector([1, 2, 3]).select_evidence("?", [passage], [None])
+
+    assert [item.quote for item in draft.evidence] == [
+        sentence,
+        f"{sentence} Short tail.",
+    ]

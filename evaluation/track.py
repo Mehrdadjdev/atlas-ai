@@ -32,6 +32,7 @@ def aggregate(report):
         "variant": report["variant"],
         "model": report["ollama"]["model"],
         "model_digest": report["ollama"]["digest"],
+        "evidence": report["ollama"].get("evidence", "quotes"),
         "answer_prompt": report["ollama"]["system_prompt_sha256"],
         "planner_prompt": report["planner_prompt_sha256"],
         "embedding_revision": report["embedding_model"]["revision"],

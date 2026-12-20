@@ -6,7 +6,12 @@ import httpx
 from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from app.answers import ANSWER_PASSAGE_LIMIT, EvidenceDraft, EvidenceSelection
+from app.answers import (
+    ANSWER_PASSAGE_LIMIT,
+    QUOTE_LIMIT,
+    EvidenceDraft,
+    EvidenceSelection,
+)
 from app.evidence_units import split_units
 
 SYSTEM_PROMPT = (
@@ -95,7 +100,7 @@ class OllamaSettings(BaseSettings):
 
     base_url: AnyHttpUrl = AnyHttpUrl("http://127.0.0.1:11434")
     model: str = Field(default="qwen3:4b", min_length=1)
-    evidence: Literal["quotes", "units"] = "quotes"
+    evidence: Literal["quotes", "units"] = "units"
     timeout_seconds: float = Field(default=60, gt=0)
 
 
@@ -235,13 +240,21 @@ class OllamaUnitSelector(OllamaEvidenceSelector):
 def _quote_units(
     chosen: list[int], units: list[tuple[int, int, int]], passages: list[str]
 ) -> list[EvidenceSelection]:
-    """Cut one quote for each run of neighbouring units in the same passage."""
+    """Cut one quote for each run of neighbouring units in the same passage.
+
+    A run stops growing when the joined quote would pass the quote length limit.
+    """
     runs: list[list[int]] = []
     for index in sorted(set(chosen)):
         if index < 1:
             raise IndexError(index)
-        passage = units[index - 1][0]
-        if runs and runs[-1][-1] == index - 1 and units[index - 2][0] == passage:
+        passage, _, end = units[index - 1]
+        if (
+            runs
+            and runs[-1][-1] == index - 1
+            and units[index - 2][0] == passage
+            and end - units[runs[-1][0] - 1][1] <= QUOTE_LIMIT
+        ):
             runs[-1].append(index)
         else:
             runs.append([index])
