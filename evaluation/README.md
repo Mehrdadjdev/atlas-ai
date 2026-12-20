@@ -227,7 +227,7 @@ Use `HF_HUB_OFFLINE=1 uv run --locked --extra embeddings python -m evaluation.wo
 
 ### Linux CPU run
 
-The [Linux inference workflow](../.github/workflows/linux-inference.yml) reruns the frozen v6 support workflow on a GitHub-hosted x86_64 runner with the same Ollama version and model digest. [Run 50480312567](https://github.com/Mehrdadjdev/atlas-ai/actions/runs/50480312567) on four Intel Xeon CPUs passed 24/24, as the committed Apple Silicon report does. Median latency was 10.2 seconds against 1.5 seconds locally. It is a single run on shared hardware. Start it from the Actions tab to repeat the measurement. The report is not committed, so the dashboard still shows the local runs.
+The [Linux inference workflow](../.github/workflows/linux-inference.yml) reruns the frozen v6 support workflow on a GitHub-hosted x86_64 runner with the same Ollama version and model digest. [Run 50480312567](https://github.com/Mehrdadjdev/atlas-ai/actions/runs/50480312567) on four Intel Xeon CPUs passed 24/24, as the committed Apple Silicon report does. Median latency was 10.2 seconds against 1.5 seconds locally. It is a single run on shared hardware. After Phase 8, [run 50689003131](https://github.com/Mehrdadjdev/atlas-ai/actions/runs/50689003131) repeated it with evidence selected by unit number on four AMD EPYC CPUs: 24/24 again, no rejected quote and a 6.1 second median. The two runs used different processors, so the medians are not a comparison. Start the workflow from the Actions tab to repeat the measurement. The report is not committed, so the dashboard still shows the local runs.
 
 ## Stress set on realistic documents
 

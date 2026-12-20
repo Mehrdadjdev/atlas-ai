@@ -1003,6 +1003,12 @@ Lessons:
 
 Decision: the default model stays qwen3:4b. Two cases on v9 are under the margin set in the plan, two guard sets are lower, and this build of qwen3.5:4b is served by Ollama's MLX runner, so it is unverified on the Linux CPU runner that CI uses. The maintainer can change the default with `OLLAMA_MODEL`.
 
+### Phase 8 — Verified on CI and on Linux CPU
+
+[CI run 50689003153](https://github.com/Mehrdadjdev/atlas-ai/actions/runs/50689003153) passed checks, frontend and release for `a6e1426`.
+
+[Linux inference run 50689003131](https://github.com/Mehrdadjdev/atlas-ai/actions/runs/50689003131) is the first run of unit selection outside Apple Silicon, on a GitHub-hosted runner with four AMD EPYC CPUs and the same model digest. The frozen v6 workflow passed 24/24 with 18 quotes proposed and none rejected, at a 6.1 second median. The release archive answered a question through the systemd unit in about 22 seconds and cited the indexed passage. The JSON schema that lists the valid unit numbers therefore works on the CPU runner as well.
+
 ### Phase 8 status
 
 Complete. Atlas selects evidence by unit number, records every draft of the evidence model in its benchmarks, and has a holdout result from documents and questions it did not write or tune on: 42/58 to 47/58. Three of four acceptance checks were met and the fourth is recorded as missed.
