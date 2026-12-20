@@ -966,7 +966,7 @@ Decision: stop searching for a prompt format that happens not to trigger the mis
 
 Checked before running any benchmark: the splitter gave ordered, trimmed, non-overlapping slices for all 328 passages of the v1, v2, v7 and v8 corpora. One variant was compared and rejected: showing sections on every passage left v7 and v8 unchanged and took v1 from 14/14 to 12/14.
 
-`ATLAS_TEST_POSTGRES=1 HF_HUB_OFFLINE=1 uv run --locked --extra embeddings pytest -q -W error` passed 693 tests, among them tests for the splitter, the selector, the recorder and the scores of four new reports rebuilt from recorded evidence. `npm --prefix frontend test` passed 28 browser tests. Ruff checks passed.
+`ATLAS_TEST_POSTGRES=1 HF_HUB_OFFLINE=1 uv run --locked --extra embeddings pytest -q -W error` passed 694 tests, among them tests for the splitter, the selector, the recorder and the scores of four new reports rebuilt from recorded evidence. A scan of 3069 units from the project's own documents and every evaluation corpus found none longer than the 1000-character quote limit, and a longer unit is cut at a whole word. `npm --prefix frontend test` passed 28 browser tests. Ruff checks passed.
 
 ### Phase 8 — Holdout result
 

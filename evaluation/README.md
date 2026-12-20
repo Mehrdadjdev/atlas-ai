@@ -592,7 +592,7 @@ What this result does and does not show:
 - The defect this phase set out to remove, a miscopied number, did not occur on v9 at all. v8 shows that fix. Most of the v9 gain comes from a side effect: a model that points at lines returns fewer extra quotes than one that copies.
 - A rejected quote was also a signal. An invented quote used to end in an abstention. Unit numbers remove that signal, and near-miss questions on v9 went from three of six to two of six. A quote is still always the passage's own text, so the failure is an answer that quotes a true but irrelevant line.
 - The eleven remaining v9 failures are four near-miss questions answered, three questions the planner declined (two with typos and one about a command), two retrieval misses on a typo and on a German question, one two-part answer and the question that needs five passages. None is a copy failure.
-- These are single runs. v9 has now been run and cannot serve as a holdout again. Latency is quoted for v9 only, because other runs of this phase were measured on battery power.
+- These are single runs. v9 has now been run and cannot serve as a holdout again. Latency is quoted only for runs on mains power: the v9 pair and the model comparison. The baseline and control runs were measured on battery power.
 
 ### Model comparison
 

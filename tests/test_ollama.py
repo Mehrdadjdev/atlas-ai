@@ -211,3 +211,15 @@ def test_neighbouring_units_stay_apart_when_the_joined_quote_would_be_too_long()
         sentence,
         f"{sentence} Short tail.",
     ]
+
+
+def test_a_unit_longer_than_the_quote_limit_is_cut_at_a_whole_word():
+    row = "| Setting | " + "a long description of the setting " * 32 + "| 60 seconds |"
+    assert len(row) > 1000
+
+    draft = _unit_selector([1]).select_evidence("?", [row], [None])
+
+    quote = draft.evidence[0].quote
+    assert len(quote) <= 1000
+    assert row.startswith(quote)
+    assert row[len(quote)].isspace()

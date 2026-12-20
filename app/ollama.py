@@ -242,7 +242,9 @@ def _quote_units(
 ) -> list[EvidenceSelection]:
     """Cut one quote for each run of neighbouring units in the same passage.
 
-    A run stops growing when the joined quote would pass the quote length limit.
+    A run stops growing when the joined quote would pass the quote length limit. A
+    single unit longer than the limit is cut at its last whole word inside the limit,
+    which is still the passage's own text.
     """
     runs: list[list[int]] = []
     for index in sorted(set(chosen)):
@@ -262,9 +264,10 @@ def _quote_units(
     for run in runs:
         passage, start, _ = units[run[0] - 1]
         end = units[run[-1] - 1][2]
-        quotes.append(
-            EvidenceSelection(passage=passage, quote=passages[passage - 1][start:end])
-        )
+        quote = passages[passage - 1][start:end]
+        if len(quote) > QUOTE_LIMIT:
+            quote = quote[:QUOTE_LIMIT].rsplit(None, 1)[0]
+        quotes.append(EvidenceSelection(passage=passage, quote=quote))
     return quotes
 
 
