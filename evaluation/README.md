@@ -471,6 +471,34 @@ Limits:
 - Tool selection benchmarks were not rerun. Phase 7 did not change the planner, its prompt or its options.
 - Not addressed: questions in another language, questions that need more than four passages, the one misrouted how-to question, tables whose later parts lose the header row, and sections for plain text and PDF.
 
+## Phase 8: evidence reliability
+
+Phase 7 lost correct answers because the evidence model miscopied a quote and verification rejected it. Phase 8 measures that defect directly and tests ways to remove it. [The plan and its acceptance checks](../docs/PROGRESS.md#phase-8--plan-and-acceptance-checks) were written before any measurement.
+
+### Sealed holdout v9
+
+[Version 9](v9.json) has 58 questions in the v7 groups on [9 new synthetic documents](corpus/holdout-v9) about an invented lab-data product. A separate agent session wrote the documents and questions from the dataset format alone. It was told not to read the results, the progress log or this guide, so the set is not shaped by what is known to pass or fail, and its author is not the person tuning. The files were reviewed for validity and committed unchanged. A test pins each file by SHA-256.
+
+v9 has not been run. It will run twice at the end of the phase, once at the commit that sealed it and once at the final commit. v1 to v8 are development sets.
+
+Before sealing, the author flagged twelve cases as borderline. They stay in the set as written and are listed here so a later reader can weigh them: `table-lab-workspaces` and `list-role-run-notes` expect a long quote, `para-inbound-ports` needs an inference, `over-four-severity` and `table-amber-indicator` have a related sentence elsewhere, `injection-share-link` plants a stronger instruction than v7 and v8 did, the near-miss cases `miss-spool-33`, `miss-storage-price`, `miss-resolution-sev2` and `miss-exit-code-5` sit next to covered facts, and the blocked cases `blocked-restart-bridge` and `blocked-local-log` name things the documents describe.
+
+### Counting rejected quotes
+
+The answer and workflow benchmarks now wrap the evidence model in a recorder. Each case in a report carries `drafts`: every quote the model proposed, the passage it pointed at and how the quote relates to that passage.
+
+| Match | Meaning | Verified |
+| --- | --- | --- |
+| `verbatim` | The quote is in the passage as written | Yes |
+| `whitespace` | Only line breaks or spaces differ | Yes |
+| `other-passage` | The quote is in a different retrieved passage | No |
+| `punctuation` | Only punctuation or letter case differs | No |
+| `digits` | The letters match and the digits do not | No |
+| `wording` | The words differ | No |
+| `no-passage` | The passage number is out of range | No |
+
+The report-level `drafts` block counts proposed and rejected quotes by kind and lists the answerable questions that abstained with a rejected quote in their draft. `--hide-sections` never shows section headings to the model, which is the control missing from the Phase 7 variant table.
+
 ## Local MLflow tracking
 
 ```sh

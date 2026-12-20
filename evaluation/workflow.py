@@ -29,8 +29,11 @@ DATASETS = {
     "v5": DATASET,
     "v6": DATASET.with_name("v6.json"),
     "v7": DATASET.with_name("v7.json"),
-    # Holdout for Phase 7, run once before and once after. Tune nothing on it.
+    # Holdout for Phase 7. It has been run, so it is a development set now.
     "v8": DATASET.with_name("v8.json"),
+    # Holdout for Phase 8, written by a separate author and sealed before any run.
+    # Run it once at the sealing commit and once at the final commit.
+    "v9": DATASET.with_name("v9.json"),
 }
 
 

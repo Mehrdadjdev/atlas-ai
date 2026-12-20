@@ -940,6 +940,14 @@ Acceptance checks, fixed before any measurement:
 
 Constraints kept: the planner proposes at most one tool action, every quote is verified against its passage, and a change of the default model is the maintainer's decision after the measurements. Phase 8 reports get new file names and Phase 7 reports stay as they are.
 
+### Phase 8 — Holdout v9 sealed and drafts recorded
+
+[Sealed holdout v9](../evaluation/README.md#sealed-holdout-v9): 58 questions, 48 answerable and 10 to decline, on nine new documents with 284 passages. A separate agent session wrote it from the dataset format without access to results. The review before sealing checked that every document is synthetic, uses only reserved example hostnames and holds no private detail, and that each expected quote sits in exactly one passage. Nothing was edited. `tests/test_evaluation_dataset.py` pins all ten files by SHA-256 and passed 257 tests. No retrieval or model run has touched v9.
+
+[The draft recorder](../evaluation/README.md#counting-rejected-quotes) in `evaluation/drafts.py` keeps each quote the evidence model proposes and names how it relates to its passage. Before this, a miscopied quote was visible only as an abstention. Thirteen tests cover the classification, the recorder and the summary.
+
+Four local models accepted the frozen request shape in a smoke call: qwen3:4b, qwen3.5:4b, qwen2.5:7b and llama3.2:3b.
+
 ### Next step
 
-Seal v9, then add the draft recorder and measure run-to-run variation on v2 and v7.
+Measure run-to-run variation on v2 and v7, then run the control with sections hidden on v1 to v8.

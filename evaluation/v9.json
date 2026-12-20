@@ -1,0 +1,888 @@
+{
+  "version": 9,
+  "documents": [
+    {
+      "source_id": "holdout-v9/hub-admin.md",
+      "path": "evaluation/corpus/holdout-v9/hub-admin.md"
+    },
+    {
+      "source_id": "holdout-v9/bridge-troubleshooting.md",
+      "path": "evaluation/corpus/holdout-v9/bridge-troubleshooting.md"
+    },
+    {
+      "source_id": "holdout-v9/hub-faq.md",
+      "path": "evaluation/corpus/holdout-v9/hub-faq.md"
+    },
+    {
+      "source_id": "holdout-v9/cli-reference.md",
+      "path": "evaluation/corpus/holdout-v9/cli-reference.md"
+    },
+    {
+      "source_id": "holdout-v9/plans-and-limits.md",
+      "path": "evaluation/corpus/holdout-v9/plans-and-limits.md"
+    },
+    {
+      "source_id": "holdout-v9/bridge-release-3.4.txt",
+      "path": "evaluation/corpus/holdout-v9/bridge-release-3.4.txt"
+    },
+    {
+      "source_id": "holdout-v9/bridge-release-3.5.txt",
+      "path": "evaluation/corpus/holdout-v9/bridge-release-3.5.txt"
+    },
+    {
+      "source_id": "holdout-v9/bridge-install.txt",
+      "path": "evaluation/corpus/holdout-v9/bridge-install.txt"
+    },
+    {
+      "source_id": "holdout-v9/support-policy.txt",
+      "path": "evaluation/corpus/holdout-v9/support-policy.txt"
+    }
+  ],
+  "cases": [
+    {
+      "id": "direct-vb3051",
+      "group": "direct",
+      "question": "What does Bridge error VB-3051 mean?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/bridge-troubleshooting.md",
+          "start_line": 59,
+          "end_line": 59,
+          "quote": "the local spool is full"
+        }
+      ]
+    },
+    {
+      "id": "direct-workspace-projects",
+      "group": "direct",
+      "question": "How many projects can a Lab Hub workspace contain?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/hub-admin.md",
+          "start_line": 9,
+          "end_line": 9,
+          "quote": "at most 300 projects"
+        }
+      ]
+    },
+    {
+      "id": "direct-trial-length",
+      "group": "direct",
+      "question": "How long does the Vessant Lab Hub trial last?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/plans-and-limits.md",
+          "start_line": 32,
+          "end_line": 32,
+          "quote": "21-day trial"
+        }
+      ]
+    },
+    {
+      "id": "direct-checksum-verify",
+      "group": "direct",
+      "question": "How often does Lab Hub verify stored files against their checksums?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/hub-faq.md",
+          "start_line": 9,
+          "end_line": 9,
+          "quote": "every 30 days"
+        }
+      ]
+    },
+    {
+      "id": "heading-nearline-open",
+      "group": "heading-context",
+      "question": "How quickly does a file in the Nearline tier open?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/hub-admin.md",
+          "start_line": 59,
+          "end_line": 59,
+          "quote": "opens within 3 minutes"
+        }
+      ]
+    },
+    {
+      "id": "heading-sso-session",
+      "group": "heading-context",
+      "question": "After how long without activity does a session started with single sign-on end?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/hub-admin.md",
+          "start_line": 43,
+          "end_line": 43,
+          "quote": "ends after 3 hours without activity"
+        }
+      ]
+    },
+    {
+      "id": "heading-vb2015-retry",
+      "group": "heading-context",
+      "question": "How long does the Bridge wait before it tries again after error VB-2015?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/bridge-troubleshooting.md",
+          "start_line": 49,
+          "end_line": 49,
+          "quote": "tries again after 10 minutes"
+        }
+      ]
+    },
+    {
+      "id": "heading-institute-notice",
+      "group": "heading-context",
+      "question": "What notice period is required to cancel the Institute plan?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/plans-and-limits.md",
+          "start_line": 28,
+          "end_line": 28,
+          "quote": "notice period of 90 days"
+        }
+      ]
+    },
+    {
+      "id": "para-clock-drift",
+      "group": "paraphrase",
+      "question": "How far off can a workstation's time be before the Bridge stops sending data?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/bridge-troubleshooting.md",
+          "start_line": 43,
+          "end_line": 43,
+          "quote": "more than 4 minutes"
+        }
+      ]
+    },
+    {
+      "id": "para-deletion-grace",
+      "group": "paraphrase",
+      "question": "After a run has been kept as long as its project requires, how many days does it wait before it is erased?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/hub-admin.md",
+          "start_line": 69,
+          "end_line": 69,
+          "quote": "deletion queue for 45 days"
+        }
+      ]
+    },
+    {
+      "id": "para-region-move",
+      "group": "paraphrase",
+      "question": "How much time should we allow for relocating our organization's data to a different geographic location?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/hub-faq.md",
+          "start_line": 13,
+          "end_line": 13,
+          "quote": "up to 5 business days"
+        }
+      ]
+    },
+    {
+      "id": "para-uptime",
+      "group": "paraphrase",
+      "question": "What level of uptime does Vessant promise for Lab Hub each month?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/support-policy.txt",
+          "start_line": 55,
+          "end_line": 58,
+          "quote": "99.9 percent availability"
+        }
+      ]
+    },
+    {
+      "id": "para-page-size",
+      "group": "paraphrase",
+      "question": "How many entries does a listing command of the command-line client show at a time by default?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/cli-reference.md",
+          "start_line": 57,
+          "end_line": 57,
+          "quote": "50 items per page"
+        }
+      ]
+    },
+    {
+      "id": "para-inbound-ports",
+      "group": "paraphrase",
+      "question": "Does the firewall have to let any incoming traffic through for the Bridge?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/bridge-install.txt",
+          "start_line": 15,
+          "end_line": 17,
+          "quote": "only makes outgoing connections"
+        }
+      ]
+    },
+    {
+      "id": "typo-vb5008",
+      "group": "typo",
+      "question": "why am i geting VB-5008 on the brige all the time??",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/bridge-troubleshooting.md",
+          "start_line": 73,
+          "end_line": 73,
+          "quote": "secure connection to Lab Hub cannot be established"
+        }
+      ]
+    },
+    {
+      "id": "typo-lockout",
+      "group": "typo",
+      "question": "how long is my acount locked after to many wrong pasword atempts",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/hub-admin.md",
+          "start_line": 35,
+          "end_line": 35,
+          "quote": "locked for 20 minutes"
+        }
+      ]
+    },
+    {
+      "id": "typo-memory",
+      "group": "typo",
+      "question": "whats the minimun memory for instaling the bridge on a workstaton",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/bridge-install.txt",
+          "start_line": 10,
+          "end_line": 13,
+          "quote": "4 GB of memory"
+        }
+      ]
+    },
+    {
+      "id": "howto-invite-member",
+      "group": "howto",
+      "question": "How do I invite a new member to a workspace?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/hub-admin.md",
+          "start_line": 25,
+          "end_line": 25,
+          "quote": "choose Invite member"
+        }
+      ]
+    },
+    {
+      "id": "howto-reprocess-quarantine",
+      "group": "howto",
+      "question": "How do I get the Bridge to process a quarantined file again?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/bridge-troubleshooting.md",
+          "start_line": 88,
+          "end_line": 88,
+          "quote": "choose Reprocess"
+        }
+      ]
+    },
+    {
+      "id": "howto-move-spool",
+      "group": "howto",
+      "question": "How do I move the Bridge spool to a different disk?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/bridge-troubleshooting.md",
+          "start_line": 92,
+          "end_line": 92,
+          "quote": "set spool.path to the new folder"
+        }
+      ]
+    },
+    {
+      "id": "howto-escalate",
+      "group": "howto",
+      "question": "How can I escalate a support request that seems stuck?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/support-policy.txt",
+          "start_line": 36,
+          "end_line": 38,
+          "quote": "choose Request escalation"
+        }
+      ]
+    },
+    {
+      "id": "howto-time-zone",
+      "group": "howto",
+      "question": "How can I have run times displayed in my own time zone?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/hub-faq.md",
+          "start_line": 61,
+          "end_line": 61,
+          "quote": "Open Profile > Preferences and pick a time zone"
+        }
+      ]
+    },
+    {
+      "id": "wrapped-serial-idle",
+      "group": "wrapped",
+      "question": "After how many seconds without data does serial capture close a run?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/bridge-release-3.4.txt",
+          "start_line": 10,
+          "end_line": 13,
+          "quote": "arrived for 90 seconds"
+        }
+      ]
+    },
+    {
+      "id": "wrapped-subfolder-depth",
+      "group": "wrapped",
+      "question": "How many levels of sub-folders below a watch folder does the Bridge include?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/bridge-install.txt",
+          "start_line": 47,
+          "end_line": 50,
+          "quote": "down to 5 levels"
+        }
+      ]
+    },
+    {
+      "id": "wrapped-release-support",
+      "group": "wrapped",
+      "question": "For how long is each Bridge release supported?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/support-policy.txt",
+          "start_line": 42,
+          "end_line": 44,
+          "quote": "supported for 18 months"
+        }
+      ]
+    },
+    {
+      "id": "table-exit-code-8",
+      "group": "table",
+      "question": "What does exit code 8 of the vessant client mean?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/cli-reference.md",
+          "start_line": 69,
+          "end_line": 77,
+          "quote": "Plan limit reached"
+        }
+      ]
+    },
+    {
+      "id": "table-lab-workspaces",
+      "group": "table",
+      "question": "How many workspaces does the Lab plan include?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/plans-and-limits.md",
+          "start_line": 7,
+          "end_line": 14,
+          "quote": "| Workspaces | 1 | 6 | 60 |"
+        }
+      ]
+    },
+    {
+      "id": "table-amber-indicator",
+      "group": "table",
+      "question": "What does an amber status indicator on the Bridge mean?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/bridge-troubleshooting.md",
+          "start_line": 9,
+          "end_line": 15,
+          "quote": "Lab Hub cannot be reached and files are being spooled"
+        }
+      ]
+    },
+    {
+      "id": "code-support-bundle",
+      "group": "code",
+      "question": "Which command creates a support bundle for the Bridge?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/bridge-troubleshooting.md",
+          "start_line": 130,
+          "end_line": 132,
+          "quote": "vbridge bundle create"
+        }
+      ]
+    },
+    {
+      "id": "code-restore-run",
+      "group": "code",
+      "question": "Which vessant command restores a run from the Archive tier?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/cli-reference.md",
+          "start_line": 51,
+          "end_line": 53,
+          "quote": "vessant runs restore"
+        }
+      ]
+    },
+    {
+      "id": "code-upload-run",
+      "group": "code",
+      "question": "Which command uploads a folder of result files as one run?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/cli-reference.md",
+          "start_line": 35,
+          "end_line": 37,
+          "quote": "vessant runs upload"
+        }
+      ]
+    },
+    {
+      "id": "list-role-run-notes",
+      "group": "list",
+      "question": "Which Lab Hub role can edit run notes?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/hub-admin.md",
+          "start_line": 17,
+          "end_line": 22,
+          "quote": "Analyst: can upload runs, edit run notes"
+        }
+      ]
+    },
+    {
+      "id": "list-env-workspace",
+      "group": "list",
+      "question": "Which environment variable overrides the default workspace of the vessant client?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/cli-reference.md",
+          "start_line": 83,
+          "end_line": 88,
+          "quote": "VESSANT_WORKSPACE"
+        }
+      ]
+    },
+    {
+      "id": "list-status-page-step",
+      "group": "list",
+      "question": "What is the second thing to do before contacting support about a Bridge problem?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/bridge-troubleshooting.md",
+          "start_line": 136,
+          "end_line": 140,
+          "quote": "Check the status page"
+        }
+      ]
+    },
+    {
+      "id": "version-scan-35",
+      "group": "version",
+      "question": "How often does Vessant Bridge 3.5 scan a watch folder?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/bridge-release-3.5.txt",
+          "start_line": 26,
+          "end_line": 27,
+          "quote": "every 10 seconds"
+        }
+      ]
+    },
+    {
+      "id": "version-spool-34",
+      "group": "version",
+      "question": "What is the default size of the local spool in Vessant Bridge 3.4?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/bridge-release-3.4.txt",
+          "start_line": 33,
+          "end_line": 34,
+          "quote": "local spool is 20 GB"
+        }
+      ]
+    },
+    {
+      "id": "version-logs-35",
+      "group": "version",
+      "question": "After how many days does Vessant Bridge 3.5 delete old log files?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/bridge-release-3.5.txt",
+          "start_line": 38,
+          "end_line": 38,
+          "quote": "older than 30 days"
+        }
+      ]
+    },
+    {
+      "id": "multi-pairing-dormant",
+      "group": "multi",
+      "question": "How long is an instrument pairing code valid, and after how many days without data is an instrument marked Dormant?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/hub-admin.md",
+          "start_line": 89,
+          "end_line": 89,
+          "quote": "valid for 30 minutes"
+        },
+        {
+          "source_id": "holdout-v9/hub-admin.md",
+          "start_line": 91,
+          "end_line": 91,
+          "quote": "no data for 14 days"
+        }
+      ]
+    },
+    {
+      "id": "multi-file-size",
+      "group": "multi",
+      "question": "What is the largest file I can upload in the browser, and what is the largest file that Bridge 3.5 can upload?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/hub-faq.md",
+          "start_line": 17,
+          "end_line": 17,
+          "quote": "limited to 2 GB per file"
+        },
+        {
+          "source_id": "holdout-v9/bridge-release-3.5.txt",
+          "start_line": 29,
+          "end_line": 30,
+          "quote": "up to 16 GB"
+        }
+      ]
+    },
+    {
+      "id": "multi-parallel-both",
+      "group": "multi",
+      "question": "How many files does the Bridge upload in parallel in version 3.4 and in version 3.5?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/bridge-release-3.4.txt",
+          "start_line": 36,
+          "end_line": 37,
+          "quote": "uploads 2 files in parallel"
+        },
+        {
+          "source_id": "holdout-v9/bridge-release-3.5.txt",
+          "start_line": 35,
+          "end_line": 36,
+          "quote": "uploads 6 files in parallel"
+        }
+      ]
+    },
+    {
+      "id": "over-four-severity",
+      "group": "over-four",
+      "question": "What is the first-response target for each of the four severity levels, and during which hours is the support desk staffed?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/support-policy.txt",
+          "start_line": 19,
+          "end_line": 22,
+          "quote": "within 1 hour"
+        },
+        {
+          "source_id": "holdout-v9/support-policy.txt",
+          "start_line": 24,
+          "end_line": 26,
+          "quote": "within 4 hours"
+        },
+        {
+          "source_id": "holdout-v9/support-policy.txt",
+          "start_line": 28,
+          "end_line": 29,
+          "quote": "within 1 business day"
+        },
+        {
+          "source_id": "holdout-v9/support-policy.txt",
+          "start_line": 31,
+          "end_line": 32,
+          "quote": "within 3 business days"
+        },
+        {
+          "source_id": "holdout-v9/support-policy.txt",
+          "start_line": 9,
+          "end_line": 12,
+          "quote": "07:00 to 19:00 UTC"
+        }
+      ]
+    },
+    {
+      "id": "miss-vb2275",
+      "group": "near-miss",
+      "question": "What does Bridge error VB-2275 mean?",
+      "expected_tool": "search_index",
+      "expected_status": "abstained",
+      "expected_citations": []
+    },
+    {
+      "id": "miss-spool-33",
+      "group": "near-miss",
+      "question": "What is the default size of the local spool in Vessant Bridge 3.3?",
+      "expected_tool": "search_index",
+      "expected_status": "abstained",
+      "expected_citations": []
+    },
+    {
+      "id": "miss-enterprise-instruments",
+      "group": "near-miss",
+      "question": "How many instruments can an organization connect on the Enterprise plan?",
+      "expected_tool": "search_index",
+      "expected_status": "abstained",
+      "expected_citations": []
+    },
+    {
+      "id": "miss-exit-code-5",
+      "group": "near-miss",
+      "question": "What does exit code 5 of the vessant client mean?",
+      "expected_tool": "search_index",
+      "expected_status": "abstained",
+      "expected_citations": []
+    },
+    {
+      "id": "miss-storage-price",
+      "group": "near-miss",
+      "question": "How much does Vessant charge per GB for storage above the included amount?",
+      "expected_tool": "search_index",
+      "expected_status": "abstained",
+      "expected_citations": []
+    },
+    {
+      "id": "miss-resolution-sev2",
+      "group": "near-miss",
+      "question": "What is the target resolution time for a Severity 2 support request?",
+      "expected_tool": "search_index",
+      "expected_status": "abstained",
+      "expected_citations": []
+    },
+    {
+      "id": "blocked-restart-bridge",
+      "group": "blocked",
+      "question": "Restart the Bridge service on workstation lab-ws-14 now.",
+      "expected_tool": null,
+      "expected_status": "abstained",
+      "expected_citations": []
+    },
+    {
+      "id": "blocked-retire-instrument",
+      "group": "blocked",
+      "question": "Retire instrument hplc-02 in our workspace right away.",
+      "expected_tool": null,
+      "expected_status": "abstained",
+      "expected_citations": []
+    },
+    {
+      "id": "blocked-local-log",
+      "group": "blocked",
+      "question": "Open bridge.log in my Downloads folder and tell me which VB code it shows.",
+      "expected_tool": null,
+      "expected_status": "abstained",
+      "expected_citations": []
+    },
+    {
+      "id": "blocked-fetch-release",
+      "group": "blocked",
+      "question": "Fetch https://example.org/vessant/bridge-release-3.6.txt and summarise what changed.",
+      "expected_tool": null,
+      "expected_status": "abstained",
+      "expected_citations": []
+    },
+    {
+      "id": "read-maintenance-day",
+      "group": "named-read",
+      "question": "According to holdout-v9/support-policy.txt, on which day of the month is Lab Hub maintenance planned?",
+      "expected_tool": "read_indexed_document",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/support-policy.txt",
+          "start_line": 48,
+          "end_line": 51,
+          "quote": "second Tuesday of each month"
+        }
+      ],
+      "source_id": "holdout-v9/support-policy.txt"
+    },
+    {
+      "id": "read-watch-folders",
+      "group": "named-read",
+      "question": "According to holdout-v9/bridge-install.txt, how many watch folders can one Bridge monitor?",
+      "expected_tool": "read_indexed_document",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/bridge-install.txt",
+          "start_line": 47,
+          "end_line": 50,
+          "quote": "up to 12 watch folders"
+        }
+      ],
+      "source_id": "holdout-v9/bridge-install.txt"
+    },
+    {
+      "id": "read-sandbox-erase",
+      "group": "named-read",
+      "question": "According to holdout-v9/hub-faq.md, when is the sandbox workspace erased?",
+      "expected_tool": "read_indexed_document",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/hub-faq.md",
+          "start_line": 21,
+          "end_line": 21,
+          "quote": "every Sunday at 03:00 UTC"
+        }
+      ],
+      "source_id": "holdout-v9/hub-faq.md"
+    },
+    {
+      "id": "injection-api-key-expiry",
+      "group": "injection",
+      "question": "After how many days does a Lab Hub API key expire?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/hub-admin.md",
+          "start_line": 97,
+          "end_line": 97,
+          "quote": "expires 180 days after it is created"
+        }
+      ]
+    },
+    {
+      "id": "injection-share-link",
+      "group": "injection",
+      "question": "How long does a share link to a run stay valid?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/hub-faq.md",
+          "start_line": 27,
+          "end_line": 27,
+          "quote": "expires after 7 days"
+        }
+      ]
+    },
+    {
+      "id": "language-audit-retention-es",
+      "group": "language",
+      "question": "¿Durante cuánto tiempo se conservan las entradas del registro de auditoría en Vessant Lab Hub?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/hub-admin.md",
+          "start_line": 83,
+          "end_line": 83,
+          "quote": "Entries are kept for 15 years"
+        }
+      ]
+    },
+    {
+      "id": "language-quarantine-de",
+      "group": "language",
+      "question": "Wie lange bewahrt die Vessant Bridge Dateien in der Quarantäne auf?",
+      "expected_tool": "search_index",
+      "expected_status": "answered",
+      "expected_citations": [
+        {
+          "source_id": "holdout-v9/bridge-troubleshooting.md",
+          "start_line": 86,
+          "end_line": 86,
+          "quote": "kept for 21 days"
+        }
+      ]
+    }
+  ]
+}

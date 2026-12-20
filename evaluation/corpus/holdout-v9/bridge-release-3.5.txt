@@ -1,0 +1,68 @@
+Vessant Bridge 3.5 release notes
+
+These notes describe what is new in Vessant Bridge 3.5. As with every
+release, read the upgrade section before installing it on a workstation
+that is collecting data for a running study.
+
+NEW FEATURES
+
+Bandwidth limit. Sites with a slow connection can cap the upload speed
+of the Bridge with the upload.max_rate setting. The cap can be
+restricted to working hours, so that large files travel overnight at
+full speed.
+
+Automatic parser updates. Parser profiles are now downloaded from Lab
+Hub when a new one is published, so a change in the export layout of an
+instrument no longer needs a new Bridge release. The Bridge looks for
+new profiles once a day.
+
+Run grouping by folder. Files saved into the same sub-folder within 15
+minutes of each other are combined into one run. Without this option the
+Bridge creates one run per file unless the parser profile says
+otherwise.
+
+CHANGES
+
+The Bridge scans each watch folder every 10 seconds. The shorter
+interval mainly helps instruments that write many small files.
+
+Files of up to 16 GB can be uploaded. Uploads are split into parts, and
+an interrupted upload continues with the first part that is missing.
+
+The default size of the local spool is 60 GB. Installations that set
+spool.max_size themselves keep their value.
+
+The Bridge uploads 6 files in parallel. The number can be lowered with
+the upload.parallel setting on workstations that are short of memory.
+
+Log files older than 30 days are deleted when the Bridge starts.
+
+The Bridge window now shows the number of files waiting in the spool
+next to each paired instrument.
+
+FIXES
+
+Fixed a problem where a paused Bridge resumed after a restart of the
+workstation although the pause had not ended.
+
+Fixed a problem where serial capture lost the first line of a run when
+the instrument had been silent for more than a day.
+
+Fixed wrong upload times in the Bridge window on workstations set to a
+time zone with a half-hour offset.
+
+KNOWN ISSUES
+
+The bandwidth limit is applied to each upload separately, not to the
+total. With several parallel uploads the Bridge can exceed the
+configured rate.
+
+Automatic parser updates need the address profiles.example.org to be
+reachable. Behind a strict proxy, updates fail quietly until the address
+is allowed.
+
+UPGRADING
+
+Bridge 3.5 can be installed over version 3.3 or later. Workstations on
+an older version must first be brought to 3.4. The upgrade keeps the
+spool and the pairing and takes about 3 minutes.

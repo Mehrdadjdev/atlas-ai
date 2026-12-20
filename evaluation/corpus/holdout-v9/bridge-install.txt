@@ -1,0 +1,68 @@
+Vessant Bridge installation guide
+
+This guide explains how to prepare an instrument workstation, install
+Vessant Bridge on it and pair the Bridge with an instrument that has
+been registered in Vessant Lab Hub. Plan about 20 minutes for each
+workstation.
+
+REQUIREMENTS
+
+The workstation needs at least 2 processor cores and 4 GB of memory,
+plus 5 GB of free disk space for the program itself. The spool needs
+additional space on a local disk. Network drives are not supported as a
+spool location.
+
+The Bridge only makes outgoing connections. Allow traffic from the
+workstation to bridge-gw.example.org on port 443. If the site uses a
+proxy, have its address ready, because the installer asks for it.
+
+Create a dedicated service account for the Bridge before you start. The
+account needs read access to every watch folder and write access to the
+installation directory. It should not be a member of the local
+administrators group.
+
+INSTALLING
+
+1. Download the installer from https://downloads.example.com/bridge.
+2. Run it as an administrator and choose the installation directory.
+3. Enter the name of the service account when the installer asks for it.
+4. Wait until the grey indicator appears in the notification area.
+
+The installer registers the Bridge as a service that starts together
+with the workstation. The workstation does not have to be restarted.
+
+PAIRING
+
+Pairing links the Bridge to an instrument record in Lab Hub. Open the
+Bridge window, choose Pairing and type the pairing code that Lab Hub
+displays for the instrument. One Bridge can be paired with up to 8
+instruments, which is useful when a single workstation controls several
+devices.
+
+After pairing, the indicator turns green and the instrument is shown as
+online in Lab Hub within one minute.
+
+WATCH FOLDERS
+
+A watch folder is a directory in which the instrument software saves its
+results. One Bridge can monitor up to 12 watch folders, and each watch
+folder is assigned to exactly one paired instrument. Sub-folders are
+included down to 5 levels below the watch folder.
+
+The Bridge only reads files. It never moves, renames or deletes anything
+in a watch folder, so the instrument software and any local backup keep
+working as before.
+
+CONFIGURATION FILE
+
+All settings are stored in the file bridge.conf in the installation
+directory. Settings changed in the Bridge window are written to this
+file, and changes made to the file by hand take effect after the Bridge
+has been restarted.
+
+UNINSTALLING
+
+Removing the Bridge with the remove option of the installer leaves the
+spool and bridge.conf in place, so that a later reinstallation continues
+where the old one stopped. To remove every trace, delete the
+installation directory afterwards.

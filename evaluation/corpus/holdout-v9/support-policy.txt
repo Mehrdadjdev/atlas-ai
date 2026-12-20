@@ -1,0 +1,64 @@
+Vessant support policy
+
+This policy describes how Vessant handles support requests for Vessant
+Lab Hub and Vessant Bridge. It applies to every organization with a paid
+plan. Organizations on a trial receive support on a best-effort basis.
+
+SUPPORT HOURS
+
+The support desk is staffed from 07:00 to 19:00 UTC, Monday to Friday.
+Requests can be opened at any time through the support portal at
+https://support.example.org. The time until the first response is
+counted only during staffed hours unless this policy says otherwise.
+
+SEVERITY LEVELS
+
+Every request is given a severity level when it is opened. The support
+engineer may change the level after a first look and will say why.
+
+Severity 1 covers a complete stop of data capture at a site, or a real
+risk of losing data. A Severity 1 request receives a first response
+within 1 hour. For organizations on the Institute plan this target
+applies around the clock, including weekends.
+
+Severity 2 covers a serious fault with a workaround, such as one
+instrument that cannot upload. A Severity 2 request receives a first
+response within 4 hours.
+
+Severity 3 covers a minor fault that does not hold up laboratory work. A
+Severity 3 request receives a first response within 1 business day.
+
+Severity 4 covers questions, documentation errors and suggestions. A
+Severity 4 request receives a first response within 3 business days.
+
+ESCALATION
+
+If a request is not making progress, open it in the support portal and
+choose Request escalation. The duty manager reviews escalated requests
+and replies within 2 hours during support hours.
+
+SUPPORTED VERSIONS
+
+Each Bridge release is supported for 18 months from the day it is
+published. After that it keeps working, but faults are only investigated
+once they have been reproduced on a supported release.
+
+PLANNED MAINTENANCE
+
+Lab Hub maintenance is planned for the second Tuesday of each month,
+between 05:00 and 07:00 UTC. It is announced 7 days ahead on the status
+page at https://status.example.org. During maintenance the Bridge spools
+files and uploads them afterwards.
+
+AVAILABILITY
+
+Vessant commits to 99.9 percent availability of Lab Hub in each calendar
+month, not counting planned maintenance. If the commitment is missed,
+the organization can claim a service credit of 10 percent of the fee for
+that month within 30 days.
+
+CLOSING REQUESTS
+
+A request that is waiting for an answer from the customer is closed
+automatically after 12 days. A closed request can be reopened for 60
+days by replying to its last message.

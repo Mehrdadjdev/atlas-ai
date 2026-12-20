@@ -1,0 +1,64 @@
+Vessant Bridge 3.4 release notes
+
+These notes describe what is new in Vessant Bridge 3.4. They are written
+for the people who install the Bridge on instrument workstations and
+keep it running. Lab Hub itself is updated separately and needs no
+action from the laboratory.
+
+NEW FEATURES
+
+Serial capture. The Bridge can now record the output of instruments that
+only have a serial port, such as balances and pH meters. Every line
+received is stored with its arrival time, and the run is closed when no
+data has arrived for 90 seconds.
+
+File name filters. A watch folder can be limited to files whose names
+match a pattern. Method files and temporary files that the instrument
+software keeps in the same folder are then ignored instead of being
+uploaded.
+
+Pause and resume. Uploads can be paused from the Bridge window, for
+example while a large acquisition is running. A paused Bridge keeps
+collecting files in the spool and resumes on its own after 8 hours if
+nobody resumes it earlier.
+
+CHANGES
+
+The Bridge scans each watch folder every 30 seconds. A file is picked up
+once its size has stayed the same for two scans in a row.
+
+Files of up to 4 GB can be uploaded. A larger file is left in the watch
+folder and reported in the log.
+
+The default size of the local spool is 20 GB. The size can be changed
+with the spool.max_size setting.
+
+The Bridge uploads 2 files in parallel. Files that belong to the same
+run are always sent in the order in which they were written.
+
+Log files older than 14 days are deleted when the Bridge starts.
+
+FIXES
+
+Fixed a problem where files with accented characters in their names were
+uploaded under a shortened name.
+
+Fixed a problem where the indicator stayed amber for several minutes
+after the connection to Lab Hub had returned.
+
+Fixed a crash at start when the configuration file named a watch folder
+that no longer existed. The folder is now skipped and reported.
+
+KNOWN ISSUES
+
+On workstations with more than 10 watch folders the Bridge window takes
+several seconds to open. Uploads are not affected.
+
+Serial capture does not yet support instruments that expect a command
+before they send data.
+
+UPGRADING
+
+Bridge 3.4 can be installed over version 3.1 or later without removing
+the old version first. The spool and the pairing are kept. The upgrade
+restarts the Bridge service and takes about 2 minutes.

@@ -12,7 +12,7 @@ DATASETS = {
     version: json.loads(
         (ROOT / f"evaluation/v{version}.json").read_text(encoding="utf-8")
     )
-    for version in (1, 2, 3, 4, 5, 6, 7, 8)
+    for version in (1, 2, 3, 4, 5, 6, 7, 8, 9)
 }
 
 
@@ -87,12 +87,27 @@ SEALED_SHA256 = {
     "evaluation/corpus/sealed/node-hardware.txt": "fd4d57a491551d837131c5778ad2bdc6ebdebc675b61a2d1c43e5907496bbc04",
     "evaluation/corpus/sealed/release-4.2.txt": "a5514d951849e35e736f812fd38cd36f76e084e69255f754af9eac94f24ddd1e",
     "evaluation/corpus/sealed/release-4.3.txt": "0e177759b54180d6277352d70641d486ddbfbfb2ce8865009e030d4509a919e8",
+    "evaluation/v9.json": "ad00bccef961427dd8b6410aa35a4763a717a0acc48d64522fecd58b174d9461",
+    "evaluation/corpus/holdout-v9/bridge-install.txt": "30f0e8de80060d52c72756c1d009a4024fbd7ab9e5f9ccdf659bfb48adb7a6d6",
+    "evaluation/corpus/holdout-v9/bridge-release-3.4.txt": "f737ddb50e53f968ba35b981eb535a6467911e0951ef1c11df95fc3b4f414091",
+    "evaluation/corpus/holdout-v9/bridge-release-3.5.txt": "159912f5c13c1d5de605f7dee75783303f180403b5cd6a361670211a073acd30",
+    "evaluation/corpus/holdout-v9/bridge-troubleshooting.md": "75762aaf1708ae1ac3fd25046f52fc010bdfcc226f2aec5c0b324090d695d92c",
+    "evaluation/corpus/holdout-v9/cli-reference.md": "c89c806b9821384a1ed0edf8aa2c84f69f9d429e0fca0dfebab630941b8edfb1",
+    "evaluation/corpus/holdout-v9/hub-admin.md": "d1c5ab3c67b9319bbf700de9ea3695d258b4846fa1aa62ebae5b6135f128e8c7",
+    "evaluation/corpus/holdout-v9/hub-faq.md": "1b1e01658af7ce9425bc5d28efe2ecc6ec308eb71125fb54f7292385011a7f54",
+    "evaluation/corpus/holdout-v9/plans-and-limits.md": "9aeed521e22370f0f1252e2f57f1b152dbb73bf692ac12c6fe65a34830d9aaa1",
+    "evaluation/corpus/holdout-v9/support-policy.txt": "26d2d0a2897bb1af97bddae166cde9f05005482f38ea39b17f9d123f7b655b65",
 }
 
 
-def test_sealed_holdout_is_unchanged():
-    """v8 has no saved report to pin it, so any edit to its files must fail here."""
-    documents = {doc["path"] for doc in DATASETS[8]["documents"]}
-    assert documents | {"evaluation/v8.json"} == set(SEALED_SHA256)
+def test_sealed_holdouts_are_unchanged():
+    """A holdout is sealed before it is ever run, so any edit to its files must fail here."""
+    expected = {
+        path
+        for version in (8, 9)
+        for path in [f"evaluation/v{version}.json"]
+        + [doc["path"] for doc in DATASETS[version]["documents"]]
+    }
+    assert expected == set(SEALED_SHA256)
     for path, digest in SEALED_SHA256.items():
         assert sha256((ROOT / path).read_bytes()).hexdigest() == digest, path
