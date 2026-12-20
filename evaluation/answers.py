@@ -1,5 +1,6 @@
 import argparse
 import json
+from contextlib import closing
 from hashlib import sha256
 from pathlib import Path
 from statistics import median
@@ -8,8 +9,15 @@ from time import perf_counter
 import httpx
 
 from app.answers import ANSWER_PASSAGE_LIMIT
-from app.ollama import GENERATION_OPTIONS, SYSTEM_PROMPT, OllamaSettings
+from app.main import app
+from app.ollama import (
+    GENERATION_OPTIONS,
+    SYSTEM_PROMPT,
+    OllamaSettings,
+    get_evidence_selector,
+)
 from evaluation.benchmark import DEFAULT_DATASET, Benchmark, seeded_benchmark
+from evaluation.drafts import RecordingSelector, summarize_drafts
 
 
 def score_answer(case: dict, response: dict, passages: dict[str, list[dict]]) -> dict:
@@ -122,7 +130,9 @@ def _request_answer(benchmark: Benchmark, case: dict) -> tuple[dict, float]:
     return response.json(), latency_ms
 
 
-def evaluate_answers(benchmark: Benchmark, *, repeats: int = 1) -> dict:
+def evaluate_answers(
+    benchmark: Benchmark, *, repeats: int = 1, recorder: RecordingSelector | None = None
+) -> dict:
     if repeats < 1:
         raise ValueError("Answer benchmark repeats must be positive.")
     warmup = next(
@@ -132,6 +142,8 @@ def evaluate_answers(benchmark: Benchmark, *, repeats: int = 1) -> dict:
     if warmup is None:
         raise ValueError("The dataset must contain an answerable question for warm-up.")
     _request_answer(benchmark, warmup)
+    if recorder:
+        recorder.take()
 
     rows = []
     runs = []
@@ -140,10 +152,13 @@ def evaluate_answers(benchmark: Benchmark, *, repeats: int = 1) -> dict:
         for case in benchmark.cases:
             response, latency_ms = _request_answer(benchmark, case)
             scores = score_answer(case, response, benchmark.passages)
+            if recorder:
+                scores["drafts"] = recorder.take()
             trial.append(scores | {"run": run, "latency_ms": round(latency_ms, 3)})
         runs.append({"run": run, **summarize_answers(trial)})
         rows.extend(trial)
-    return {"summary": summarize_answers(rows), "runs": runs, "cases": rows}
+    drafts = {"drafts": summarize_drafts(rows)} if recorder else {}
+    return {"summary": summarize_answers(rows), **drafts, "runs": runs, "cases": rows}
 
 
 def ollama_metadata(settings: OllamaSettings, *, prompt: str = SYSTEM_PROMPT) -> dict:
@@ -167,14 +182,23 @@ def ollama_metadata(settings: OllamaSettings, *, prompt: str = SYSTEM_PROMPT) ->
     }
 
 
-def run_benchmark(dataset_path: Path, *, repeats: int = 1) -> dict:
+def run_benchmark(
+    dataset_path: Path, *, repeats: int = 1, hide_sections: bool = False
+) -> dict:
     provider = ollama_metadata(OllamaSettings())
-    with seeded_benchmark(dataset_path) as benchmark:
+    with (
+        seeded_benchmark(dataset_path) as benchmark,
+        closing(get_evidence_selector()) as selectors,
+    ):
+        recorder = RecordingSelector(next(selectors), hide_sections=hide_sections)
+        # seeded_benchmark restores the application's own overrides when it exits.
+        app.dependency_overrides[get_evidence_selector] = lambda: recorder
         return benchmark.metadata | {
             "answer_passage_limit": ANSWER_PASSAGE_LIMIT,
+            "hide_sections": hide_sections,
             "repeats": repeats,
             "ollama": provider,
-            **evaluate_answers(benchmark, repeats=repeats),
+            **evaluate_answers(benchmark, repeats=repeats, recorder=recorder),
         }
 
 
@@ -186,10 +210,18 @@ def main() -> None:
     parser.add_argument(
         "--repeats", type=int, default=1, help="timed runs over the dataset"
     )
+    parser.add_argument(
+        "--hide-sections",
+        action="store_true",
+        help="never show section headings to the evidence model",
+    )
     args = parser.parse_args()
     if args.repeats < 1:
         parser.error("--repeats must be positive")
-    print(json.dumps(run_benchmark(args.dataset, repeats=args.repeats), indent=2))
+    report = run_benchmark(
+        args.dataset, repeats=args.repeats, hide_sections=args.hide_sections
+    )
+    print(json.dumps(report, indent=2))
 
 
 if __name__ == "__main__":

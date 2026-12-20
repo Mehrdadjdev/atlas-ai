@@ -18,6 +18,7 @@ from app.tool_workflow import (
 )
 from evaluation.answers import ollama_metadata, score_answer
 from evaluation.benchmark import ROOT, seeded_benchmark
+from evaluation.drafts import RecordingSelector, summarize_drafts
 from evaluation.masking import summarize
 from evaluation.retrieval import score_ranking
 
@@ -64,6 +65,7 @@ def evaluate(graph, context, case, corpus):
         "passed": route_ok and scores["passed"],
         "retrieved": chunks,
         "ranking": ranking,
+        "drafts": context.model.take(),
         "latency_ms": round(latency, 3),
     }
 
@@ -74,6 +76,7 @@ def run_benchmark(
     *,
     compare_reads: bool = False,
     extended: bool = False,
+    hide_sections: bool = False,
 ) -> None:
     output.mkdir(parents=True, exist_ok=True)
     dataset = DATASETS[version]
@@ -85,6 +88,7 @@ def run_benchmark(
         ).hexdigest(),
         "planner_options": PLANNING_OPTIONS,
         "answer_passage_limit": ANSWER_PASSAGE_LIMIT,
+        "hide_sections": hide_sections,
         "corpus_sha256": {
             d["source_id"]: sha256((ROOT / d["path"]).read_bytes()).hexdigest()
             for d in data["documents"]
@@ -94,7 +98,7 @@ def run_benchmark(
         seeded_benchmark(dataset) as benchmark,
         closing(get_evidence_selector()) as selectors,
     ):
-        model = next(selectors)
+        model = RecordingSelector(next(selectors), hide_sections=hide_sections)
         variants = ("typed", "ranked") if compare_reads else ("masked", "typed")
         if extended:
             variants = ("extended",)
@@ -111,6 +115,7 @@ def run_benchmark(
                 },
                 context=context,
             )
+            model.take()
             rows = [
                 evaluate(graph, context, case, benchmark.passages)
                 for case in benchmark.cases
@@ -121,7 +126,12 @@ def run_benchmark(
             report = (
                 benchmark.metadata
                 | metadata
-                | {"variant": variant, "summary": summary, "cases": rows}
+                | {
+                    "variant": variant,
+                    "summary": summary,
+                    "drafts": summarize_drafts(rows),
+                    "cases": rows,
+                }
             )
             (output / f"answers-{version}-{variant}.json").write_text(
                 json.dumps(report, indent=2) + "\n"
@@ -142,10 +152,16 @@ if __name__ == "__main__":
         action="store_true",
         help="compare document order with ranking inside the named source",
     )
+    parser.add_argument(
+        "--hide-sections",
+        action="store_true",
+        help="never show section headings to the evidence model",
+    )
     args = parser.parse_args()
     run_benchmark(
         args.output,
         args.version,
         compare_reads=args.compare_reads,
         extended=args.extended,
+        hide_sections=args.hide_sections,
     )
