@@ -15,6 +15,7 @@ from app.main import app
 from app.ollama import (
     GENERATION_OPTIONS,
     SYSTEM_PROMPT,
+    UNIT_PROMPT,
     OllamaSettings,
     get_evidence_selector,
 )
@@ -163,7 +164,7 @@ def evaluate_answers(
     return {"summary": summarize_answers(rows), **drafts, "runs": runs, "cases": rows}
 
 
-def ollama_metadata(settings: OllamaSettings, *, prompt: str = SYSTEM_PROMPT) -> dict:
+def ollama_metadata(settings: OllamaSettings, *, prompt: str | None = None) -> dict:
     with httpx.Client(
         base_url=str(settings.base_url),
         timeout=settings.timeout_seconds,
@@ -172,12 +173,15 @@ def ollama_metadata(settings: OllamaSettings, *, prompt: str = SYSTEM_PROMPT) ->
         version = client.get("api/version").raise_for_status().json()["version"]
         models = client.get("api/tags").raise_for_status().json()["models"]
 
+    if prompt is None:
+        prompt = UNIT_PROMPT if settings.evidence == "units" else SYSTEM_PROMPT
     model = settings.model
     tag = model if ":" in model.rsplit("/", 1)[-1] else f"{model}:latest"
     digest = next((entry["digest"] for entry in models if entry["name"] == tag), None)
     return {
         "version": version,
         "model": model,
+        "evidence": settings.evidence,
         "digest": digest,
         "generation_options": GENERATION_OPTIONS,
         "system_prompt_sha256": sha256(prompt.encode()).hexdigest(),
