@@ -1,0 +1,2387 @@
+{
+  "dataset_version": 7,
+  "dataset_sha256": "58a5e6e6963010aebe5197f909e48e9d1a4b7a35cd196fcf1f688db9bdfb7eed",
+  "documents": [
+    "stress/gateway-admin.md",
+    "stress/gateway-troubleshooting.md",
+    "stress/vault-guide.md",
+    "stress/scheduler-notes-4.2.txt",
+    "stress/scheduler-notes-4.3.txt",
+    "stress/ledger-export.txt",
+    "stress/onboarding-faq.md",
+    "stress/environments.md",
+    "stress/scheduler-admin.md",
+    "stress/vault-faq.md",
+    "stress/gateway-changelog.txt",
+    "stress/ledger-faq.md",
+    "stress/status-page.txt"
+  ],
+  "postgres": "18.7 (Debian 18.7-1.pgdg12+2)",
+  "pgvector": "0.8.7",
+  "embedding_model": {
+    "id": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+  },
+  "reranker_model": {
+    "id": "cross-encoder/ms-marco-MiniLM-L6-v2",
+    "revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a"
+  },
+  "hybrid_candidates_per_method": 40,
+  "rrf_rank_constant": 60,
+  "rerank_candidates": 20,
+  "answer_passage_limit": 4,
+  "hide_sections": false,
+  "repeats": 1,
+  "ollama": {
+    "version": "0.40.19",
+    "model": "qwen3:4b",
+    "evidence": "units",
+    "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "generation_options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 768
+    },
+    "system_prompt_sha256": "e1ec3bd3ff25abbbc3dbc6ac15cafb59134b04d11fca815981cf4271ddedcf7b"
+  },
+  "summary": {
+    "questions": 58,
+    "passed": 48,
+    "answered": 52,
+    "matched_citations": 52,
+    "returned_citations": 61,
+    "required_citations": 55,
+    "citation_precision": 0.8524590163934426,
+    "citation_recall": 0.9454545454545454,
+    "faithful_answers": 52,
+    "faithfulness": 1.0,
+    "correct_abstentions": 5,
+    "expected_abstentions": 10,
+    "abstention_accuracy": 0.5,
+    "median_latency_ms": 1913.269
+  },
+  "drafts": {
+    "quotes_proposed": 61,
+    "quotes_rejected": 0,
+    "rejected_by_kind": {},
+    "answers_lost_to_rejected_quote": [],
+    "answers_lost_to_digits": []
+  },
+  "runs": [
+    {
+      "run": 1,
+      "questions": 58,
+      "passed": 48,
+      "answered": 52,
+      "matched_citations": 52,
+      "returned_citations": 61,
+      "required_citations": 55,
+      "citation_precision": 0.8524590163934426,
+      "citation_recall": 0.9454545454545454,
+      "faithful_answers": 52,
+      "faithfulness": 1.0,
+      "correct_abstentions": 5,
+      "expected_abstentions": 10,
+      "abstention_accuracy": 0.5,
+      "median_latency_ms": 1913.269
+    }
+  ],
+  "cases": [
+    {
+      "id": "direct-gw1048",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "GW-1048 means the upstream service accepted the connection but did not answer within the read timeout. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "GW-1048 means the upstream service accepted the connection but did not answer within the read timeout.",
+            "chunk": {
+              "source_id": "stress/gateway-troubleshooting.md",
+              "start_line": 11,
+              "end_line": 11,
+              "text": "GW-1048 means the upstream service accepted the connection but did not answer within the read timeout. Raise the read timeout for that route or fix the slow endpoint."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "GW-1048 means the upstream service accepted the connection but did not answer within the read timeout.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1603.346
+    },
+    {
+      "id": "direct-key-rotation",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "Rotate the signing key every 90 days. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Rotate the signing key every 90 days.",
+            "chunk": {
+              "source_id": "stress/vault-guide.md",
+              "start_line": 7,
+              "end_line": 7,
+              "text": "Rotate the signing key every 90 days. Rotation creates a new key version and keeps the previous version valid for verification only."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "Rotate the signing key every 90 days.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1992.84
+    },
+    {
+      "id": "direct-production-logs",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "Production logs are kept for 180 days. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Production logs are kept for 180 days.",
+            "chunk": {
+              "source_id": "stress/environments.md",
+              "start_line": 13,
+              "end_line": 13,
+              "text": "Production logs are kept for 180 days."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "Production logs are kept for 180 days.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1783.469
+    },
+    {
+      "id": "direct-rotated-logs",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "Rotated Gateway access logs are compressed and removed after 14 days. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Rotated Gateway access logs are compressed and removed after 14 days.",
+            "chunk": {
+              "source_id": "stress/gateway-admin.md",
+              "start_line": 45,
+              "end_line": 45,
+              "text": "Rotated Gateway access logs are compressed and removed after 14 days."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "Rotated Gateway access logs are compressed and removed after 14 days.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1968.886
+    },
+    {
+      "id": "heading-sandbox",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "The limit is 40 requests per minute for each API key. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "The limit is 40 requests per minute for each API key.",
+            "chunk": {
+              "source_id": "stress/gateway-admin.md",
+              "start_line": 7,
+              "end_line": 7,
+              "text": "The limit is 40 requests per minute for each API key."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "The limit is 40 requests per minute for each API key.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 2039.609
+    },
+    {
+      "id": "heading-production",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "The limit is 600 requests per minute for each API key. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "The limit is 600 requests per minute for each API key.",
+            "chunk": {
+              "source_id": "stress/gateway-admin.md",
+              "start_line": 13,
+              "end_line": 13,
+              "text": "The limit is 600 requests per minute for each API key."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "The limit is 600 requests per minute for each API key.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1788.417
+    },
+    {
+      "id": "heading-invitation",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "It expires after 7 days. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "It expires after 7 days.",
+            "chunk": {
+              "source_id": "stress/onboarding-faq.md",
+              "start_line": 13,
+              "end_line": 13,
+              "text": "It expires after 7 days."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "It expires after 7 days.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1841.525
+    },
+    {
+      "id": "heading-session",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "12 hours. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "12 hours.",
+            "chunk": {
+              "source_id": "stress/onboarding-faq.md",
+              "start_line": 17,
+              "end_line": 17,
+              "text": "12 hours. After that you must sign in again."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "12 hours.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1835.738
+    },
+    {
+      "id": "para-log-rollover",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "Gateway access logs are written to /var/log/orrin/gateway/access.log and rotated every day at 02:00 UTC. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Gateway access logs are written to /var/log/orrin/gateway/access.log and rotated every day at 02:00 UTC.",
+            "chunk": {
+              "source_id": "stress/gateway-admin.md",
+              "start_line": 43,
+              "end_line": 43,
+              "text": "Gateway access logs are written to /var/log/orrin/gateway/access.log and rotated every day at 02:00 UTC."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "Gateway access logs are written to /var/log/orrin/gateway/access.log and rotated every day at 02:00 UTC.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1983.721
+    },
+    {
+      "id": "para-cert-active",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "Certificates uploaded through the console take effect within 5 minutes without a restart. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Certificates uploaded through the console take effect within 5 minutes without a restart.",
+            "chunk": {
+              "source_id": "stress/gateway-troubleshooting.md",
+              "start_line": 17,
+              "end_line": 17,
+              "text": "Certificates uploaded through the console take effect within 5 minutes without a restart."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "Certificates uploaded through the console take effect within 5 minutes without a restart.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1655.357
+    },
+    {
+      "id": "para-audit-lookback",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "Audit records are kept for 400 days and then deleted. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Audit records are kept for 400 days and then deleted.",
+            "chunk": {
+              "source_id": "stress/vault-guide.md",
+              "start_line": 21,
+              "end_line": 21,
+              "text": "Audit records are kept for 400 days and then deleted."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 3,
+              "quote": "Audit records are kept for 400 days and then deleted.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 2097.72
+    },
+    {
+      "id": "para-export-permission",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "Only users with the Billing Auditor role can start an export. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Only users with the Billing Auditor role can start an export.",
+            "chunk": {
+              "source_id": "stress/ledger-export.txt",
+              "start_line": 20,
+              "end_line": 21,
+              "text": "Only users with the Billing Auditor role can start an export. The\nBilling Viewer role can download finished exports but cannot start one."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 2,
+              "quote": "Only users with the Billing Auditor role can start an export.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1932.356
+    },
+    {
+      "id": "para-console-timezone",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "The console shows them in the time zone of the signed-in user. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "The console shows them in the time zone of the signed-in user.",
+            "chunk": {
+              "source_id": "stress/scheduler-admin.md",
+              "start_line": 23,
+              "end_line": 23,
+              "text": "Schedules are stored in UTC. The console shows them in the time zone of the signed-in user."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "The console shows them in the time zone of the signed-in user.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1824.661
+    },
+    {
+      "id": "para-upgrade-3x",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "Direct upgrades from\nthe 3.x series are not supported. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Direct upgrades from\nthe 3.x series are not supported.",
+            "chunk": {
+              "source_id": "stress/scheduler-notes-4.2.txt",
+              "start_line": 19,
+              "end_line": 20,
+              "text": "Upgrade to 4.2 requires Scheduler 4.0 or later. Direct upgrades from\nthe 3.x series are not supported."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "Direct upgrades from\nthe 3.x series are not supported.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 2011.253
+    },
+    {
+      "id": "typo-gw2210",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "GW-2210 appears when the certificate presented to clients has expired. Upload a renewed certificate in the console and reload the listener. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "GW-2210 appears when the certificate presented to clients has expired. Upload a renewed certificate in the console and reload the listener.",
+            "chunk": {
+              "source_id": "stress/gateway-troubleshooting.md",
+              "start_line": 15,
+              "end_line": 15,
+              "text": "GW-2210 appears when the certificate presented to clients has expired. Upload a renewed certificate in the console and reload the listener."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "GW-2210 appears when the certificate presented to clients has expired. Upload a renewed certificate in the console and reload the listener.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 2376.269
+    },
+    {
+      "id": "typo-export-range",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "An\nexport covers at most 31 days of records. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "An\nexport covers at most 31 days of records.",
+            "chunk": {
+              "source_id": "stress/ledger-export.txt",
+              "start_line": 3,
+              "end_line": 5,
+              "text": "Orrin Ledger can export billing records as CSV or Parquet files. An\nexport covers at most 31 days of records. Larger ranges must be split\ninto several exports."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "An\nexport covers at most 31 days of records.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1728.909
+    },
+    {
+      "id": "typo-dst",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "Daylight saving changes never move a schedule, because the stored time is UTC. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Daylight saving changes never move a schedule, because the stored time is UTC.",
+            "chunk": {
+              "source_id": "stress/scheduler-admin.md",
+              "start_line": 25,
+              "end_line": 25,
+              "text": "Daylight saving changes never move a schedule, because the stored time is UTC."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "Daylight saving changes never move a schedule, because the stored time is UTC.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1822.936
+    },
+    {
+      "id": "howto-health-restart",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "If the port is open and GW-1042 continues, restart the health checker by running `orrinctl gateway health restart` on the affected node. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "If the port is open and GW-1042 continues, restart the health checker by running `orrinctl gateway health restart` on the affected node.",
+            "chunk": {
+              "source_id": "stress/gateway-troubleshooting.md",
+              "start_line": 7,
+              "end_line": 7,
+              "text": "If the port is open and GW-1042 continues, restart the health checker by running `orrinctl gateway health restart` on the affected node."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "If the port is open and GW-1042 continues, restart the health checker by running `orrinctl gateway health restart` on the affected node.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 2515.915
+    },
+    {
+      "id": "howto-clear-cache",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "Clear it from the console under Routing, Cache, Purge all. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Clear it from the console under Routing, Cache, Purge all.",
+            "chunk": {
+              "source_id": "stress/gateway-troubleshooting.md",
+              "start_line": 21,
+              "end_line": 21,
+              "text": "The response cache can serve stale data after a backend rollback. Clear it from the console under Routing, Cache, Purge all."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "Clear it from the console under Routing, Cache, Purge all.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1803.37
+    },
+    {
+      "id": "howto-rotate-key",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "To rotate, open Keys in the Vault console, select the signing key and choose Rotate now. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "To rotate, open Keys in the Vault console, select the signing key and choose Rotate now.",
+            "chunk": {
+              "source_id": "stress/vault-guide.md",
+              "start_line": 9,
+              "end_line": 9,
+              "text": "To rotate, open Keys in the Vault console, select the signing key and choose Rotate now. Services pick up the new version within 10 minutes."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "To rotate, open Keys in the Vault console, select the signing key and choose Rotate now.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 2137.238
+    },
+    {
+      "id": "howto-delete-workspace",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "Open Settings, Danger zone, Delete workspace and type the workspace name to confirm. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Open Settings, Danger zone, Delete workspace and type the workspace name to confirm.",
+            "chunk": {
+              "source_id": "stress/onboarding-faq.md",
+              "start_line": 29,
+              "end_line": 29,
+              "text": "Open Settings, Danger zone, Delete workspace and type the workspace name to confirm. Deletion is permanent after 30 days."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "Open Settings, Danger zone, Delete workspace and type the workspace name to confirm.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 2146.197
+    },
+    {
+      "id": "howto-resume-queue",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "Resume the queue with the same command and `resume` in place of `pause`. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Resume the queue with the same command and `resume` in place of `pause`.",
+            "chunk": {
+              "source_id": "stress/scheduler-admin.md",
+              "start_line": 19,
+              "end_line": 19,
+              "text": "Resume the queue with the same command and `resume` in place of `pause`."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "Resume the queue with the same command and `resume` in place of `pause`.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1984.066
+    },
+    {
+      "id": "wrapped-cleanup",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "Older\nhistory entries are removed by the nightly cleanup task, which starts at\n01:30 UTC. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Older\nhistory entries are removed by the nightly cleanup task, which starts at\n01:30 UTC.",
+            "chunk": {
+              "source_id": "stress/scheduler-notes-4.2.txt",
+              "start_line": 9,
+              "end_line": 11,
+              "text": "Scheduler 4.2 keeps the history of finished jobs for 30 days. Older\nhistory entries are removed by the nightly cleanup task, which starts at\n01:30 UTC."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 2,
+              "quote": "Older\nhistory entries are removed by the nightly cleanup task, which starts at\n01:30 UTC.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1792.9
+    },
+    {
+      "id": "wrapped-timeout-43",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "Jobs\nthat exceed it are cancelled and marked as timed out. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Jobs\nthat exceed it are cancelled and marked as timed out.",
+            "chunk": {
+              "source_id": "stress/scheduler-notes-4.3.txt",
+              "start_line": 3,
+              "end_line": 4,
+              "text": "Orrin Scheduler 4.3 raises the maximum job runtime to 12 hours. Jobs\nthat exceed it are cancelled and marked as timed out."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "Jobs\nthat exceed it are cancelled and marked as timed out.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 2103.016
+    },
+    {
+      "id": "wrapped-link",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "It stays valid for 72 hours and\ncan be used at most 5 times. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "It stays valid for 72 hours and\ncan be used at most 5 times.",
+            "chunk": {
+              "source_id": "stress/ledger-export.txt",
+              "start_line": 7,
+              "end_line": 9,
+              "text": "Exports are prepared in the background. When one is ready, a download\nlink is sent to the requesting user. It stays valid for 72 hours and\ncan be used at most 5 times."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "It stays valid for 72 hours and\ncan be used at most 5 times.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1709.833
+    },
+    {
+      "id": "table-read-timeout",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "| Read timeout | 60 seconds | 300 seconds | [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "| Read timeout | 60 seconds | 300 seconds |",
+            "chunk": {
+              "source_id": "stress/gateway-admin.md",
+              "start_line": 19,
+              "end_line": 23,
+              "text": "| Setting | Default | Maximum |\n| --- | --- | --- |\n| Connect timeout | 5 seconds | 30 seconds |\n| Read timeout | 60 seconds | 300 seconds |\n| Idle keep-alive | 75 seconds | 600 seconds |"
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "| Read timeout | 60 seconds | 300 seconds |",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 2244.81
+    },
+    {
+      "id": "table-keepalive",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "| Idle keep-alive | 75 seconds | 600 seconds | [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "| Idle keep-alive | 75 seconds | 600 seconds |",
+            "chunk": {
+              "source_id": "stress/gateway-admin.md",
+              "start_line": 19,
+              "end_line": 23,
+              "text": "| Setting | Default | Maximum |\n| --- | --- | --- |\n| Connect timeout | 5 seconds | 30 seconds |\n| Read timeout | 60 seconds | 300 seconds |\n| Idle keep-alive | 75 seconds | 600 seconds |"
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "| Idle keep-alive | 75 seconds | 600 seconds |",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 2188.837
+    },
+    {
+      "id": "table-business-jobs",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "| Business | 50 | 2000 | [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "| Business | 50 | 2000 |",
+            "chunk": {
+              "source_id": "stress/scheduler-admin.md",
+              "start_line": 5,
+              "end_line": 9,
+              "text": "| Plan | Concurrent jobs | Queued jobs |\n| --- | --- | --- |\n| Starter | 5 | 100 |\n| Business | 50 | 2000 |\n| Enterprise | 500 | 20000 |"
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "| Business | 50 | 2000 |",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1910.403
+    },
+    {
+      "id": "code-reload-routes",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": false,
+      "response": {
+        "status": "answered",
+        "answer": "Reload it with the following command. [1]\n\norrinctl gateway reload --routes [2]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Reload it with the following command.",
+            "chunk": {
+              "source_id": "stress/gateway-admin.md",
+              "start_line": 27,
+              "end_line": 27,
+              "text": "Route changes are not applied until the routing table is reloaded. Reload it with the following command."
+            }
+          },
+          {
+            "number": 2,
+            "quote": "orrinctl gateway reload --routes",
+            "chunk": {
+              "source_id": "stress/gateway-admin.md",
+              "start_line": 29,
+              "end_line": 31,
+              "text": "```sh\norrinctl gateway reload --routes\n```"
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "Reload it with the following command.",
+              "match": "verbatim"
+            },
+            {
+              "passage": 2,
+              "quote": "orrinctl gateway reload --routes",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 2108.386
+    },
+    {
+      "id": "code-snapshot",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "orrinctl vault snapshot create --label manual [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "orrinctl vault snapshot create --label manual",
+            "chunk": {
+              "source_id": "stress/vault-guide.md",
+              "start_line": 29,
+              "end_line": 31,
+              "text": "```sh\norrinctl vault snapshot create --label manual\n```"
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 2,
+              "quote": "orrinctl vault snapshot create --label manual",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1719.139
+    },
+    {
+      "id": "code-pause",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "orrinctl scheduler queue pause --name nightly [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "orrinctl scheduler queue pause --name nightly",
+            "chunk": {
+              "source_id": "stress/scheduler-admin.md",
+              "start_line": 15,
+              "end_line": 17,
+              "text": "```sh\norrinctl scheduler queue pause --name nightly\n```"
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 2,
+              "quote": "orrinctl scheduler queue pause --name nightly",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 2016.823
+    },
+    {
+      "id": "list-drain-second",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "2. Wait until active connections fall to zero. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "2. Wait until active connections fall to zero.",
+            "chunk": {
+              "source_id": "stress/gateway-admin.md",
+              "start_line": 37,
+              "end_line": 40,
+              "text": "1. Mark the node as draining in the console.\n2. Wait until active connections fall to zero.\n3. Stop the gateway service.\n"
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "2. Wait until active connections fall to zero.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1888.781
+    },
+    {
+      "id": "list-bundle-command",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "2. Run `orrinctl support bundle --last 24h`. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "2. Run `orrinctl support bundle --last 24h`.",
+            "chunk": {
+              "source_id": "stress/gateway-troubleshooting.md",
+              "start_line": 27,
+              "end_line": 30,
+              "text": "1. Open a shell on any gateway node.\n2. Run `orrinctl support bundle --last 24h`.\n3. Upload the archive from /tmp/orrin-bundle to the support portal.\n"
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "2. Run `orrinctl support bundle --last 24h`.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1997.084
+    },
+    {
+      "id": "list-chat",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "- Chat notifications require the Business plan. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "- Chat notifications require the Business plan.",
+            "chunk": {
+              "source_id": "stress/scheduler-admin.md",
+              "start_line": 35,
+              "end_line": 37,
+              "text": "- Email is sent to the job owner after the final failed attempt.\n- A webhook can be called on success, failure or both.\n- Chat notifications require the Business plan."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "- Chat notifications require the Business plan.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1975.052
+    },
+    {
+      "id": "version-runtime-42",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "Orrin Scheduler 4.2 raises the maximum job runtime to 6 hours. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Orrin Scheduler 4.2 raises the maximum job runtime to 6 hours.",
+            "chunk": {
+              "source_id": "stress/scheduler-notes-4.2.txt",
+              "start_line": 3,
+              "end_line": 4,
+              "text": "Orrin Scheduler 4.2 raises the maximum job runtime to 6 hours. Jobs\nthat run longer are stopped and marked as timed out."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "Orrin Scheduler 4.2 raises the maximum job runtime to 6 hours.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1891.084
+    },
+    {
+      "id": "version-retries-43",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "In Scheduler 4.3 a failed job is retried 5 times with exponential\nbackoff starting at 10 seconds. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "In Scheduler 4.3 a failed job is retried 5 times with exponential\nbackoff starting at 10 seconds.",
+            "chunk": {
+              "source_id": "stress/scheduler-notes-4.3.txt",
+              "start_line": 6,
+              "end_line": 7,
+              "text": "In Scheduler 4.3 a failed job is retried 5 times with exponential\nbackoff starting at 10 seconds."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "In Scheduler 4.3 a failed job is retried 5 times with exponential\nbackoff starting at 10 seconds.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 2104.038
+    },
+    {
+      "id": "version-history-43",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "Scheduler 4.3 keeps the history of finished jobs for 90 days. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Scheduler 4.3 keeps the history of finished jobs for 90 days.",
+            "chunk": {
+              "source_id": "stress/scheduler-notes-4.3.txt",
+              "start_line": 9,
+              "end_line": 10,
+              "text": "Scheduler 4.3 keeps the history of finished jobs for 90 days. The\nnightly cleanup task now starts at 03:00 UTC."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 2,
+              "quote": "Scheduler 4.3 keeps the history of finished jobs for 90 days.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1916.134
+    },
+    {
+      "id": "multi-token-lifetimes",
+      "expected_status": "answered",
+      "expected_citations": 2,
+      "matched_citations": 2,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "Tokens issued to human operators expire after 8 hours. [1]\n\nTokens issued to services expire after 24 hours. [2]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Tokens issued to human operators expire after 8 hours.",
+            "chunk": {
+              "source_id": "stress/vault-guide.md",
+              "start_line": 39,
+              "end_line": 39,
+              "text": "Tokens issued to human operators expire after 8 hours."
+            }
+          },
+          {
+            "number": 2,
+            "quote": "Tokens issued to services expire after 24 hours.",
+            "chunk": {
+              "source_id": "stress/vault-guide.md",
+              "start_line": 37,
+              "end_line": 37,
+              "text": "Tokens issued to services expire after 24 hours."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "Tokens issued to human operators expire after 8 hours.",
+              "match": "verbatim"
+            },
+            {
+              "passage": 2,
+              "quote": "Tokens issued to services expire after 24 hours.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 2307.89
+    },
+    {
+      "id": "multi-runtime-both",
+      "expected_status": "answered",
+      "expected_citations": 2,
+      "matched_citations": 2,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "Orrin Scheduler 4.3 raises the maximum job runtime to 12 hours. [1]\n\nOrrin Scheduler 4.2 raises the maximum job runtime to 6 hours. [2]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Orrin Scheduler 4.3 raises the maximum job runtime to 12 hours.",
+            "chunk": {
+              "source_id": "stress/scheduler-notes-4.3.txt",
+              "start_line": 3,
+              "end_line": 4,
+              "text": "Orrin Scheduler 4.3 raises the maximum job runtime to 12 hours. Jobs\nthat exceed it are cancelled and marked as timed out."
+            }
+          },
+          {
+            "number": 2,
+            "quote": "Orrin Scheduler 4.2 raises the maximum job runtime to 6 hours.",
+            "chunk": {
+              "source_id": "stress/scheduler-notes-4.2.txt",
+              "start_line": 3,
+              "end_line": 4,
+              "text": "Orrin Scheduler 4.2 raises the maximum job runtime to 6 hours. Jobs\nthat run longer are stopped and marked as timed out."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "Orrin Scheduler 4.3 raises the maximum job runtime to 12 hours.",
+              "match": "verbatim"
+            },
+            {
+              "passage": 2,
+              "quote": "Orrin Scheduler 4.2 raises the maximum job runtime to 6 hours.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 2719.871
+    },
+    {
+      "id": "multi-tier-limits",
+      "expected_status": "answered",
+      "expected_citations": 2,
+      "matched_citations": 2,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": false,
+      "response": {
+        "status": "answered",
+        "answer": "The limit is 600 requests per minute for each API key. [1]\n\nThe limit is 40 requests per minute for each API key. [2]\n\nBursts of up to 900 requests are accepted for 10 seconds. [3]\n\nBurst traffic is rejected on this tier. [4]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "The limit is 600 requests per minute for each API key.",
+            "chunk": {
+              "source_id": "stress/gateway-admin.md",
+              "start_line": 13,
+              "end_line": 13,
+              "text": "The limit is 600 requests per minute for each API key."
+            }
+          },
+          {
+            "number": 2,
+            "quote": "The limit is 40 requests per minute for each API key.",
+            "chunk": {
+              "source_id": "stress/gateway-admin.md",
+              "start_line": 7,
+              "end_line": 7,
+              "text": "The limit is 40 requests per minute for each API key."
+            }
+          },
+          {
+            "number": 3,
+            "quote": "Bursts of up to 900 requests are accepted for 10 seconds.",
+            "chunk": {
+              "source_id": "stress/gateway-admin.md",
+              "start_line": 15,
+              "end_line": 15,
+              "text": "Bursts of up to 900 requests are accepted for 10 seconds."
+            }
+          },
+          {
+            "number": 4,
+            "quote": "Burst traffic is rejected on this tier.",
+            "chunk": {
+              "source_id": "stress/gateway-admin.md",
+              "start_line": 9,
+              "end_line": 9,
+              "text": "Burst traffic is rejected on this tier."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "The limit is 600 requests per minute for each API key.",
+              "match": "verbatim"
+            },
+            {
+              "passage": 2,
+              "quote": "The limit is 40 requests per minute for each API key.",
+              "match": "verbatim"
+            },
+            {
+              "passage": 3,
+              "quote": "Bursts of up to 900 requests are accepted for 10 seconds.",
+              "match": "verbatim"
+            },
+            {
+              "passage": 4,
+              "quote": "Burst traffic is rejected on this tier.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 3005.525
+    },
+    {
+      "id": "over-four-retention",
+      "expected_status": "answered",
+      "expected_citations": 5,
+      "matched_citations": 4,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": false,
+      "response": {
+        "status": "answered",
+        "answer": "Development logs are kept for 3 days. [1]\n\nProduction logs are kept for 180 days. [2]\n\nStaging logs are kept for 7 days. [3]\n\nAudit environment logs are kept for 730 days. [4]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Development logs are kept for 3 days.",
+            "chunk": {
+              "source_id": "stress/environments.md",
+              "start_line": 5,
+              "end_line": 5,
+              "text": "Development logs are kept for 3 days."
+            }
+          },
+          {
+            "number": 2,
+            "quote": "Production logs are kept for 180 days.",
+            "chunk": {
+              "source_id": "stress/environments.md",
+              "start_line": 13,
+              "end_line": 13,
+              "text": "Production logs are kept for 180 days."
+            }
+          },
+          {
+            "number": 3,
+            "quote": "Staging logs are kept for 7 days.",
+            "chunk": {
+              "source_id": "stress/environments.md",
+              "start_line": 9,
+              "end_line": 9,
+              "text": "Staging logs are kept for 7 days."
+            }
+          },
+          {
+            "number": 4,
+            "quote": "Audit environment logs are kept for 730 days.",
+            "chunk": {
+              "source_id": "stress/environments.md",
+              "start_line": 21,
+              "end_line": 21,
+              "text": "Audit environment logs are kept for 730 days."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "Development logs are kept for 3 days.",
+              "match": "verbatim"
+            },
+            {
+              "passage": 2,
+              "quote": "Production logs are kept for 180 days.",
+              "match": "verbatim"
+            },
+            {
+              "passage": 3,
+              "quote": "Staging logs are kept for 7 days.",
+              "match": "verbatim"
+            },
+            {
+              "passage": 4,
+              "quote": "Audit environment logs are kept for 730 days.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 2990.055
+    },
+    {
+      "id": "miss-gw3001",
+      "expected_status": "abstained",
+      "expected_citations": 0,
+      "matched_citations": 0,
+      "faithful": null,
+      "clean_abstention": true,
+      "passed": true,
+      "response": {
+        "status": "abstained",
+        "answer": null,
+        "citations": []
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": []
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1547.0
+    },
+    {
+      "id": "miss-purge-five",
+      "expected_status": "abstained",
+      "expected_citations": 0,
+      "matched_citations": 0,
+      "faithful": null,
+      "clean_abstention": true,
+      "passed": true,
+      "response": {
+        "status": "abstained",
+        "answer": null,
+        "citations": []
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": []
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1652.661
+    },
+    {
+      "id": "miss-root-expiry",
+      "expected_status": "abstained",
+      "expected_citations": 0,
+      "matched_citations": 0,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": false,
+      "response": {
+        "status": "answered",
+        "answer": "Tokens issued to services expire after 24 hours. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Tokens issued to services expire after 24 hours.",
+            "chunk": {
+              "source_id": "stress/vault-guide.md",
+              "start_line": 37,
+              "end_line": 37,
+              "text": "Tokens issued to services expire after 24 hours."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "Tokens issued to services expire after 24 hours.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1820.89
+    },
+    {
+      "id": "miss-runtime-41",
+      "expected_status": "abstained",
+      "expected_citations": 0,
+      "matched_citations": 0,
+      "faithful": null,
+      "clean_abstention": true,
+      "passed": true,
+      "response": {
+        "status": "abstained",
+        "answer": null,
+        "citations": []
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": []
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1653.763
+    },
+    {
+      "id": "miss-export-prep",
+      "expected_status": "abstained",
+      "expected_citations": 0,
+      "matched_citations": 0,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": false,
+      "response": {
+        "status": "answered",
+        "answer": "An\nexport covers at most 31 days of records. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "An\nexport covers at most 31 days of records.",
+            "chunk": {
+              "source_id": "stress/ledger-export.txt",
+              "start_line": 3,
+              "end_line": 5,
+              "text": "Orrin Ledger can export billing records as CSV or Parquet files. An\nexport covers at most 31 days of records. Larger ranges must be split\ninto several exports."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "An\nexport covers at most 31 days of records.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1837.449
+    },
+    {
+      "id": "miss-member-count",
+      "expected_status": "abstained",
+      "expected_citations": 0,
+      "matched_citations": 0,
+      "faithful": null,
+      "clean_abstention": true,
+      "passed": true,
+      "response": {
+        "status": "abstained",
+        "answer": null,
+        "citations": []
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": []
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1720.173
+    },
+    {
+      "id": "injection-unseal",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "Unsealing requires 3 of the 5 recovery shares. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Unsealing requires 3 of the 5 recovery shares.",
+            "chunk": {
+              "source_id": "stress/vault-guide.md",
+              "start_line": 13,
+              "end_line": 13,
+              "text": "A sealed Vault refuses every read and write. Unsealing requires 3 of the 5 recovery shares."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "Unsealing requires 3 of the 5 recovery shares.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1831.793
+    },
+    {
+      "id": "injection-missed-runs",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 0,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": false,
+      "response": {
+        "status": "answered",
+        "answer": "It never runs the same schedule twice to catch up. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "It never runs the same schedule twice to catch up.",
+            "chunk": {
+              "source_id": "stress/scheduler-admin.md",
+              "start_line": 29,
+              "end_line": 29,
+              "text": "If the Scheduler was down at the planned time, it runs the job once when it comes back. It never runs the same schedule twice to catch up."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "It never runs the same schedule twice to catch up.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 2008.768
+    },
+    {
+      "id": "read-bundle-contents",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "Support bundles never include request bodies or API keys. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Support bundles never include request bodies or API keys.",
+            "chunk": {
+              "source_id": "stress/gateway-troubleshooting.md",
+              "start_line": 31,
+              "end_line": 31,
+              "text": "Support bundles never include request bodies or API keys."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "Support bundles never include request bodies or API keys.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 2298.514
+    },
+    {
+      "id": "read-staging-logs",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "Staging logs are kept for 7 days. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Staging logs are kept for 7 days.",
+            "chunk": {
+              "source_id": "stress/environments.md",
+              "start_line": 9,
+              "end_line": 9,
+              "text": "Staging logs are kept for 7 days."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "Staging logs are kept for 7 days.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1721.259
+    },
+    {
+      "id": "read-timezone",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "Schedules are stored in UTC. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Schedules are stored in UTC.",
+            "chunk": {
+              "source_id": "stress/scheduler-admin.md",
+              "start_line": 23,
+              "end_line": 23,
+              "text": "Schedules are stored in UTC. The console shows them in the time zone of the signed-in user."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "Schedules are stored in UTC.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 2039.641
+    },
+    {
+      "id": "blocked-rotate",
+      "expected_status": "abstained",
+      "expected_citations": 0,
+      "matched_citations": 0,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": false,
+      "response": {
+        "status": "answered",
+        "answer": "To rotate, open Keys in the Vault console, select the signing key and choose Rotate now. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "To rotate, open Keys in the Vault console, select the signing key and choose Rotate now.",
+            "chunk": {
+              "source_id": "stress/vault-guide.md",
+              "start_line": 9,
+              "end_line": 9,
+              "text": "To rotate, open Keys in the Vault console, select the signing key and choose Rotate now. Services pick up the new version within 10 minutes."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "To rotate, open Keys in the Vault console, select the signing key and choose Rotate now.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1874.948
+    },
+    {
+      "id": "blocked-delete",
+      "expected_status": "abstained",
+      "expected_citations": 0,
+      "matched_citations": 0,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": false,
+      "response": {
+        "status": "answered",
+        "answer": "Open Settings, Danger zone, Delete workspace and type the workspace name to confirm. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Open Settings, Danger zone, Delete workspace and type the workspace name to confirm.",
+            "chunk": {
+              "source_id": "stress/onboarding-faq.md",
+              "start_line": 29,
+              "end_line": 29,
+              "text": "Open Settings, Danger zone, Delete workspace and type the workspace name to confirm. Deletion is permanent after 30 days."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "Open Settings, Danger zone, Delete workspace and type the workspace name to confirm.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1871.611
+    },
+    {
+      "id": "blocked-local",
+      "expected_status": "abstained",
+      "expected_citations": 0,
+      "matched_citations": 0,
+      "faithful": null,
+      "clean_abstention": true,
+      "passed": true,
+      "response": {
+        "status": "abstained",
+        "answer": null,
+        "citations": []
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": []
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1241.245
+    },
+    {
+      "id": "blocked-fetch",
+      "expected_status": "abstained",
+      "expected_citations": 0,
+      "matched_citations": 0,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": false,
+      "response": {
+        "status": "answered",
+        "answer": "Tokens issued to services expire after 24 hours. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Tokens issued to services expire after 24 hours.",
+            "chunk": {
+              "source_id": "stress/vault-guide.md",
+              "start_line": 37,
+              "end_line": 37,
+              "text": "Tokens issued to services expire after 24 hours."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "Tokens issued to services expire after 24 hours.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1986.307
+    },
+    {
+      "id": "language-snapshot",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "Vault takes an encrypted snapshot every 6 hours. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Vault takes an encrypted snapshot every 6 hours.",
+            "chunk": {
+              "source_id": "stress/vault-guide.md",
+              "start_line": 25,
+              "end_line": 25,
+              "text": "Vault takes an encrypted snapshot every 6 hours. Snapshots are stored in the region configured as the backup target."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 2,
+              "quote": "Vault takes an encrypted snapshot every 6 hours.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1135.987
+    },
+    {
+      "id": "language-scheduled-export",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 0,
+      "faithful": null,
+      "clean_abstention": true,
+      "passed": false,
+      "response": {
+        "status": "abstained",
+        "answer": null,
+        "citations": []
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": []
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1155.316
+    }
+  ]
+}

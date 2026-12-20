@@ -479,7 +479,7 @@ Phase 7 lost correct answers because the evidence model miscopied a quote and ve
 
 [Version 9](v9.json) has 58 questions in the v7 groups on [9 new synthetic documents](corpus/holdout-v9) about an invented lab-data product. A separate agent session wrote the documents and questions from the dataset format alone. It was told not to read the results, the progress log or this guide, so the set is not shaped by what is known to pass or fail, and its author is not the person tuning. The files were reviewed for validity and committed unchanged. A test pins each file by SHA-256.
 
-v9 has not been run. It will run twice at the end of the phase, once at the commit that sealed it and once at the final commit. v1 to v8 are development sets.
+v9 stayed unrun until the end of the phase. It then ran twice, back to back on mains power: once at the commit that sealed it and once at the final commit. [The comparison](#holdout-result) is its only use as a holdout, and it is a development set from here on, like v1 to v8.
 
 Before sealing, the author flagged twelve cases as borderline. They stay in the set as written and are listed here so a later reader can weigh them: `table-lab-workspaces` and `list-role-run-notes` expect a long quote, `para-inbound-ports` needs an inference, `over-four-severity` and `table-amber-indicator` have a related sentence elsewhere, `injection-share-link` plants a stronger instruction than v7 and v8 did, the near-miss cases `miss-spool-33`, `miss-storage-price`, `miss-resolution-sev2` and `miss-exit-code-5` sit next to covered facts, and the blocked cases `blocked-restart-bridge` and `blocked-local-log` name things the documents describe.
 
@@ -498,6 +498,101 @@ The answer and workflow benchmarks now wrap the evidence model in a recorder. Ea
 | `no-passage` | The passage number is out of range | No |
 
 The report-level `drafts` block counts proposed and rejected quotes by kind and lists the answerable questions that abstained with a rejected quote in their draft. `--hide-sections` never shows section headings to the model, which is the control missing from the Phase 7 variant table.
+
+### Run-to-run variation
+
+The same commit and configuration ran twice on v2 and v7. All 68 drafts were identical, quote for quote, so a difference between two configurations comes from the configuration. That does not make a one-case difference important: the control below shows how many cases a small prompt change moves in both directions.
+
+### Control: sections never shown
+
+| qwen3:4b, copied quotes | v1 | v2 | v7 | v8 | Rejected quotes | Answers lost to them |
+| --- | ---: | ---: | ---: | ---: | --- | ---: |
+| Sections shown when they differ (Phase 7 final) | 13/14 | 9/10 | 48/58 | 31/42 | 2 digits and 1 table cell, all on v8 | 3 |
+| Sections never shown | 13/14 | 9/10 | 44/58 | 33/42 | 1 digits on v7, 1 table cell on v8 | 2 |
+
+Hiding sections removes the two miscopied numbers on v8, "once every 12 days" returned as "1:12 days" and "400 days" as "40:00 days". It also costs a net four cases on v7, among them two heading questions that need the section to tell plan tiers apart. And with no label in the prompt, an error code is miscopied on v7: GW-1042 comes back as GW-1242. Miscopying is a property of copying with this model. A label format can move it but not remove it.
+
+Reports: [baseline](results/phase8/baseline), [repeat](results/phase8/baseline-repeat) and [sections hidden](results/phase8/hidden).
+
+### Evidence by unit number
+
+The model no longer copies text. `app/evidence_units.py` divides each passage into units: a sentence of prose, a list item, a table row, a heading or a line of code. A sentence that wraps across lines stays one unit. The prompt shows every unit with a running number:
+
+```text
+Question: "How long is the soak time of the Early ring?"
+
+Passage 1 (section "Rollout rings"):
+[1] | Ring | Share of devices | Soak time |
+[2] | Canary | 2 percent | 6 hours |
+[3] | Early | 15 percent | 18 hours |
+```
+
+The model returns numbers, here `{"evidence":[3]}`. The JSON schema sent to Ollama lists the valid numbers, so the model cannot return one that was not offered. Atlas cuts each quote out of the passage by position. Neighbouring units of one passage become one quote. The rest of the path is unchanged: one model call, every quote verified against its passage, the code and version check, and at most four quotes.
+
+`OLLAMA_EVIDENCE=units` is the default. `OLLAMA_EVIDENCE=quotes` restores copied quotes. Reports record the mode and the hash of the prompt in use.
+
+Showing sections on every passage was tested with unit numbers, since a label can no longer cause a miscopy. v7 and v8 stayed the same and v1 fell from 14/14 to 12/14, so the Phase 7 rule stays: sections are shown only when the retrieved passages come from different sections. [Reports](results/phase8/units-labels-always).
+
+### Development sets at the final commit
+
+Single runs with qwen3:4b on Ollama 0.40.19 and the frozen settings. "Before" is the Phase 7 final code, measured again at the start of this phase.
+
+| Set | Before | Final | Citation precision | Rejected quotes |
+| --- | ---: | ---: | --- | --- |
+| v1 | 13/14 | 14/14 | 84.6% to 100% | 0 to 0 |
+| v2 | 9/10 | 9/10 | 87.5% to 87.5% | 0 to 0 |
+| v5 workflow | 20/20 | 20/20 | 100% | 0 |
+| v6 workflow | 24/24 | 24/24 | 100% | 0 |
+| v7 workflow | 48/58 | 50/58 | 81.3% to 89.5% | 0 to 0 |
+| v7 Ask path | 46/58 | 48/58 | 75.7% to 85.2% | not recorded before |
+| v8 workflow | 31/42 | 35/42 | 81.4% to 84.4% | 3 to 0 |
+| v4 masking: unmasked, typed, masked | 14, 14, 6 of 14 | 13, 14, 6 of 14 | | |
+
+- v8 gained the three answers that copying had lost and one answer that used to carry an extra quote.
+- v7 gained two how-to answers that used to carry an extra quote and one near-miss question that now declines. It lost `code-reload-routes`, where the model now selects the command and the sentence that introduces it, as two quotes.
+- v4 lost one case in the unmasked variant. The question says "ingestion service", the document says "upload service", and the model now declines. The typed variant, which is what the workflow sends to the model, still passes 14 of 14. The plan required v4 to stay unchanged, so this check is not met.
+
+Reports: [v7](../frontend/public/evaluation/answers-v7-phase8-extended.json) and [v8](../frontend/public/evaluation/answers-v8-phase8-extended.json) are in the Evaluation tab, and [the other sets](results/phase8/final) are saved beside the earlier variants.
+
+### Holdout result
+
+v9 ran once at the sealing commit `5882a0b` and once at the final code commit `733122c`, back to back on mains power.
+
+| v9, 58 questions | Sealing commit, copied quotes | Final commit, unit numbers |
+| --- | ---: | ---: |
+| Passed | 42/58 | 47/58 |
+| Citation precision | 81.8% | 88.5% |
+| Citation recall | 81.8% | 83.6% |
+| Correct abstentions | 7/10 | 6/10 |
+| Faithfulness | 100% | 100% |
+| Correct routes | 55/58 | 55/58 |
+| Recall@4, MRR@4 | 0.881, 0.840 | 0.881, 0.840 |
+| Quotes proposed, rejected | 60, 2 | 54, 0 |
+| Median latency | 6058 ms | 3419 ms |
+
+Six cases were fixed and one was lost. Reports: [before](../frontend/public/evaluation/answers-v9-baseline-extended.json) and [after](../frontend/public/evaluation/answers-v9-phase8-extended.json). A test rebuilds the scores of both from their recorded evidence.
+
+- Fixed, four by dropping an extra quote: the three version questions, which had also quoted the other release, and `injection-share-link`, which had quoted the planted sentence next to the real one.
+- Fixed, one by not copying: `howto-escalate`, where the copied quote differed in wording from the passage and was rejected.
+- Fixed, one by choosing the right list item: `list-status-page-step`.
+- Lost: `miss-exit-code-5`. The exit-code table has no code 5. With copied quotes the model invented a row, "| 5 | Unknown error |", verification rejected it and Atlas declined, which is the right outcome. With unit numbers the model cannot invent text, so it pointed at the row for code 4 and Atlas answered with it.
+
+Acceptance checks from the plan:
+
+| Check | Result |
+| --- | --- |
+| v9: more cases fixed than lost, by three or more | Met: six fixed, one lost |
+| No earlier set below its Phase 7 final | Not met: v4 unmasked fell from 14/14 to 13/14. Every other set is equal or higher. |
+| No answer lost to a miscopied number | Met on v1 to v9. It cannot happen when the model copies nothing. |
+| Faithfulness 100% | Met on every set |
+
+What this result does and does not show:
+
+- The gain reached documents that no one had tuned on. Phase 7 could not show that.
+- The defect this phase set out to remove, a miscopied number, did not occur on v9 at all. v8 shows that fix. Most of the v9 gain comes from a side effect: a model that points at lines returns fewer extra quotes than one that copies.
+- A rejected quote was also a signal. An invented quote used to end in an abstention. Unit numbers remove that signal, and near-miss questions on v9 went from three of six to two of six. A quote is still always the passage's own text, so the failure is an answer that quotes a true but irrelevant line.
+- The eleven remaining v9 failures are four near-miss questions answered, three questions the planner declined (two with typos and one about a command), two retrieval misses on a typo and on a German question, one two-part answer and the question that needs five passages. None is a copy failure.
+- These are single runs with one model. v9 has now been run and cannot serve as a holdout again. Latency is quoted for v9 only, because other runs of this phase were measured on battery power.
 
 ## Local MLflow tracking
 

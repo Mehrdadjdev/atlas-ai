@@ -1,0 +1,435 @@
+{
+  "dataset_version": 2,
+  "dataset_sha256": "3000e0bb583ada5d63d801b6e89749a9de80bfcaf51ab03d124adc8814a9c493",
+  "documents": [
+    "eval/dispatch-recovery.md",
+    "eval/snapshot-recovery.txt"
+  ],
+  "postgres": "18.7 (Debian 18.7-1.pgdg12+2)",
+  "pgvector": "0.8.7",
+  "embedding_model": {
+    "id": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+  },
+  "reranker_model": {
+    "id": "cross-encoder/ms-marco-MiniLM-L6-v2",
+    "revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a"
+  },
+  "hybrid_candidates_per_method": 40,
+  "rrf_rank_constant": 60,
+  "rerank_candidates": 20,
+  "answer_passage_limit": 4,
+  "hide_sections": false,
+  "repeats": 1,
+  "ollama": {
+    "version": "0.40.19",
+    "model": "qwen3:4b",
+    "evidence": "units",
+    "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "generation_options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 768
+    },
+    "system_prompt_sha256": "e1ec3bd3ff25abbbc3dbc6ac15cafb59134b04d11fca815981cf4271ddedcf7b"
+  },
+  "summary": {
+    "questions": 10,
+    "passed": 9,
+    "answered": 7,
+    "matched_citations": 7,
+    "returned_citations": 8,
+    "required_citations": 7,
+    "citation_precision": 0.875,
+    "citation_recall": 1.0,
+    "faithful_answers": 7,
+    "faithfulness": 1.0,
+    "correct_abstentions": 3,
+    "expected_abstentions": 4,
+    "abstention_accuracy": 0.75,
+    "median_latency_ms": 1586.614
+  },
+  "drafts": {
+    "quotes_proposed": 8,
+    "quotes_rejected": 0,
+    "rejected_by_kind": {},
+    "answers_lost_to_rejected_quote": [],
+    "answers_lost_to_digits": []
+  },
+  "runs": [
+    {
+      "run": 1,
+      "questions": 10,
+      "passed": 9,
+      "answered": 7,
+      "matched_citations": 7,
+      "returned_citations": 8,
+      "required_citations": 7,
+      "citation_precision": 0.875,
+      "citation_recall": 1.0,
+      "faithful_answers": 7,
+      "faithfulness": 1.0,
+      "correct_abstentions": 3,
+      "expected_abstentions": 4,
+      "abstention_accuracy": 0.75,
+      "median_latency_ms": 1586.614
+    }
+  ],
+  "cases": [
+    {
+      "id": "dispatch-fallback",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "When the dispatcher reports ROUTE418, switch delivery to the secondary route. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "When the dispatcher reports ROUTE418, switch delivery to the secondary route.",
+            "chunk": {
+              "source_id": "eval/dispatch-recovery.md",
+              "start_line": 3,
+              "end_line": 3,
+              "text": "When the dispatcher reports ROUTE418, switch delivery to the secondary route."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "When the dispatcher reports ROUTE418, switch delivery to the secondary route.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1232.504
+    },
+    {
+      "id": "dispatch-recovery",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "After the primary route recovers, send a test notification before switching delivery back. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "After the primary route recovers, send a test notification before switching delivery back.",
+            "chunk": {
+              "source_id": "eval/dispatch-recovery.md",
+              "start_line": 5,
+              "end_line": 5,
+              "text": "After the primary route recovers, send a test notification before switching delivery back."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "After the primary route recovers, send a test notification before switching delivery back.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1589.282
+    },
+    {
+      "id": "delivery-and-snapshot-retention",
+      "expected_status": "answered",
+      "expected_citations": 2,
+      "matched_citations": 2,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "Failed snapshot logs remain available for 72 hours. [1]\n\nDelivery receipts remain available for 48 hours. [2]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Failed snapshot logs remain available for 72 hours.",
+            "chunk": {
+              "source_id": "eval/snapshot-recovery.txt",
+              "start_line": 4,
+              "end_line": 4,
+              "text": "Failed snapshot logs remain available for 72 hours."
+            }
+          },
+          {
+            "number": 2,
+            "quote": "Delivery receipts remain available for 48 hours.",
+            "chunk": {
+              "source_id": "eval/dispatch-recovery.md",
+              "start_line": 7,
+              "end_line": 7,
+              "text": "Delivery receipts remain available for 48 hours."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "Failed snapshot logs remain available for 72 hours.",
+              "match": "verbatim"
+            },
+            {
+              "passage": 2,
+              "quote": "Delivery receipts remain available for 48 hours.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1587.143
+    },
+    {
+      "id": "snapshot-verification",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "A completed snapshot can be validated by comparing its checksum with the saved manifest. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "A completed snapshot can be validated by comparing its checksum with the saved manifest.",
+            "chunk": {
+              "source_id": "eval/snapshot-recovery.txt",
+              "start_line": 6,
+              "end_line": 6,
+              "text": "A completed snapshot can be validated by comparing its checksum with the saved manifest."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "A completed snapshot can be validated by comparing its checksum with the saved manifest.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1586.085
+    },
+    {
+      "id": "snapshot-suspension",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "When the snapshot scheduler reports STORE418, suspend scheduled snapshots and check the storage quota. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "When the snapshot scheduler reports STORE418, suspend scheduled snapshots and check the storage quota.",
+            "chunk": {
+              "source_id": "eval/snapshot-recovery.txt",
+              "start_line": 1,
+              "end_line": 2,
+              "text": "When the snapshot scheduler reports STORE418, suspend scheduled snapshots and check the storage quota.\nResume scheduled snapshots after verifying that enough storage is available."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "When the snapshot scheduler reports STORE418, suspend scheduled snapshots and check the storage quota.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1653.663
+    },
+    {
+      "id": "dispatch-heartbeat",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "The dispatcher sends a heartbeat every 20 seconds. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "The dispatcher sends a heartbeat every 20 seconds.",
+            "chunk": {
+              "source_id": "eval/dispatch-recovery.md",
+              "start_line": 9,
+              "end_line": 9,
+              "text": "The dispatcher sends a heartbeat every 20 seconds."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "The dispatcher sends a heartbeat every 20 seconds.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1756.123
+    },
+    {
+      "id": "missing-snapshot-code-for-dispatch",
+      "expected_status": "abstained",
+      "expected_citations": 0,
+      "matched_citations": 0,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": false,
+      "response": {
+        "status": "answered",
+        "answer": "When the snapshot scheduler reports STORE418, suspend scheduled snapshots and check the storage quota. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "When the snapshot scheduler reports STORE418, suspend scheduled snapshots and check the storage quota.",
+            "chunk": {
+              "source_id": "eval/snapshot-recovery.txt",
+              "start_line": 1,
+              "end_line": 2,
+              "text": "When the snapshot scheduler reports STORE418, suspend scheduled snapshots and check the storage quota.\nResume scheduled snapshots after verifying that enough storage is available."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 4,
+              "quote": "When the snapshot scheduler reports STORE418, suspend scheduled snapshots and check the storage quota.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1652.822
+    },
+    {
+      "id": "missing-checksum-command",
+      "expected_status": "abstained",
+      "expected_citations": 0,
+      "matched_citations": 0,
+      "faithful": null,
+      "clean_abstention": true,
+      "passed": true,
+      "response": {
+        "status": "abstained",
+        "answer": null,
+        "citations": []
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": []
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1158.527
+    },
+    {
+      "id": "missing-snapshot-storage-amount",
+      "expected_status": "abstained",
+      "expected_citations": 0,
+      "matched_citations": 0,
+      "faithful": null,
+      "clean_abstention": true,
+      "passed": true,
+      "response": {
+        "status": "abstained",
+        "answer": null,
+        "citations": []
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": []
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1478.962
+    },
+    {
+      "id": "missing-receipt-location",
+      "expected_status": "abstained",
+      "expected_citations": 0,
+      "matched_citations": 0,
+      "faithful": null,
+      "clean_abstention": true,
+      "passed": true,
+      "response": {
+        "status": "abstained",
+        "answer": null,
+        "citations": []
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": []
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1222.108
+    }
+  ]
+}

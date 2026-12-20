@@ -948,6 +948,51 @@ Constraints kept: the planner proposes at most one tool action, every quote is v
 
 Four local models accepted the frozen request shape in a smoke call: qwen3:4b, qwen3.5:4b, qwen2.5:7b and llama3.2:3b.
 
+### Phase 8 — Measurements before any change
+
+CI for the sealing commits: [run 50675927648](https://github.com/Mehrdadjdev/atlas-ai/actions/runs/50675927648) passed checks, frontend and release.
+
+[Run-to-run variation, baseline counts and the control](../evaluation/README.md#run-to-run-variation), all with qwen3:4b and the frozen settings:
+
+- The same configuration ran twice on v2 and v7. All 68 drafts were identical, so differences between configurations are caused by the configuration.
+- Baseline: v1 13/14, v2 9/10, v7 48/58 and v8 31/42, the Phase 7 final scores. The recorder found three rejected quotes, all on v8, and each cost an answer: two miscopied numbers and one table row copied with an emptied cell.
+- Control with sections never shown: v7 fell to 44/58 and v8 rose to 33/42. An error code was miscopied on v7 with no label in the prompt, GW-1042 as GW-1242. Hiding labels is not a fix, and miscopying is not caused by labels alone.
+
+Decision: stop searching for a prompt format that happens not to trigger the miscopy, and remove copying.
+
+### Phase 8 — Evidence by unit number
+
+[Design](../evaluation/README.md#evidence-by-unit-number). `app/evidence_units.py` divides a passage into sentences, list items, table rows, headings and code lines with exact character positions. `OllamaUnitSelector` shows them with running numbers, restricts the JSON schema to the numbers on offer, and cuts each quote from the passage by position. It implements the same `EvidenceSelector` interface, so quote verification, the code and version check and the one-call rule are untouched. `OLLAMA_EVIDENCE` chooses between `units`, the default, and `quotes`.
+
+Checked before running any benchmark: the splitter gave ordered, trimmed, non-overlapping slices for all 328 passages of the v1, v2, v7 and v8 corpora. One variant was compared and rejected: showing sections on every passage left v7 and v8 unchanged and took v1 from 14/14 to 12/14.
+
+`ATLAS_TEST_POSTGRES=1 HF_HUB_OFFLINE=1 uv run --locked --extra embeddings pytest -q -W error` passed 693 tests, among them tests for the splitter, the selector, the recorder and the scores of four new reports rebuilt from recorded evidence. `npm --prefix frontend test` passed 28 browser tests. Ruff checks passed.
+
+### Phase 8 — Holdout result
+
+[Development sets](../evaluation/README.md#development-sets-at-the-final-commit) at the final code commit `733122c`: v1 14/14, v2 9/10, v5 20/20, v6 24/24, v7 50/58, v7 Ask path 48/58, v8 35/42. No quote was rejected on any set.
+
+[Holdout v9](../evaluation/README.md#holdout-result), one run at the sealing commit `5882a0b` and one at `733122c`, back to back on mains power:
+
+| v9 | Before | After |
+| --- | ---: | ---: |
+| Passed | 42/58 | 47/58 |
+| Citation precision | 81.8% | 88.5% |
+| Correct abstentions | 7/10 | 6/10 |
+| Rejected quotes | 2 | 0 |
+| Median latency | 6058 ms | 3419 ms |
+
+Six cases fixed, one lost. Faithfulness stayed at 100%.
+
+Acceptance checks: three of four met. The holdout check is met. No answer was lost to a miscopied number. Faithfulness held. The check that no earlier set may fall is not met: v4 in its unmasked variant went from 14/14 to 13/14, where the model now declines a question that says "ingestion service" for a document that says "upload service". Nothing was tuned to recover it.
+
+Lessons:
+
+- A gain reached unseen documents this time. The difference from Phase 7 is the kind of change: one structural change to how evidence is selected, chosen before looking at its failures, against five fixes each aimed at failures already seen.
+- The stated target defect did not occur on v9. A miscopied number appeared on v8 and v2 only. Most of the v9 gain came from fewer extra quotes. The measured benefit and the reason for the change are two different things, and the write-up says so.
+- Verification of copied quotes had a second use that was not planned for. When the model invented a table row for a code the documents lack, the invented quote failed verification and Atlas declined. A model that points at lines cannot invent, so it pointed at a neighbouring row. Near-miss questions are now the largest group of failures on v9, four of eleven.
+- Process: one repetition had to be rerun because a script was edited while it was running, and one commit was made before its test output was read, which let a failing test sit in a local commit until the next step. Benchmarks now run from a separate clean worktree at a named commit.
+
 ### Next step
 
-Measure run-to-run variation on v2 and v7, then run the control with sections hidden on v1 to v8.
+Record the model comparison, then decide the scope of Phase 9.

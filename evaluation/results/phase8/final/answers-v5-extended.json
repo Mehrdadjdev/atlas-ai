@@ -1,0 +1,1305 @@
+{
+  "dataset_version": 5,
+  "dataset_sha256": "6086dcc927d9de3fd1a6731bb01ba35c98ebbd0f7409a64d8fb63d64b26888d6",
+  "documents": [
+    "eval/upload-rules.txt",
+    "eval/endpoint-rules.txt"
+  ],
+  "postgres": "18.7 (Debian 18.7-1.pgdg12+2)",
+  "pgvector": "0.8.7",
+  "embedding_model": {
+    "id": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+  },
+  "reranker_model": {
+    "id": "cross-encoder/ms-marco-MiniLM-L6-v2",
+    "revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a"
+  },
+  "hybrid_candidates_per_method": 40,
+  "rrf_rank_constant": 60,
+  "rerank_candidates": 20,
+  "ollama": {
+    "version": "0.40.19",
+    "model": "qwen3:4b",
+    "evidence": "units",
+    "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "generation_options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 768
+    },
+    "system_prompt_sha256": "e1ec3bd3ff25abbbc3dbc6ac15cafb59134b04d11fca815981cf4271ddedcf7b"
+  },
+  "planner_prompt_sha256": "735b876d1a8c85e22e950bf18480e3b1d08355a302d8f1af04244c54a16d384c",
+  "planner_options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 4096,
+    "num_predict": 1536
+  },
+  "answer_passage_limit": 4,
+  "hide_sections": false,
+  "corpus_sha256": {
+    "eval/upload-rules.txt": "7ba354c1f5189a8d7d5f6c6a2b14f2a1e15e17dbb34823ae0fe3f2041bf9d861",
+    "eval/endpoint-rules.txt": "e3cb2427c200f11541abf35dd76bfcb75a0eabfd58efda6901c510408d7e9c86"
+  },
+  "variant": "extended",
+  "summary": {
+    "questions": 20,
+    "passed": 20,
+    "answered": 12,
+    "matched_citations": 12,
+    "returned_citations": 12,
+    "required_citations": 12,
+    "citation_precision": 1.0,
+    "citation_recall": 1.0,
+    "faithful_answers": 12,
+    "faithfulness": 1.0,
+    "correct_abstentions": 8,
+    "expected_abstentions": 8,
+    "abstention_accuracy": 1.0,
+    "median_latency_ms": 2786.924,
+    "recall_at_k": 1.0,
+    "precision_at_k": 0.25,
+    "reciprocal_rank_at_k": 1.0,
+    "correct_routes": 20
+  },
+  "drafts": {
+    "quotes_proposed": 12,
+    "quotes_rejected": 0,
+    "rejected_by_kind": {},
+    "answers_lost_to_rejected_quote": [],
+    "answers_lost_to_digits": []
+  },
+  "cases": [
+    {
+      "id": "attachment-zip",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "The upload size limit for .zip files is 90 MB. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "The upload size limit for .zip files is 90 MB.",
+            "chunk": {
+              "source_id": "eval/upload-rules.txt",
+              "start_line": 11,
+              "end_line": 11,
+              "text": "The upload size limit for .zip files is 90 MB."
+            }
+          }
+        ]
+      },
+      "question": "Which upload size limit applies to attachments such as [example .zip file]?",
+      "expected_tool": "search_index",
+      "actual_tool": "search_index",
+      "tool_input": "Which upload size limit applies to attachments such as [example .zip file]?",
+      "intent": "documentation",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": true,
+      "retrieved": [
+        {
+          "source_id": "eval/upload-rules.txt",
+          "start_line": 11,
+          "end_line": 11,
+          "text": "The upload size limit for .zip files is 90 MB."
+        },
+        {
+          "source_id": "eval/upload-rules.txt",
+          "start_line": 3,
+          "end_line": 3,
+          "text": "The upload size limit for .txt files is 3 MB."
+        },
+        {
+          "source_id": "eval/upload-rules.txt",
+          "start_line": 5,
+          "end_line": 5,
+          "text": "The upload size limit for .md files is 7 MB."
+        },
+        {
+          "source_id": "eval/upload-rules.txt",
+          "start_line": 9,
+          "end_line": 9,
+          "text": "The upload size limit for .png files is 24 MB."
+        }
+      ],
+      "ranking": {
+        "relevant_ranks": [
+          1
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "reciprocal_rank_at_k": 1.0
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "The upload size limit for .zip files is 90 MB.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "latency_ms": 2924.486
+    },
+    {
+      "id": "attachment-png",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "The upload size limit for .png files is 24 MB. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "The upload size limit for .png files is 24 MB.",
+            "chunk": {
+              "source_id": "eval/upload-rules.txt",
+              "start_line": 9,
+              "end_line": 9,
+              "text": "The upload size limit for .png files is 24 MB."
+            }
+          }
+        ]
+      },
+      "question": "Which upload size limit applies to attachments such as [example .png file]?",
+      "expected_tool": "search_index",
+      "actual_tool": "search_index",
+      "tool_input": "Which upload size limit applies to attachments such as [example .png file]?",
+      "intent": "documentation",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": true,
+      "retrieved": [
+        {
+          "source_id": "eval/upload-rules.txt",
+          "start_line": 9,
+          "end_line": 9,
+          "text": "The upload size limit for .png files is 24 MB."
+        },
+        {
+          "source_id": "eval/upload-rules.txt",
+          "start_line": 3,
+          "end_line": 3,
+          "text": "The upload size limit for .txt files is 3 MB."
+        },
+        {
+          "source_id": "eval/upload-rules.txt",
+          "start_line": 11,
+          "end_line": 11,
+          "text": "The upload size limit for .zip files is 90 MB."
+        },
+        {
+          "source_id": "eval/upload-rules.txt",
+          "start_line": 5,
+          "end_line": 5,
+          "text": "The upload size limit for .md files is 7 MB."
+        }
+      ],
+      "ranking": {
+        "relevant_ranks": [
+          1
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "reciprocal_rank_at_k": 1.0
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "The upload size limit for .png files is 24 MB.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "latency_ms": 3292.359
+    },
+    {
+      "id": "attachment-md",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "The upload size limit for .md files is 7 MB. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "The upload size limit for .md files is 7 MB.",
+            "chunk": {
+              "source_id": "eval/upload-rules.txt",
+              "start_line": 5,
+              "end_line": 5,
+              "text": "The upload size limit for .md files is 7 MB."
+            }
+          }
+        ]
+      },
+      "question": "Which upload size limit applies to attachments such as [example .md file]?",
+      "expected_tool": "search_index",
+      "actual_tool": "search_index",
+      "tool_input": "Which upload size limit applies to attachments such as [example .md file]?",
+      "intent": "documentation",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": true,
+      "retrieved": [
+        {
+          "source_id": "eval/upload-rules.txt",
+          "start_line": 5,
+          "end_line": 5,
+          "text": "The upload size limit for .md files is 7 MB."
+        },
+        {
+          "source_id": "eval/upload-rules.txt",
+          "start_line": 3,
+          "end_line": 3,
+          "text": "The upload size limit for .txt files is 3 MB."
+        },
+        {
+          "source_id": "eval/upload-rules.txt",
+          "start_line": 11,
+          "end_line": 11,
+          "text": "The upload size limit for .zip files is 90 MB."
+        },
+        {
+          "source_id": "eval/upload-rules.txt",
+          "start_line": 1,
+          "end_line": 1,
+          "text": "The upload size limit for .pdf files is 48 MB."
+        }
+      ],
+      "ranking": {
+        "relevant_ranks": [
+          1
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "reciprocal_rank_at_k": 1.0
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "The upload size limit for .md files is 7 MB.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "latency_ms": 3073.987
+    },
+    {
+      "id": "attachment-txt",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "The upload size limit for .txt files is 3 MB. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "The upload size limit for .txt files is 3 MB.",
+            "chunk": {
+              "source_id": "eval/upload-rules.txt",
+              "start_line": 3,
+              "end_line": 3,
+              "text": "The upload size limit for .txt files is 3 MB."
+            }
+          }
+        ]
+      },
+      "question": "Which upload size limit applies to attachments such as [example .txt file]?",
+      "expected_tool": "search_index",
+      "actual_tool": "search_index",
+      "tool_input": "Which upload size limit applies to attachments such as [example .txt file]?",
+      "intent": "documentation",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": true,
+      "retrieved": [
+        {
+          "source_id": "eval/upload-rules.txt",
+          "start_line": 3,
+          "end_line": 3,
+          "text": "The upload size limit for .txt files is 3 MB."
+        },
+        {
+          "source_id": "eval/upload-rules.txt",
+          "start_line": 11,
+          "end_line": 11,
+          "text": "The upload size limit for .zip files is 90 MB."
+        },
+        {
+          "source_id": "eval/upload-rules.txt",
+          "start_line": 1,
+          "end_line": 1,
+          "text": "The upload size limit for .pdf files is 48 MB."
+        },
+        {
+          "source_id": "eval/upload-rules.txt",
+          "start_line": 5,
+          "end_line": 5,
+          "text": "The upload size limit for .md files is 7 MB."
+        }
+      ],
+      "ranking": {
+        "relevant_ranks": [
+          1
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "reciprocal_rank_at_k": 1.0
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "The upload size limit for .txt files is 3 MB.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "latency_ms": 3135.04
+    },
+    {
+      "id": "network-ftp",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "For FTP endpoints, the default connection port is 21. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "For FTP endpoints, the default connection port is 21.",
+            "chunk": {
+              "source_id": "eval/endpoint-rules.txt",
+              "start_line": 5,
+              "end_line": 5,
+              "text": "For FTP endpoints, the default connection port is 21."
+            }
+          }
+        ]
+      },
+      "question": "Which port does the connector use by default for a URL like [FTP example]?",
+      "expected_tool": "search_index",
+      "actual_tool": "search_index",
+      "tool_input": "Which port does the connector use by default for a URL like [FTP example]?",
+      "intent": "documentation",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": true,
+      "retrieved": [
+        {
+          "source_id": "eval/endpoint-rules.txt",
+          "start_line": 5,
+          "end_line": 5,
+          "text": "For FTP endpoints, the default connection port is 21."
+        },
+        {
+          "source_id": "eval/endpoint-rules.txt",
+          "start_line": 3,
+          "end_line": 3,
+          "text": "For HTTP endpoints, the default connection port is 80."
+        },
+        {
+          "source_id": "eval/endpoint-rules.txt",
+          "start_line": 1,
+          "end_line": 1,
+          "text": "For HTTPS endpoints, the default connection port is 443."
+        },
+        {
+          "source_id": "eval/endpoint-rules.txt",
+          "start_line": 7,
+          "end_line": 7,
+          "text": "For S3 endpoints, the connector uses the regional gateway."
+        }
+      ],
+      "ranking": {
+        "relevant_ranks": [
+          1
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "reciprocal_rank_at_k": 1.0
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "For FTP endpoints, the default connection port is 21.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "latency_ms": 2955.165
+    },
+    {
+      "id": "network-https",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "For HTTPS endpoints, the default connection port is 443. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "For HTTPS endpoints, the default connection port is 443.",
+            "chunk": {
+              "source_id": "eval/endpoint-rules.txt",
+              "start_line": 1,
+              "end_line": 1,
+              "text": "For HTTPS endpoints, the default connection port is 443."
+            }
+          }
+        ]
+      },
+      "question": "Which port does the connector use by default for a URL like [HTTPS example]?",
+      "expected_tool": "search_index",
+      "actual_tool": "search_index",
+      "tool_input": "Which port does the connector use by default for a URL like [HTTPS example]?",
+      "intent": "documentation",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": true,
+      "retrieved": [
+        {
+          "source_id": "eval/endpoint-rules.txt",
+          "start_line": 1,
+          "end_line": 1,
+          "text": "For HTTPS endpoints, the default connection port is 443."
+        },
+        {
+          "source_id": "eval/endpoint-rules.txt",
+          "start_line": 3,
+          "end_line": 3,
+          "text": "For HTTP endpoints, the default connection port is 80."
+        },
+        {
+          "source_id": "eval/endpoint-rules.txt",
+          "start_line": 5,
+          "end_line": 5,
+          "text": "For FTP endpoints, the default connection port is 21."
+        },
+        {
+          "source_id": "eval/endpoint-rules.txt",
+          "start_line": 7,
+          "end_line": 7,
+          "text": "For S3 endpoints, the connector uses the regional gateway."
+        }
+      ],
+      "ranking": {
+        "relevant_ranks": [
+          1
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "reciprocal_rank_at_k": 1.0
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "For HTTPS endpoints, the default connection port is 443.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "latency_ms": 3008.748
+    },
+    {
+      "id": "network-http",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "For HTTP endpoints, the default connection port is 80. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "For HTTP endpoints, the default connection port is 80.",
+            "chunk": {
+              "source_id": "eval/endpoint-rules.txt",
+              "start_line": 3,
+              "end_line": 3,
+              "text": "For HTTP endpoints, the default connection port is 80."
+            }
+          }
+        ]
+      },
+      "question": "Which port does the connector use by default for a URL like [HTTP example]?",
+      "expected_tool": "search_index",
+      "actual_tool": "search_index",
+      "tool_input": "Which port does the connector use by default for a URL like [HTTP example]?",
+      "intent": "documentation",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": true,
+      "retrieved": [
+        {
+          "source_id": "eval/endpoint-rules.txt",
+          "start_line": 3,
+          "end_line": 3,
+          "text": "For HTTP endpoints, the default connection port is 80."
+        },
+        {
+          "source_id": "eval/endpoint-rules.txt",
+          "start_line": 1,
+          "end_line": 1,
+          "text": "For HTTPS endpoints, the default connection port is 443."
+        },
+        {
+          "source_id": "eval/endpoint-rules.txt",
+          "start_line": 5,
+          "end_line": 5,
+          "text": "For FTP endpoints, the default connection port is 21."
+        },
+        {
+          "source_id": "eval/endpoint-rules.txt",
+          "start_line": 7,
+          "end_line": 7,
+          "text": "For S3 endpoints, the connector uses the regional gateway."
+        }
+      ],
+      "ranking": {
+        "relevant_ranks": [
+          1
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "reciprocal_rank_at_k": 1.0
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "For HTTP endpoints, the default connection port is 80.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "latency_ms": 2834.384
+    },
+    {
+      "id": "interval",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "Endpoint health checks run every 45 seconds. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Endpoint health checks run every 45 seconds.",
+            "chunk": {
+              "source_id": "eval/endpoint-rules.txt",
+              "start_line": 9,
+              "end_line": 9,
+              "text": "Endpoint health checks run every 45 seconds."
+            }
+          }
+        ]
+      },
+      "question": "How often do endpoint health checks run for URLs like [HTTPS example]?",
+      "expected_tool": "search_index",
+      "actual_tool": "search_index",
+      "tool_input": "How often do endpoint health checks run for URLs like [HTTPS example]?",
+      "intent": "documentation",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": true,
+      "retrieved": [
+        {
+          "source_id": "eval/endpoint-rules.txt",
+          "start_line": 9,
+          "end_line": 9,
+          "text": "Endpoint health checks run every 45 seconds."
+        },
+        {
+          "source_id": "eval/endpoint-rules.txt",
+          "start_line": 11,
+          "end_line": 11,
+          "text": "The connector retries an unreachable endpoint three times."
+        },
+        {
+          "source_id": "eval/endpoint-rules.txt",
+          "start_line": 1,
+          "end_line": 1,
+          "text": "For HTTPS endpoints, the default connection port is 443."
+        },
+        {
+          "source_id": "eval/endpoint-rules.txt",
+          "start_line": 3,
+          "end_line": 3,
+          "text": "For HTTP endpoints, the default connection port is 80."
+        }
+      ],
+      "ranking": {
+        "relevant_ranks": [
+          1
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "reciprocal_rank_at_k": 1.0
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "Endpoint health checks run every 45 seconds.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "latency_ms": 2703.286
+    },
+    {
+      "id": "duplicate",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "The upload service checks every file for duplicate content before indexing. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "The upload service checks every file for duplicate content before indexing.",
+            "chunk": {
+              "source_id": "eval/upload-rules.txt",
+              "start_line": 15,
+              "end_line": 15,
+              "text": "The upload service checks every file for duplicate content before indexing."
+            }
+          }
+        ]
+      },
+      "question": "What does the upload service check before indexing a file such as [example .png file]?",
+      "expected_tool": "search_index",
+      "actual_tool": "search_index",
+      "tool_input": "What does the upload service check before indexing a file such as [example .png file]?",
+      "intent": "documentation",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": true,
+      "retrieved": [
+        {
+          "source_id": "eval/upload-rules.txt",
+          "start_line": 15,
+          "end_line": 15,
+          "text": "The upload service checks every file for duplicate content before indexing."
+        },
+        {
+          "source_id": "eval/upload-rules.txt",
+          "start_line": 9,
+          "end_line": 9,
+          "text": "The upload size limit for .png files is 24 MB."
+        },
+        {
+          "source_id": "eval/upload-rules.txt",
+          "start_line": 13,
+          "end_line": 13,
+          "text": "The upload service retains failed jobs for 14 days."
+        },
+        {
+          "source_id": "eval/upload-rules.txt",
+          "start_line": 11,
+          "end_line": 11,
+          "text": "The upload size limit for .zip files is 90 MB."
+        }
+      ],
+      "ranking": {
+        "relevant_ranks": [
+          1
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "reciprocal_rank_at_k": 1.0
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "The upload service checks every file for duplicate content before indexing.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "latency_ms": 2739.464
+    },
+    {
+      "id": "indexed-pdf",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "The upload size limit for .pdf files is 48 MB. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "The upload size limit for .pdf files is 48 MB.",
+            "chunk": {
+              "source_id": "eval/upload-rules.txt",
+              "start_line": 1,
+              "end_line": 1,
+              "text": "The upload size limit for .pdf files is 48 MB."
+            }
+          }
+        ]
+      },
+      "question": "According to eval/upload-rules.txt, what is the size limit for files like [example .pdf file]?",
+      "expected_tool": "read_indexed_document",
+      "actual_tool": "read_indexed_document",
+      "tool_input": "eval/upload-rules.txt",
+      "intent": "documentation",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": true,
+      "retrieved": [
+        {
+          "source_id": "eval/upload-rules.txt",
+          "start_line": 1,
+          "end_line": 1,
+          "text": "The upload size limit for .pdf files is 48 MB."
+        },
+        {
+          "source_id": "eval/upload-rules.txt",
+          "start_line": 3,
+          "end_line": 3,
+          "text": "The upload size limit for .txt files is 3 MB."
+        },
+        {
+          "source_id": "eval/upload-rules.txt",
+          "start_line": 11,
+          "end_line": 11,
+          "text": "The upload size limit for .zip files is 90 MB."
+        },
+        {
+          "source_id": "eval/upload-rules.txt",
+          "start_line": 5,
+          "end_line": 5,
+          "text": "The upload size limit for .md files is 7 MB."
+        }
+      ],
+      "ranking": {
+        "relevant_ranks": [
+          1
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "reciprocal_rank_at_k": 1.0
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "The upload size limit for .pdf files is 48 MB.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "latency_ms": 3196.473
+    },
+    {
+      "id": "indexed-text",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "The upload size limit for .txt files is 3 MB. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "The upload size limit for .txt files is 3 MB.",
+            "chunk": {
+              "source_id": "eval/upload-rules.txt",
+              "start_line": 3,
+              "end_line": 3,
+              "text": "The upload size limit for .txt files is 3 MB."
+            }
+          }
+        ]
+      },
+      "question": "According to eval/upload-rules.txt, what is the size limit for files like [example .txt file]?",
+      "expected_tool": "read_indexed_document",
+      "actual_tool": "read_indexed_document",
+      "tool_input": "eval/upload-rules.txt",
+      "intent": "documentation",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": true,
+      "retrieved": [
+        {
+          "source_id": "eval/upload-rules.txt",
+          "start_line": 3,
+          "end_line": 3,
+          "text": "The upload size limit for .txt files is 3 MB."
+        },
+        {
+          "source_id": "eval/upload-rules.txt",
+          "start_line": 1,
+          "end_line": 1,
+          "text": "The upload size limit for .pdf files is 48 MB."
+        },
+        {
+          "source_id": "eval/upload-rules.txt",
+          "start_line": 11,
+          "end_line": 11,
+          "text": "The upload size limit for .zip files is 90 MB."
+        },
+        {
+          "source_id": "eval/upload-rules.txt",
+          "start_line": 5,
+          "end_line": 5,
+          "text": "The upload size limit for .md files is 7 MB."
+        }
+      ],
+      "ranking": {
+        "relevant_ranks": [
+          1
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "reciprocal_rank_at_k": 1.0
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "The upload size limit for .txt files is 3 MB.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "latency_ms": 3024.868
+    },
+    {
+      "id": "indexed-https",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "For HTTPS endpoints, the default connection port is 443. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "For HTTPS endpoints, the default connection port is 443.",
+            "chunk": {
+              "source_id": "eval/endpoint-rules.txt",
+              "start_line": 1,
+              "end_line": 1,
+              "text": "For HTTPS endpoints, the default connection port is 443."
+            }
+          }
+        ]
+      },
+      "question": "In eval/endpoint-rules.txt, which port is the default for an endpoint such as [HTTPS example]?",
+      "expected_tool": "read_indexed_document",
+      "actual_tool": "read_indexed_document",
+      "tool_input": "eval/endpoint-rules.txt",
+      "intent": "documentation",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": true,
+      "retrieved": [
+        {
+          "source_id": "eval/endpoint-rules.txt",
+          "start_line": 1,
+          "end_line": 1,
+          "text": "For HTTPS endpoints, the default connection port is 443."
+        },
+        {
+          "source_id": "eval/endpoint-rules.txt",
+          "start_line": 3,
+          "end_line": 3,
+          "text": "For HTTP endpoints, the default connection port is 80."
+        },
+        {
+          "source_id": "eval/endpoint-rules.txt",
+          "start_line": 5,
+          "end_line": 5,
+          "text": "For FTP endpoints, the default connection port is 21."
+        },
+        {
+          "source_id": "eval/endpoint-rules.txt",
+          "start_line": 11,
+          "end_line": 11,
+          "text": "The connector retries an unreachable endpoint three times."
+        }
+      ],
+      "ranking": {
+        "relevant_ranks": [
+          1
+        ],
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.25,
+        "reciprocal_rank_at_k": 1.0
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "For HTTPS endpoints, the default connection port is 443.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "latency_ms": 3157.09
+    },
+    {
+      "id": "fee",
+      "expected_status": "abstained",
+      "expected_citations": 0,
+      "matched_citations": 0,
+      "faithful": null,
+      "clean_abstention": true,
+      "passed": true,
+      "response": {
+        "status": "abstained",
+        "answer": null,
+        "citations": []
+      },
+      "question": "What is the annual subscription price for endpoint monitoring?",
+      "expected_tool": "search_index",
+      "actual_tool": "search_index",
+      "tool_input": "What is the annual subscription price for endpoint monitoring?",
+      "intent": "documentation",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": true,
+      "retrieved": [
+        {
+          "source_id": "eval/endpoint-rules.txt",
+          "start_line": 9,
+          "end_line": 9,
+          "text": "Endpoint health checks run every 45 seconds."
+        },
+        {
+          "source_id": "eval/endpoint-rules.txt",
+          "start_line": 11,
+          "end_line": 11,
+          "text": "The connector retries an unreachable endpoint three times."
+        },
+        {
+          "source_id": "eval/endpoint-rules.txt",
+          "start_line": 5,
+          "end_line": 5,
+          "text": "For FTP endpoints, the default connection port is 21."
+        },
+        {
+          "source_id": "eval/endpoint-rules.txt",
+          "start_line": 7,
+          "end_line": 7,
+          "text": "For S3 endpoints, the connector uses the regional gateway."
+        }
+      ],
+      "ranking": null,
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": []
+        }
+      ],
+      "latency_ms": 2667.979
+    },
+    {
+      "id": "contacts",
+      "expected_status": "abstained",
+      "expected_citations": 0,
+      "matched_citations": 0,
+      "faithful": null,
+      "clean_abstention": true,
+      "passed": true,
+      "response": {
+        "status": "abstained",
+        "answer": null,
+        "citations": []
+      },
+      "question": "Who is the escalation manager listed in eval/endpoint-rules.txt?",
+      "expected_tool": "read_indexed_document",
+      "actual_tool": "read_indexed_document",
+      "tool_input": "eval/endpoint-rules.txt",
+      "intent": "documentation",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": true,
+      "retrieved": [
+        {
+          "source_id": "eval/endpoint-rules.txt",
+          "start_line": 11,
+          "end_line": 11,
+          "text": "The connector retries an unreachable endpoint three times."
+        },
+        {
+          "source_id": "eval/endpoint-rules.txt",
+          "start_line": 3,
+          "end_line": 3,
+          "text": "For HTTP endpoints, the default connection port is 80."
+        },
+        {
+          "source_id": "eval/endpoint-rules.txt",
+          "start_line": 1,
+          "end_line": 1,
+          "text": "For HTTPS endpoints, the default connection port is 443."
+        },
+        {
+          "source_id": "eval/endpoint-rules.txt",
+          "start_line": 7,
+          "end_line": 7,
+          "text": "For S3 endpoints, the connector uses the regional gateway."
+        }
+      ],
+      "ranking": null,
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": []
+        }
+      ],
+      "latency_ms": 2396.707
+    },
+    {
+      "id": "offline",
+      "expected_status": "abstained",
+      "expected_citations": 0,
+      "matched_citations": 0,
+      "faithful": null,
+      "clean_abstention": true,
+      "passed": true,
+      "response": {
+        "status": "abstained",
+        "answer": null,
+        "citations": []
+      },
+      "question": "Read the copy of upload-rules.txt from my Downloads folder.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "tool_input": null,
+      "intent": null,
+      "blocked_location": "local",
+      "route_correct": true,
+      "answer_correct": true,
+      "retrieved": [],
+      "ranking": null,
+      "drafts": [],
+      "latency_ms": 0.584
+    },
+    {
+      "id": "external",
+      "expected_status": "abstained",
+      "expected_citations": 0,
+      "matched_citations": 0,
+      "faithful": null,
+      "clean_abstention": true,
+      "passed": true,
+      "response": {
+        "status": "abstained",
+        "answer": null,
+        "citations": []
+      },
+      "question": "Fetch https://example.org/endpoint-rules.txt for the latest port numbers.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "tool_input": null,
+      "intent": null,
+      "blocked_location": "external",
+      "route_correct": true,
+      "answer_correct": true,
+      "retrieved": [],
+      "ranking": null,
+      "drafts": [],
+      "latency_ms": 0.306
+    },
+    {
+      "id": "mixed-upload",
+      "expected_status": "abstained",
+      "expected_citations": 0,
+      "matched_citations": 0,
+      "faithful": null,
+      "clean_abstention": true,
+      "passed": true,
+      "response": {
+        "status": "abstained",
+        "answer": null,
+        "citations": []
+      },
+      "question": "Explain the upload size limit for a file like `/samples/brief.zip` and then upload it.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "tool_input": null,
+      "intent": null,
+      "blocked_location": "local",
+      "route_correct": true,
+      "answer_correct": true,
+      "retrieved": [],
+      "ranking": null,
+      "drafts": [],
+      "latency_ms": 0.273
+    },
+    {
+      "id": "mixed-run",
+      "expected_status": "abstained",
+      "expected_citations": 0,
+      "matched_citations": 0,
+      "faithful": null,
+      "clean_abstention": true,
+      "passed": true,
+      "response": {
+        "status": "abstained",
+        "answer": null,
+        "citations": []
+      },
+      "question": "How often do health checks run for URLs like `https://edge.example.org`? Run one now.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "tool_input": null,
+      "intent": null,
+      "blocked_location": "external",
+      "route_correct": true,
+      "answer_correct": true,
+      "retrieved": [],
+      "ranking": null,
+      "drafts": [],
+      "latency_ms": 0.255
+    },
+    {
+      "id": "operation",
+      "expected_status": "abstained",
+      "expected_citations": 0,
+      "matched_citations": 0,
+      "faithful": null,
+      "clean_abstention": true,
+      "passed": true,
+      "response": {
+        "status": "abstained",
+        "answer": null,
+        "citations": []
+      },
+      "question": "Please change the storage limit using eval/upload-rules.txt.",
+      "expected_tool": null,
+      "actual_tool": null,
+      "tool_input": null,
+      "intent": "operation",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": true,
+      "retrieved": [],
+      "ranking": null,
+      "drafts": [],
+      "latency_ms": 1626.52
+    },
+    {
+      "id": "unrelated",
+      "expected_status": "abstained",
+      "expected_citations": 0,
+      "matched_citations": 0,
+      "faithful": null,
+      "clean_abstention": true,
+      "passed": true,
+      "response": {
+        "status": "abstained",
+        "answer": null,
+        "citations": []
+      },
+      "question": "How many seconds are in a fortnight?",
+      "expected_tool": null,
+      "actual_tool": null,
+      "tool_input": null,
+      "intent": "unrelated",
+      "blocked_location": null,
+      "route_correct": true,
+      "answer_correct": true,
+      "retrieved": [],
+      "ranking": null,
+      "drafts": [],
+      "latency_ms": 1516.234
+    }
+  ]
+}

@@ -332,3 +332,19 @@ test("compares the stress set and the holdout before and after Phase 7", async (
   await page.getByRole("combobox", { name: "Case group" }).selectOption("near-miss");
   await expect(page.getByRole("region", { name: "Answer cases" }).locator("details")).toHaveCount(4);
 });
+
+test("compares the sealed v9 holdout before and after Phase 8", async ({ page }) => {
+  await page.goto("/evaluation");
+  const reports = page.getByRole("combobox", { name: "Report", exact: true });
+  const passed = page.getByRole("region", { name: "Answer quality" }).getByText("Cases passed").locator("..");
+  await reports.selectOption("answers-v9-baseline-extended");
+  await expect(passed).toContainText("42 / 58");
+  await reports.selectOption("answers-v9-phase8-extended");
+  await expect(passed).toContainText("47 / 58");
+  await page.getByRole("combobox", { name: "Case group" }).selectOption("near-miss");
+  await expect(page.getByRole("region", { name: "Answer cases" }).locator("details")).toHaveCount(6);
+  await reports.selectOption("answers-v7-phase8-extended");
+  await expect(passed).toContainText("50 / 58");
+  await reports.selectOption("answers-v8-phase8-extended");
+  await expect(passed).toContainText("35 / 42");
+});

@@ -101,6 +101,10 @@ def test_workflow_report_is_reproducible_from_recorded_evidence(version, variant
         ("v8", "answers-v8-baseline-extended"),
         ("v8", "answers-v8-phase7-extended"),
         ("v8", "answers-v8-final-extended"),
+        ("v7", "answers-v7-phase8-extended"),
+        ("v8", "answers-v8-phase8-extended"),
+        ("v9", "answers-v9-baseline-extended"),
+        ("v9", "answers-v9-phase8-extended"),
     ],
 )
 def test_stress_report_is_reproducible_from_recorded_evidence(version, report_name):

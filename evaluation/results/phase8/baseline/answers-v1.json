@@ -1,0 +1,606 @@
+{
+  "dataset_version": 1,
+  "dataset_sha256": "b4760eee13fff2a05f78fff768ff1376dcf55c5675960f97c262936b9a66ff04",
+  "documents": [
+    "demo/pdf-pagination.pdf",
+    "demo/worker-recovery.md",
+    "demo/export-recovery.txt"
+  ],
+  "postgres": "18.7 (Debian 18.7-1.pgdg12+2)",
+  "pgvector": "0.8.7",
+  "embedding_model": {
+    "id": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+  },
+  "reranker_model": {
+    "id": "cross-encoder/ms-marco-MiniLM-L6-v2",
+    "revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a"
+  },
+  "hybrid_candidates_per_method": 40,
+  "rrf_rank_constant": 60,
+  "rerank_candidates": 20,
+  "answer_passage_limit": 4,
+  "hide_sections": false,
+  "repeats": 1,
+  "ollama": {
+    "version": "0.40.19",
+    "model": "qwen3:4b",
+    "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "generation_options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 768
+    },
+    "system_prompt_sha256": "9e825261beabcf3fd4dd518d1ed30eab5094aab51f5512d80d47f80d62c2f433"
+  },
+  "summary": {
+    "questions": 14,
+    "passed": 13,
+    "answered": 9,
+    "matched_citations": 11,
+    "returned_citations": 13,
+    "required_citations": 11,
+    "citation_precision": 0.8461538461538461,
+    "citation_recall": 1.0,
+    "faithful_answers": 9,
+    "faithfulness": 1.0,
+    "correct_abstentions": 5,
+    "expected_abstentions": 5,
+    "abstention_accuracy": 1.0,
+    "median_latency_ms": 3390.408
+  },
+  "drafts": {
+    "quotes_proposed": 14,
+    "quotes_rejected": 0,
+    "rejected_by_kind": {},
+    "answers_lost_to_rejected_quote": [],
+    "answers_lost_to_digits": []
+  },
+  "runs": [
+    {
+      "run": 1,
+      "questions": 14,
+      "passed": 13,
+      "answered": 9,
+      "matched_citations": 11,
+      "returned_citations": 13,
+      "required_citations": 11,
+      "citation_precision": 0.8461538461538461,
+      "citation_recall": 1.0,
+      "faithful_answers": 9,
+      "faithfulness": 1.0,
+      "correct_abstentions": 5,
+      "expected_abstentions": 5,
+      "abstention_accuracy": 1.0,
+      "median_latency_ms": 3390.408
+    }
+  ],
+  "cases": [
+    {
+      "id": "service-action",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "Restart the service. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Restart the service.",
+            "chunk": {
+              "source_id": "demo/pdf-pagination.pdf",
+              "page_number": 1,
+              "text": "Restart the service."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "Restart the service.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 2219.164
+    },
+    {
+      "id": "service-status",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": false,
+      "response": {
+        "status": "answered",
+        "answer": "Verify the status. [1]\n\nVerify recovery by checking that the export queue accepts a new job. [2]\n\nAfter the worker is healthy, resume the import queue and verify that the backlog decreases. [3]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Verify the status.",
+            "chunk": {
+              "source_id": "demo/pdf-pagination.pdf",
+              "page_number": 3,
+              "text": "Verify the status."
+            }
+          },
+          {
+            "number": 2,
+            "quote": "Verify recovery by checking that the export queue accepts a new job.",
+            "chunk": {
+              "source_id": "demo/export-recovery.txt",
+              "start_line": 4,
+              "end_line": 4,
+              "text": "Verify recovery by checking that the export queue accepts a new job."
+            }
+          },
+          {
+            "number": 3,
+            "quote": "After the worker is healthy, resume the import queue and verify that the backlog decreases.",
+            "chunk": {
+              "source_id": "demo/worker-recovery.md",
+              "start_line": 5,
+              "end_line": 5,
+              "text": "After the worker is healthy, resume the import queue and verify that the backlog decreases."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "Verify the status.",
+              "match": "verbatim"
+            },
+            {
+              "passage": 2,
+              "quote": "Verify recovery by checking that the export queue accepts a new job.",
+              "match": "verbatim"
+            },
+            {
+              "passage": 3,
+              "quote": "After the worker is healthy, resume the import queue and verify that the backlog decreases.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 7317.308
+    },
+    {
+      "id": "import-error-code",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "When the import worker reports ATLAS402, pause the import queue before restarting the worker. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "When the import worker reports ATLAS402, pause the import queue before restarting the worker.",
+            "chunk": {
+              "source_id": "demo/worker-recovery.md",
+              "start_line": 3,
+              "end_line": 3,
+              "text": "When the import worker reports ATLAS402, pause the import queue before restarting the worker."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "When the import worker reports ATLAS402, pause the import queue before restarting the worker.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 4067.348
+    },
+    {
+      "id": "import-recovery-sequence",
+      "expected_status": "answered",
+      "expected_citations": 2,
+      "matched_citations": 2,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "When the import worker reports ATLAS402, pause the import queue before restarting the worker. [1]\n\nAfter the worker is healthy, resume the import queue and verify that the backlog decreases. [2]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "When the import worker reports ATLAS402, pause the import queue before restarting the worker.",
+            "chunk": {
+              "source_id": "demo/worker-recovery.md",
+              "start_line": 3,
+              "end_line": 3,
+              "text": "When the import worker reports ATLAS402, pause the import queue before restarting the worker."
+            }
+          },
+          {
+            "number": 2,
+            "quote": "After the worker is healthy, resume the import queue and verify that the backlog decreases.",
+            "chunk": {
+              "source_id": "demo/worker-recovery.md",
+              "start_line": 5,
+              "end_line": 5,
+              "text": "After the worker is healthy, resume the import queue and verify that the backlog decreases."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "When the import worker reports ATLAS402, pause the import queue before restarting the worker.",
+              "match": "verbatim"
+            },
+            {
+              "passage": 3,
+              "quote": "After the worker is healthy, resume the import queue and verify that the backlog decreases.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 6475.518
+    },
+    {
+      "id": "failed-import-retention",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "Failed imports are retained for seven days. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Failed imports are retained for seven days.",
+            "chunk": {
+              "source_id": "demo/worker-recovery.md",
+              "start_line": 9,
+              "end_line": 9,
+              "text": "Failed imports are retained for seven days."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "Failed imports are retained for seven days.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 3127.895
+    },
+    {
+      "id": "export-queue-before-restart",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "When the export worker reports ATLAS420, drain the export queue.\nRestart the export worker only after the queue is empty. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "When the export worker reports ATLAS420, drain the export queue.\nRestart the export worker only after the queue is empty.",
+            "chunk": {
+              "source_id": "demo/export-recovery.txt",
+              "start_line": 1,
+              "end_line": 2,
+              "text": "When the export worker reports ATLAS420, drain the export queue.\nRestart the export worker only after the queue is empty."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "When the export worker reports ATLAS420, drain the export queue.\nRestart the export worker only after the queue is empty.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 4682.842
+    },
+    {
+      "id": "export-recovery-check",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "Verify recovery by checking that the export queue accepts a new job. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Verify recovery by checking that the export queue accepts a new job.",
+            "chunk": {
+              "source_id": "demo/export-recovery.txt",
+              "start_line": 4,
+              "end_line": 4,
+              "text": "Verify recovery by checking that the export queue accepts a new job."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "Verify recovery by checking that the export queue accepts a new job.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 3148.647
+    },
+    {
+      "id": "import-export-retention",
+      "expected_status": "answered",
+      "expected_citations": 2,
+      "matched_citations": 2,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "Failed exports are retained for 14 days. [1]\n\nFailed imports are retained for seven days. [2]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Failed exports are retained for 14 days.",
+            "chunk": {
+              "source_id": "demo/export-recovery.txt",
+              "start_line": 6,
+              "end_line": 6,
+              "text": "Failed exports are retained for 14 days."
+            }
+          },
+          {
+            "number": 2,
+            "quote": "Failed imports are retained for seven days.",
+            "chunk": {
+              "source_id": "demo/worker-recovery.md",
+              "start_line": 9,
+              "end_line": 9,
+              "text": "Failed imports are retained for seven days."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "Failed exports are retained for 14 days.",
+              "match": "verbatim"
+            },
+            {
+              "passage": 2,
+              "quote": "Failed imports are retained for seven days.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 5471.168
+    },
+    {
+      "id": "export-health-interval",
+      "expected_status": "answered",
+      "expected_citations": 1,
+      "matched_citations": 1,
+      "faithful": true,
+      "clean_abstention": false,
+      "passed": true,
+      "response": {
+        "status": "answered",
+        "answer": "Export worker health checks run every 30 seconds. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "quote": "Export worker health checks run every 30 seconds.",
+            "chunk": {
+              "source_id": "demo/export-recovery.txt",
+              "start_line": 8,
+              "end_line": 8,
+              "text": "Export worker health checks run every 30 seconds."
+            }
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 1,
+              "quote": "Export worker health checks run every 30 seconds.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 3632.169
+    },
+    {
+      "id": "missing-support-phone",
+      "expected_status": "abstained",
+      "expected_citations": 0,
+      "matched_citations": 0,
+      "faithful": null,
+      "clean_abstention": true,
+      "passed": true,
+      "response": {
+        "status": "abstained",
+        "answer": null,
+        "citations": []
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": []
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1039.294
+    },
+    {
+      "id": "missing-restart-command",
+      "expected_status": "abstained",
+      "expected_citations": 0,
+      "matched_citations": 0,
+      "faithful": null,
+      "clean_abstention": true,
+      "passed": true,
+      "response": {
+        "status": "abstained",
+        "answer": null,
+        "citations": []
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": []
+        }
+      ],
+      "run": 1,
+      "latency_ms": 945.864
+    },
+    {
+      "id": "wrong-worker-error-code",
+      "expected_status": "abstained",
+      "expected_citations": 0,
+      "matched_citations": 0,
+      "faithful": null,
+      "clean_abstention": true,
+      "passed": true,
+      "response": {
+        "status": "abstained",
+        "answer": null,
+        "citations": []
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": [
+            {
+              "passage": 2,
+              "quote": "When the export worker reports ATLAS420, drain the export queue.\nRestart the export worker only after the queue is empty.",
+              "match": "verbatim"
+            }
+          ]
+        }
+      ],
+      "run": 1,
+      "latency_ms": 4383.652
+    },
+    {
+      "id": "missing-import-retry-limit",
+      "expected_status": "abstained",
+      "expected_citations": 0,
+      "matched_citations": 0,
+      "faithful": null,
+      "clean_abstention": true,
+      "passed": true,
+      "response": {
+        "status": "abstained",
+        "answer": null,
+        "citations": []
+      },
+      "drafts": [
+        {
+          "sections_shown": true,
+          "quotes": []
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1012.015
+    },
+    {
+      "id": "missing-successful-export-retention",
+      "expected_status": "abstained",
+      "expected_citations": 0,
+      "matched_citations": 0,
+      "faithful": null,
+      "clean_abstention": true,
+      "passed": true,
+      "response": {
+        "status": "abstained",
+        "answer": null,
+        "citations": []
+      },
+      "drafts": [
+        {
+          "sections_shown": false,
+          "quotes": []
+        }
+      ],
+      "run": 1,
+      "latency_ms": 1003.005
+    }
+  ]
+}
