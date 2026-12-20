@@ -913,6 +913,33 @@ An existing database needs `uv run alembic upgrade head` before this version can
 
 Repository note: commit messages from `3acd01b` onwards were rewritten on 2026-12-19 to correct their metadata. File contents and dates are unchanged. Commit hashes cited in this log are the new ones. The linked CI runs and the archive file names in recorded commands refer to the same content under its earlier hashes.
 
+### Phase 8 — Plan and acceptance checks
+
+CI for the final Phase 7 commit `c537946`: [run 50540409357](https://github.com/Mehrdadjdev/atlas-ai/actions/runs/50540409357) passed checks, frontend and release.
+
+Goal: stop losing correct answers when the evidence model miscopies a quote. Today one quote that fails verification turns the whole answer into an abstention. Phase 7 saw this with numbers, "400 days" returned as "40:00 days", on v2 and on two of the three lost holdout cases.
+
+Phase 7 gained nine cases on the set it tuned on and none on the holdout. This plan is ordered to avoid a second round of that:
+
+1. Seal a new holdout, v9, before any experiment. It has 58 questions in the v7 groups on new documents in a new product domain. A separate agent session wrote it from the dataset format alone, without access to earlier results, so the author is not the person tuning. It stays unrun until the last step.
+2. Make the defect countable. An evaluation-only wrapper records the raw draft of the evidence model. Reports gain the number of quotes proposed, the number rejected, the kind of mismatch and the answers lost to a rejected quote.
+3. Measure run-to-run variation by running the same configuration twice on v2 and v7. Differences smaller than that variation are not results.
+4. Run the control that the Phase 7 variant table lacks: sections never shown to the model. All of v1 to v8 are development sets now.
+5. Compare local models with labels on and off, one factor at a time. Record each model digest.
+6. If miscopying survives formats and models, test selecting evidence by line number, where Python extracts the text and the model copies nothing. Quote verification stays in place.
+7. Freeze a commit, rerun v1 to v8, then run v9 once at the sealing commit and once at the final commit.
+
+Acceptance checks, fixed before any measurement:
+
+| Check | Target |
+| --- | --- |
+| v9 holdout, final against sealing commit | More cases fixed than lost. A net difference under three cases counts as no difference, and step 3 may widen that margin. |
+| Earlier sets | None below its Phase 7 final: v1 13/14, v2 9/10, v5 20/20, v6 24/24, v7 48/58, v8 31/42, v4 masking unchanged |
+| Answers lost to a miscopied number | Zero on v1 to v8 and on the final v9 run |
+| Faithfulness | 100% on every set |
+
+Constraints kept: the planner proposes at most one tool action, every quote is verified against its passage, and a change of the default model is the maintainer's decision after the measurements. Phase 8 reports get new file names and Phase 7 reports stay as they are.
+
 ### Next step
 
-Decide the scope of Phase 8. The evidence points first at the evidence model itself: test a label format or a larger local model that keeps numbers intact, on a new holdout written before any tuning.
+Seal v9, then add the draft recorder and measure run-to-run variation on v2 and v7.
