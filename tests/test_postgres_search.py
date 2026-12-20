@@ -424,6 +424,9 @@ def test_answer_benchmark_uses_real_ingestion_and_retrieval(tmp_path, monkeypatc
     assert report["summary"]["citation_precision"] == 1
     assert report["summary"]["abstention_accuracy"] == 1
     assert report["cases"][0]["response"]["citations"][0]["chunk"]["page_number"] == 1
+    assert report["drafts"]["quotes_proposed"] == 2
+    assert report["drafts"]["quotes_rejected"] == 0
+    assert report["cases"][0]["drafts"][0]["quotes"][0]["match"] == "verbatim"
 
 
 def test_named_read_filters_both_rankings_before_limits(migrated_corpus, monkeypatch):

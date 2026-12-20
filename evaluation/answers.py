@@ -1,7 +1,9 @@
 import argparse
 import json
-from contextlib import closing
+from collections.abc import Iterator
+from contextlib import closing, contextmanager
 from hashlib import sha256
+from inspect import isgenerator
 from pathlib import Path
 from statistics import median
 from time import perf_counter
@@ -182,15 +184,28 @@ def ollama_metadata(settings: OllamaSettings, *, prompt: str = SYSTEM_PROMPT) ->
     }
 
 
+@contextmanager
+def recording_selector(*, hide_sections: bool = False) -> Iterator[RecordingSelector]:
+    """Wrap the evidence selector that the application is configured to use."""
+    provider = app.dependency_overrides.get(
+        get_evidence_selector, get_evidence_selector
+    )
+    provided = provider()
+    if isgenerator(provided):
+        with closing(provided):
+            yield RecordingSelector(next(provided), hide_sections=hide_sections)
+    else:
+        yield RecordingSelector(provided, hide_sections=hide_sections)
+
+
 def run_benchmark(
     dataset_path: Path, *, repeats: int = 1, hide_sections: bool = False
 ) -> dict:
     provider = ollama_metadata(OllamaSettings())
     with (
         seeded_benchmark(dataset_path) as benchmark,
-        closing(get_evidence_selector()) as selectors,
+        recording_selector(hide_sections=hide_sections) as recorder,
     ):
-        recorder = RecordingSelector(next(selectors), hide_sections=hide_sections)
         # seeded_benchmark restores the application's own overrides when it exits.
         app.dependency_overrides[get_evidence_selector] = lambda: recorder
         return benchmark.metadata | {
